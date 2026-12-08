@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>계층형 공통 게임 개발 인프라 (L0 ~ L3) | 개정 3판</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Inter, Noto Sans KR, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            studio: {
+              bg: '#0b1020',
+              card: '#131b2e',
+              border: '#1e293b',
+              l0: '#22d3ee',
+              l1: '#34d399',
+              l2: '#fbbf24',
+              l3: '#a78bfa',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b1020;
+      color: #e2e8f0;
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Slide transition */
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom subtle scrollbar inside cards on smaller screens */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+    }
+
+    /* Subtle grid background */
+    .bg-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Pipeline node glow */
+    .pipe-node.selected {
+      box-shadow: 0 0 0 2px #22d3ee, 0 0 24px rgba(34, 211, 238, 0.25);
+      background-color: rgba(34, 211, 238, 0.12);
+    }
+
+    /* Toast animation */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-studio-bg text-slate-100 select-none flex flex-col h-screen w-screen overflow-hidden bg-grid-pattern">
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="h-14 shrink-0 border-b border-slate-800/80 bg-[#0b1020]/90 backdrop-blur-md px-4 md:px-6 flex items-center justify-between z-30">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-violet-500 flex items-center justify-center font-mono font-bold text-slate-950 text-sm shrink-0 shadow-lg shadow-cyan-500/20">
+        L0³
+      </div>
+      <div class="truncate">
+        <span class="font-bold text-sm md:text-base tracking-tight text-white">계층형 게임 개발 인프라</span>
+        <span class="hidden sm:inline-block ml-2 text-xs font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">개정 3판</span>
+      </div>
+    </div>
+
+    <!-- 목차 점프 메뉴 (데스크톱) -->
+    <nav id="toc-nav" class="hidden xl:flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
+      <!-- JS로 동적 생성 -->
+    </nav>
+
+    <!-- 우측 컨트롤 -->
+    <div class="flex items-center gap-2">
+      <!-- 모바일/태블릿 목차 드롭다운 -->
+      <div class="relative xl:hidden">
+        <button id="toc-dropdown-btn" class="px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-medium border border-slate-700 flex items-center gap-1.5">
+          <span>목차</span>
+          <span id="mobile-slide-num" class="font-mono text-cyan-400">1/8</span>
+        </button>
+        <div id="toc-dropdown-menu" class="hidden absolute right-0 mt-2 w-60 rounded-xl bg-[#131b2e] border border-slate-700 shadow-2xl p-1.5 z-50">
+          <!-- JS로 동적 생성 -->
+        </div>
+      </div>
+
+      <button id="fullscreen-btn" title="전체화면 토글" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 슬라이드 덱 영역 -->
+  <main class="flex-1 relative overflow-hidden flex items-center justify-center p-3 md:p-6">
+    <!-- 16:9 컨테이너 (화면 크기에 유연하게 대응) -->
+    <div id="deck-stage" class="w-full h-full max-w-[1440px] max-h-[820px] relative flex flex-col">
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 1: 타이틀 & 라이브 3D 게임 비주얼 -->
+      <!-- ===================================================================== -->
+      <section class="slide active flex-col justify-between h-full w-full gap-4 overflow-y-auto custom-scroll p-1" data-title="1. 개요 & 원칙">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 items-center">
+          <!-- 좌측 텍스트 -->
+          <div class="lg:col-span-6 flex flex-col justify-center space-y-5">
+            <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              Three.js + OpenClaw + Codex + Discord + GitHub
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-white">
+              계층형 공통 게임<br />
+              개발 인프라 <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-emerald-400 to-violet-400">(L0 ~ L3)</span>
+            </h1>
+
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-xl">
+              초단기 1~3일 프로토타입부터 장기 운영 프로젝트까지 하나의 인프라로 소화하되,
+              <strong class="text-white">처음부터 다 구축하지 않고 실제 신호(트리거)가 확인될 때마다 단계적으로 확장</strong>하는 실전 아키텍처입니다.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div class="p-3.5 rounded-xl bg-studio-card border border-slate-800/90">
+                <div class="text-xs font-mono text-cyan-400 mb-1">HUMAN IN THE LOOP</div>
+                <div class="text-sm font-semibold text-white">Discord 방향·승인 결정</div>
+                <div class="text-xs text-slate-400 mt-0.5">사람은 핵심 의사결정과 머지에 집중</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-studio-card border border-slate-800/90">
+                <div class="text-xs font-mono text-violet-400 mb-1">AGENT + CI PIPELINE</div>
+                <div class="text-sm font-semibold text-white">구현·QA·리플레이 자동화</div>
+                <div class="text-xs text-slate-400 mt-0.5">안전장치가 갖춰진 뒤에만 자동화 ON</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측 라이브 3D 게임 씬 -->
+          <div class="lg:col-span-6 h-[300px] sm:h-[360px] lg:h-full max-h-[470px] relative rounded-2xl bg-[#0d1428] border border-slate-700/80 overflow-hidden shadow-2xl flex flex-col">
+            <div class="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
+              <div class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur border border-slate-700/80 text-[11px] font-mono text-cyan-300 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                LIVE THREE.JS ARENA · 드래그하여 회전
+              </div>
+              <button id="toggle-3d-mode" class="pointer-events-auto px-3 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-semibold transition cursor-pointer">
+                모드: 스타일라이즈드
+              </button>
+            </div>
+            <div id="three-hero-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+            <div class="absolute bottom-3 left-3 z-10 px-2.5 py-1 rounded-md bg-slate-950/70 border border-slate-800 text-[11px] font-mono text-slate-400">
+              L0~L3 공통 Three.js 렌더링 뷰포트 예시
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 4대 설계 원칙 배지 -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 shrink-0 pt-2">
+          <div class="px-3.5 py-2.5 rounded-xl bg-studio-card border border-cyan-500/30 flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-300 font-mono font-bold text-xs flex items-center justify-center shrink-0">1</span>
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-white">덧붙이기만 한다</div>
+              <div class="text-[11px] text-slate-400">하위 단계 수정 없이 상위 확장</div>
+            </div>
+          </div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-studio-card border border-emerald-500/30 flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 font-mono font-bold text-xs flex items-center justify-center shrink-0">2</span>
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-white">신호로 승격</div>
+              <div class="text-[11px] text-slate-400">계획이 아닌 실제 문제로 진입</div>
+            </div>
+          </div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-studio-card border border-amber-500/30 flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-300 font-mono font-bold text-xs flex items-center justify-center shrink-0">3</span>
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-white">안전장치 우선</div>
+              <div class="text-[11px] text-slate-400">자동화 전 대응 가드레일 먼저</div>
+            </div>
+          </div>
+          <div class="px-3.5 py-2.5 rounded-xl bg-studio-card border border-violet-500/30 flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-violet-500/20 text-violet-300 font-mono font-bold text-xs flex items-center justify-center shrink-0">4</span>
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-white">싼 선행 투자</div>
+              <div class="text-[11px] text-slate-400">L0에서 경계·스텁·보안 확보</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 2: 제어 루프 & L0 보안 기본선 -->
+      <!-- ===================================================================== -->
+      <section class="slide flex-col h-full w-full gap-4 overflow-y-auto custom-scroll p-1" data-title="2. 제어 루프 & 보안">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div>
+            <span class="text-xs font-mono text-cyan-400 uppercase tracking-wider">CONTROL LOOP &amp; SECURITY BASELINE</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">제어 루프 &amp; L0 보안 기본선</h2>
+          </div>
+          <div class="text-xs text-slate-400 bg-studio-card px-3 py-1.5 rounded-lg border border-slate-800">
+            💡 아래 파이프라인 노드를 클릭해 상세 규칙을 확인하세요
+          </div>
+        </div>
+
+        <!-- 인터랙티브 5단계 파이프라인 -->
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 shrink-0" id="pipeline-nodes">
+          <button data-node="discord" class="pipe-node selected text-left p-3.5 rounded-xl bg-studio-card border border-slate-700/80 hover:border-cyan-400/60 transition cursor-pointer relative">
+            <div class="text-[11px] font-mono text-cyan-400 mb-1">STEP 01</div>
+            <div class="font-bold text-sm text-white">Discord 지시</div>
+            <div class="text-xs text-slate-400 mt-0.5 font-mono">#dev-command</div>
+          </button>
+          <button data-node="agent" class="pipe-node text-left p-3.5 rounded-xl bg-studio-card border border-slate-700/80 hover:border-cyan-400/60 transition cursor-pointer relative">
+            <div class="text-[11px] font-mono text-cyan-400 mb-1">STEP 02</div>
+            <div class="font-bold text-sm text-white">OpenClaw · Codex</div>
+            <div class="text-xs text-slate-400 mt-0.5 font-mono">브랜치 작업 · PR</div>
+          </button>
+          <button data-node="ci" class="pipe-node text-left p-3.5 rounded-xl bg-studio-card border border-slate-700/80 hover:border-cyan-400/60 transition cursor-pointer relative">
+            <div class="text-[11px] font-mono text-cyan-400 mb-1">STEP 03</div>
+            <div class="font-bold text-sm text-white">CI / QA 검증</div>
+            <div class="text-xs text-slate-400 mt-0.5 font-mono">Tier 1 + 스모크</div>
+          </button>
+          <button data-node="review" class="pipe-node text-left p-3.5 rounded-xl bg-studio-card border border-slate-700/80 hover:border-cyan-400/60 transition cursor-pointer relative">
+            <div class="text-[11px] font-mono text-cyan-400 mb-1">STEP 04</div>
+            <div class="font-bold text-sm text-white">사람 승인</div>
+            <div class="text-xs text-slate-400 mt-0.5 font-mono">#pr-review 머지</div>
+          </button>
+          <button data-node="deploy" class="pipe-node text-left p-3.5 rounded-xl bg-studio-card border border-slate-700/80 hover:border-cyan-400/60 transition cursor-pointer relative">
+            <div class="text-[11px] font-mono text-cyan-400 mb-1">STEP 05</div>
+            <div class="font-bold text-sm text-white">프리뷰 배포</div>
+            <div class="text-xs text-slate-400 mt-0.5 font-mono">2단계 격리 배포</div>
+          </button>
+        </div>
+
+        <!-- 선택된 노드 상세 패널 + 고정 핵심 요약 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+          <!-- 동적 상세 카드 -->
+          <div class="lg:col-span-7 p-5 rounded-2xl bg-studio-card border border-cyan-500/30 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span id="pipe-detail-badge" class="px-2.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 font-mono text-xs">STEP 01 · 명령 권한 &amp; 라우팅</span>
+                <span class="text-xs font-mono text-slate-500">개정 3판 보안 기본선</span>
+              </div>
+              <h3 id="pipe-detail-title" class="text-xl font-bold text-white mb-3">Discord #dev-command 명령 수신</h3>
+              <ul id="pipe-detail-list" class="space-y-2.5 text-sm text-slate-300">
+                <!-- JS로 채움 -->
+              </ul>
+            </div>
+            <div id="pipe-detail-callout" class="mt-4 p-3 rounded-xl bg-slate-900/80 border border-slate-700/70 text-xs text-cyan-200 font-mono">
+              <!-- JS로 채움 -->
+            </div>
+          </div>
+
+          <!-- 우측 상시 요약: 동시성 & 보안 -->
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div class="p-4 rounded-2xl bg-studio-card border border-slate-800 flex-1">
+              <div class="text-xs font-mono text-amber-400 mb-1.5">CONCURRENCY · 동시성 제어 (개정 3판)</div>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300">
+                <li>• <strong class="text-white">에이전트 실행 중 락(Lock):</strong> 작업·푸시 동안만 점유 + TTL 자동 만료</li>
+                <li>• <strong class="text-white">열린 PR 상한:</strong> 게임당 최대 2개, 초과 시 대기열 처리</li>
+                <li>• <strong class="text-white">충돌 시 Rebase:</strong> 자가 수정 3회 상한에 포함 (무한 루프 차단)</li>
+                <li>• <strong class="text-white">비상 제어:</strong> Discord <code class="text-cyan-300 font-mono">/unlock</code> 및 대기열 취소</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-studio-card border border-slate-800 flex-1">
+              <div class="text-xs font-mono text-rose-400 mb-1.5">SECURITY · 시크릿 격리 (동일 Repo PR 대응)</div>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300">
+                <li>• <strong class="text-white">GitHub Environment 격리:</strong> 배포 시크릿은 <code class="text-rose-300 font-mono">main</code> 전용 환경에만 저장</li>
+                <li>• <strong class="text-white">2단계 배포:</strong> <code class="font-mono text-slate-200">pull_request</code> 아티팩트 업로드 → <code class="font-mono text-slate-200">workflow_run</code> 격리 해제 배포</li>
+                <li>• <strong class="text-white">CODEOWNERS:</strong> <code class="font-mono text-slate-200">.github/**</code>, <code class="font-mono text-slate-200">AGENTS.md</code>, ESLint, QA 임계값 보호</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 3: L0 프로토타입 & __GAME_STEP__ 라이브 데모 -->
+      <!-- ===================================================================== -->
+      <section class="slide flex-col h-full w-full gap-4 overflow-y-auto custom-scroll p-1" data-title="3. L0 & 스텝 데모">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-mono font-bold text-sm">L0</span>
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white">프로토타입 (1~3일) &amp; <span class="font-mono text-cyan-400">__GAME_STEP__</span></h2>
+            </div>
+          </div>
+          <span class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+            싼 선행 투자로 L1~L2 전면 재작성 방지
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+          <!-- 좌측 규칙 -->
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div class="p-4 rounded-2xl bg-studio-card border border-slate-800">
+              <div class="text-xs font-mono text-cyan-400 mb-2">FOLDER BOUNDARY (ESLint 강제)</div>
+              <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="p-2 rounded-lg bg-slate-900 border border-cyan-500/30">
+                  <div class="font-mono font-bold text-cyan-300">core/</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">순수 TS<br/>DOM·Three 금지</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-900 border border-slate-700">
+                  <div class="font-mono font-bold text-emerald-300">render/</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Three.js<br/>상태 읽기 전용</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-900 border border-slate-700">
+                  <div class="font-mono font-bold text-violet-300">ui/</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">HTML/CSS<br/>오버레이</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-studio-card border border-slate-800 flex-1">
+              <div class="text-xs font-mono text-cyan-400 mb-2">L0 필수 선행 투자 스텁</div>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300">
+                <li>• <strong class="text-white">고정 타임스텝 1/60s:</strong> <code class="font-mono text-cyan-300">loop.ts</code> + 명령 객체 <code class="font-mono">{ tick, type }</code></li>
+                <li>• <strong class="text-white">시드 RNG:</strong> <code class="font-mono text-cyan-300">Math.random()</code> lint 금지</li>
+                <li>• <strong class="text-white">ResourceTracker:</strong> 모든 3D 리소스 생성·해제 래퍼</li>
+                <li>• <strong class="text-white">생명주기:</strong> <code class="font-mono">visibilitychange</code>, <code class="font-mono">webglcontextlost</code></li>
+                <li>• <strong class="text-white">디버그 훅:</strong> 프로덕션 빌드에서 자동 제거</li>
+              </ul>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-cyan-950/30 border border-cyan-500/30 text-xs text-cyan-100">
+              <strong class="font-mono text-cyan-300">AGENTS.md 헌법 1~3조:</strong> ① core 브라우저/three 금지 ② 주입된 rng만 사용 ③ ResourceTracker로만 리소스 관리
+            </div>
+          </div>
+
+          <!-- 우측 인터랙티브 게임 뷰포트 -->
+          <div class="lg:col-span-7 rounded-2xl bg-studio-card border border-cyan-500/40 p-4 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-mono text-cyan-300 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                INTERACTIVE DETERMINISTIC STEP DEMO
+              </div>
+              <!-- 컨트롤 버튼 -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="demo-play" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold cursor-pointer">▶ 자동 실행</button>
+                <button id="demo-pause" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold cursor-pointer">⏸ 일시정지</button>
+                <button id="demo-step1" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-mono cursor-pointer">⏭ __GAME_STEP__(1)</button>
+                <button id="demo-step10" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-200 text-xs font-mono cursor-pointer">⏭ __GAME_STEP__(10)</button>
+                <button id="demo-reset" class="px-2.5 py-1 rounded-lg bg-slate-700/70 hover:bg-slate-600 text-slate-200 text-xs font-semibold cursor-pointer">🎲 Seed 리셋</button>
+              </div>
+            </div>
+
+            <!-- 2.5D 게임 캔버스 -->
+            <div class="relative flex-1 min-h-[210px] rounded-xl bg-[#070b16] border border-slate-800 overflow-hidden">
+              <canvas id="step-demo-canvas" class="w-full h-full block"></canvas>
+              <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-slate-300">
+                Playwright(SwiftShader) 스모크 QA 시뮬레이션
+              </div>
+            </div>
+
+            <!-- window.__GAME_METRICS__() 실시간 HUD -->
+            <div class="grid grid-cols-5 gap-2 text-center bg-slate-950/80 p-2.5 rounded-xl border border-slate-800 font-mono">
+              <div>
+                <div class="text-[10px] text-slate-400">TICK</div>
+                <div id="hud-tick" class="text-sm font-bold text-cyan-300">0</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">SEED</div>
+                <div id="hud-seed" class="text-sm font-bold text-violet-300">4201</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">DRAW CALLS</div>
+                <div id="hud-draws" class="text-sm font-bold text-emerald-300">12 / 50</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">GEOMETRIES</div>
+                <div id="hud-geos" class="text-sm font-bold text-amber-300">8</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">TEXTURES</div>
+                <div id="hud-tex" class="text-sm font-bold text-slate-200">4</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 4: L1 공유 — 게임 3개~ & 기존 게임 동결 -->
+      <!-- ===================================================================== -->
+      <section class="slide flex-col h-full w-full gap-4 overflow-y-auto custom-scroll p-1" data-title="4. L1 공유 & 동결">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono font-bold text-sm">L1</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">공유 패키지 &amp; 기존 게임 동결</h2>
+          </div>
+          <div class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-semibold">
+            🚦 승격 신호: 같은 코드를 3번째 복사하게 됨
+          </div>
+        </div>
+
+        <!-- 모노레포 시각 다이어그램 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+          <!-- 좌측: 게임 A (동결) -->
+          <div class="lg:col-span-4 p-5 rounded-2xl bg-slate-900/70 border border-dashed border-slate-600 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2 py-0.5 rounded bg-slate-700 text-slate-300 font-mono text-xs">archive/game-a</span>
+                <span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-xs font-semibold">❄️ 동결 (Frozen)</span>
+              </div>
+              <h3 class="text-lg font-bold text-slate-200 mb-2">기존 게임 A (수정 안 함)</h3>
+              <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                원칙 1("덧붙이기만 한다") 준수를 위해 패키지 추출 시 기존 게임의 로컬 스텁을 건드리지 않습니다.
+              </p>
+              <ul class="space-y-2 text-xs text-slate-300">
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span><strong>루트 CI·ESLint·Turborepo 제외:</strong> 루트 규칙 진화 시 빌드 깨짐 방지</span></li>
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span><strong>최종 배포본 유지:</strong> 동결 후에도 플레이 가능 상태 보존</span></li>
+                <li class="flex items-start gap-2"><span class="text-sky-400">✓</span> <span><strong>버전 고정:</strong> 소규모 팀은 게임 폴더 내 벤더링(방식 B) 권장</span></li>
+              </ul>
+            </div>
+            <div class="mt-4 p-2.5 rounded-lg bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-slate-400">
+              frozen: true // 필요 시 별도 PR(등급 B)로 전환
+            </div>
+          </div>
+
+          <!-- 우측: 공유 패키지 + 활성 게임 B, C -->
+          <div class="lg:col-span-8 flex flex-col gap-3">
+            <!-- 공유 패키지 레이어 -->
+            <div class="p-4 rounded-2xl bg-studio-card border border-emerald-500/40">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-mono text-emerald-400 font-bold">packages/* · 공유 패키지 (사람 코드 리뷰 필수)</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300">패키지 단위 락(TTL) 적용</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-emerald-500/30">
+                  <div class="font-mono font-bold text-emerald-300 text-sm mb-1">@game/core</div>
+                  <div class="text-xs text-slate-300 space-y-1">
+                    <div>• 고정 타임스텝 고도화 (최대 스텝 제한·보간)</div>
+                    <div>• 시드 RNG (mulberry32) 상태 주입</div>
+                    <div>• 입력 명령 큐 (Command Queue)</div>
+                  </div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-emerald-500/30">
+                  <div class="font-mono font-bold text-emerald-300 text-sm mb-1">@game/three</div>
+                  <div class="text-xs text-slate-300 space-y-1">
+                    <div>• 참조 카운트 ResourceTracker &amp; 공유 캐시</div>
+                    <div>• 주스(Juice)·오디오 팩토리</div>
+                    <div>• 통합 입력 매니저</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 활성 게임 연결 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+              <div class="p-4 rounded-2xl bg-studio-card border border-slate-700/80 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-mono text-xs text-emerald-300">apps/game-b</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <div class="font-bold text-white text-sm">신규 게임 B (활성)</div>
+                  <div class="text-xs text-slate-400 mt-1">@game/core + @game/three 참조</div>
+                </div>
+                <div class="mt-3 text-[11px] font-mono text-slate-300 bg-slate-900 p-2 rounded-lg">
+                  Turborepo: 변경 영향 범위만 테스트
+                </div>
+              </div>
+              <div class="p-4 rounded-2xl bg-studio-card border border-slate-700/80 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-mono text-xs text-emerald-300">apps/game-c</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <div class="font-bold text-white text-sm">신규 게임 C (활성)</div>
+                  <div class="text-xs text-slate-400 mt-1">@game/core + @game/three 참조</div>
+                </div>
+                <div class="mt-3 text-[11px] font-mono text-slate-300 bg-slate-900 p-2 rounded-lg">
+                  리소스 회귀 QA: 씬 전환 후 누수 0건 검사
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 5: L2 데이터와 결정론 — 작업 등급 자동 판정기 -->
+      <!-- ===================================================================== -->
+      <section class="slide flex-col h-full w-full gap-4 overflow-y-auto custom-scroll p-1" data-title="5. L2 데이터 & 등급 판정">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono font-bold text-sm">L2</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">데이터와 결정론 (장기 프로젝트)</h2>
+          </div>
+          <div class="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">
+            🚦 승격 신호: 재현 불가 버그 반복 · 콘텐츠 급증
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+          <!-- 좌측: 인터랙티브 작업 등급(A/B/C) 자동 판정기 -->
+          <div class="lg:col-span-7 p-4 rounded-2xl bg-studio-card border border-amber-500/40 flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-xs font-mono text-amber-400 mb-1">INTERACTIVE CI CLASSIFIER (에이전트 자기 보고 금지)</div>
+              <h3 class="text-lg font-bold text-white mb-2">작업 등급(A / B / C) 자동 판정 시뮬레이터</h3>
+              <p class="text-xs text-slate-400 mb-3">변경된 파일 경로를 클릭하면 CI가 판정하는 등급과 필수 검증 파이프라인을 즉시 확인합니다.</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="grade-buttons">
+                <button data-path="apps/game/data/unit.json" class="grade-btn text-left px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 font-mono text-xs text-slate-200 cursor-pointer transition">
+                  📄 apps/game/data/unit.json
+                </button>
+                <button data-path="apps/game/src/core/battle.ts" class="grade-btn text-left px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 font-mono text-xs text-slate-200 cursor-pointer transition">
+                  ⚙️ apps/game/src/core/battle.ts
+                </button>
+                <button data-path="packages/core/rng.ts" class="grade-btn text-left px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 font-mono text-xs text-slate-200 cursor-pointer transition">
+                  📦 packages/core/rng.ts
+                </button>
+                <button data-path="apps/game/test/baselines/replay.json" class="grade-btn text-left px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 font-mono text-xs text-slate-200 cursor-pointer transition">
+                  🛡️ test/baselines/replay.json
+                </button>
+              </div>
+            </div>
+
+            <!-- 판정 결과 카드 -->
+            <div id="grade-result" class="p-4 rounded-xl bg-slate-950/90 border border-amber-500/30">
+              <div class="flex items-center justify-between mb-2">
+                <span id="grade-badge" class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono font-bold text-xs">등급 A · 데이터 전용</span>
+                <span id="grade-merge" class="text-xs font-mono text-slate-400">L2: 사람 승인 / L3: 자동 머지 후보</span>
+              </div>
+              <div id="grade-desc" class="text-sm text-slate-200 font-medium mb-2"></div>
+              <div id="grade-checks" class="text-xs font-mono text-amber-200/90 bg-slate-900 p-2.5 rounded-lg"></div>
+            </div>
+          </div>
+
+          <!-- 우측: 결정론 & 데이터 레이어 핵심 -->
+          <div class="lg:col-span-5 flex flex-col gap-3">
+            <div class="p-4 rounded-2xl bg-studio-card border border-slate-800">
+              <div class="text-xs font-mono text-amber-400 mb-1.5">DATA &amp; DETERMINISM</div>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300">
+                <li>• <strong class="text-white">Zod + 정적 사이클 검사:</strong> ID·에셋 참조 무결성 및 순환 참조를 빌드 전 차단</li>
+                <li>• <strong class="text-white">RNG 스트림 분리:</strong> 전투/드랍/AI 별도 스트림 (난수 밀림 방지)</li>
+                <li>• <strong class="text-white">core/ 시간 API 금지:</strong> <code class="font-mono text-amber-300">Date.now</code>, <code class="font-mono text-amber-300">performance.now</code> 제한</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-studio-card border border-slate-800 flex-1">
+              <div class="text-xs font-mono text-amber-400 mb-1.5">REPLAY · BASELINE · SAVE</div>
+              <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300">
+                <li>• <strong class="text-white">테스트 이원화:</strong> 영구 <strong class="text-amber-300">불변식(Invariant)</strong> vs 버전 한정 풀 리플레이</li>
+                <li>• <strong class="text-white">베이스라인 갱신 PR 분리:</strong> CI 봇이 단일 브랜치(<code class="font-mono">ci/update-baselines</code>)에 생성, 사람 승인 필수</li>
+                <li>• <strong class="text-white">StorageAdapter:</strong> 웹(IndexedDB) ↔ 데스크톱(Steam Cloud) 무중단 전환</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 6: L3 자동화 운영 — 밸런스 봇 시뮬레이션 & 서킷 브레이커 -->
+      <!-- ===================================================================== -->
+      <section class="slide flex-col h-full w-full gap-4 overflow-y-auto custom-scroll p-1" data-title="6. L3 밸런스 & 안전장치">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-violet-500/20 text-violet-300 border border-violet-500/40 font-mono font-bold text-sm">L3</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">자동화 운영 &amp; 서킷 브레이커</h2>
+          </div>
+          <div class="px-3 py-1.5 rounded-full bg-violet-500/15 border border-violet-500/40 text-violet-300 text-xs font-semibold">
+            🚦 승격 신호: 밸런스 조정이 주 작업 · 승인이 병목
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-0">
+          <!-- 좌측: 인터랙티브 밸런스 봇 1,000판 시뮬레이션 -->
+          <div class="lg:col-span-6 p-4 rounded-2xl bg-studio-card border border-violet-500/40 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-mono text-violet-400">QA TIER 2 · BALANCE BOT</div>
+                <div class="font-bold text-white text-base">밸런스 봇 1,000판 자동 시뮬레이션</div>
+              </div>
+              <button id="run-sim-btn" class="px-3.5 py-1.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-slate-950 font-bold text-xs transition cursor-pointer shadow-lg shadow-violet-500/25">
+                ▶ 1,000판 실행
+              </button>
+            </div>
+
+            <div class="relative flex-1 min-h-[190px] rounded-xl bg-[#070b16] border border-slate-800 p-2">
+              <canvas id="balance-chart-canvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center font-mono">
+              <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="text-[10px] text-slate-400">평균 승률 (목표 45~55%)</div>
+                <div id="sim-winrate" class="text-sm font-bold text-emerald-300">51.2% · PASS</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="text-[10px] text-slate-400">평균 클리어 타임</div>
+                <div id="sim-time" class="text-sm font-bold text-cyan-300">142.4s · PASS</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                <div class="text-[10px] text-slate-400">경제 인플레이션</div>
+                <div id="sim-econ" class="text-sm font-bold text-violet-300">+3.1% · PASS</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측: 개정 3판 핵심 안전장치 4종 -->
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-studio-card border border-rose-500/30 flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-mono text-rose-400 mb-1">CIRCUIT BREAKER</div>
+                <div class="font-bold text-white text-sm mb-1.5">베이스라인 서킷 브레이커</div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  미승인 베이스라인 갱신 PR이 N일 이상 방치되거나 데이터 변경 N회 누적 시 <strong>데이터 자동 머지 즉시 중단</strong>. <code class="font-mono text-rose-300">#daily-digest</code>에 스킵 테스트 수 매일 보고.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-studio-card border border-amber-500/30 flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-mono text-amber-400 mb-1">ROLLBACK PREREQUISITE</div>
+                <div class="font-bold text-white text-sm mb-1.5">롤백 절차 선행 조건 승격</div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  자동 머지된 데이터 PR을 즉시 되돌리는 <code class="font-mono text-amber-300">git revert</code> 자동 PR 또는 Discord <code class="font-mono text-amber-300">/rollback</code> 명령을 L3 활성화 전 필수 확보.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-studio-card border border-cyan-500/30 flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-mono text-cyan-400 mb-1">OOM &amp; LOOP GUARD</div>
+                <div class="font-bold text-white text-sm mb-1.5">데이터발 무한루프·OOM 방어</div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  유효한 수치 범위 조합으로도 발생할 수 있는 런타임 폭주를 막기 위해 등급 A 스모크에 <strong>실행 타임아웃 및 메모리·엔티티 수 상한</strong> 검사 포함.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-studio-card border border-violet-500/30 flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-mono text-violet-400 mb-1">RENDER DETERMINISM</div>
+                <div class="font-bold text-white text-sm mb-1.5">L3 시각 회귀 결정론</div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  render 측 파티클 난수·시간을 틱 기준으로 고정하고, <strong>Playwright·Chromium 버전 고정</strong> + SwiftShader 픽셀 허용 오차로 Flaky 테스트 차단.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 7: 승격 트리거 자가 진단 체크리스트 -->
+      <!-- ===================================================================== -->
+      <section class="slide flex-col h-full w-full gap-4 overflow-y-auto custom-scroll p-1" data-title="7. 승격 자가 진단">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div>
+            <span class="text-xs font-mono text-emerald-400 uppercase tracking-wider">SELF-DIAGNOSIS CHECKLIST</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">우리 팀은 지금 몇 단계인가?</h2>
+          </div>
+          <div class="text-xs text-slate-400 bg-studio-card px-3 py-1.5 rounded-lg border border-slate-800">
+            현재 겪고 있는 상황을 체크해 보세요
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 items-stretch">
+          <!-- 좌측 체크리스트 -->
+          <div class="lg:col-span-6 flex flex-col gap-3 justify-center">
+            <label class="flex items-start gap-3 p-4 rounded-2xl bg-studio-card border border-slate-700/80 hover:border-cyan-400/60 cursor-pointer transition">
+              <input type="checkbox" class="diag-check mt-1 w-4 h-4 accent-cyan-400" data-level="0" checked />
+              <div>
+                <div class="font-bold text-sm text-white">첫 1~3일 프로토타입을 시작하려 한다</div>
+                <div class="text-xs text-slate-400 mt-0.5">빠르게 만들고 Discord·GitHub PR 루프로 검증하고 싶음</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-4 rounded-2xl bg-studio-card border border-slate-700/80 hover:border-emerald-400/60 cursor-pointer transition">
+              <input type="checkbox" class="diag-check mt-1 w-4 h-4 accent-emerald-400" data-level="1" />
+              <div>
+                <div class="font-bold text-sm text-white">같은 코드를 3번째 복사하게 되었다 (게임 3개~)</div>
+                <div class="text-xs text-slate-400 mt-0.5">고정 타임스텝, RNG, ResourceTracker를 매번 복붙하는 중</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-4 rounded-2xl bg-studio-card border border-slate-700/80 hover:border-amber-400/60 cursor-pointer transition">
+              <input type="checkbox" class="diag-check mt-1 w-4 h-4 accent-amber-400" data-level="2" />
+              <div>
+                <div class="font-bold text-sm text-white">재현 불가 버그가 반복되고 콘텐츠 데이터가 급증했다</div>
+                <div class="text-xs text-slate-400 mt-0.5">유닛·스킬 JSON 참조 깨짐, 리플레이 재현 필요</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-4 rounded-2xl bg-studio-card border border-slate-700/80 hover:border-violet-400/60 cursor-pointer transition">
+              <input type="checkbox" class="diag-check mt-1 w-4 h-4 accent-violet-400" data-level="3" />
+              <div>
+                <div class="font-bold text-sm text-white">밸런스 조정이 주 작업이고 사람 승인이 병목이다</div>
+                <div class="text-xs text-slate-400 mt-0.5">데이터 PR 자동 머지, 밸런스 봇, 외부 버그 제보 연동 필요</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- 우측 실시간 진단 결과 -->
+          <div class="lg:col-span-6 p-6 rounded-2xl bg-studio-card border border-slate-700 flex flex-col justify-between" id="diag-result-card">
+            <div>
+              <div class="text-xs font-mono text-slate-400 mb-2">RECOMMENDED STAGE</div>
+              <div class="flex items-center gap-3 mb-4">
+                <span id="diag-badge" class="px-4 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-mono font-extrabold text-2xl">L0</span>
+                <div>
+                  <div id="diag-title" class="text-xl font-bold text-white">L0 · 프로토타입 (1~3일)</div>
+                  <div id="diag-sub" class="text-xs text-slate-400">템플릿 복사 + 보안 기본선 + 스모크 QA</div>
+                </div>
+              </div>
+
+              <div class="text-xs font-mono text-slate-400 mb-2">지금 즉시 적용할 핵심 항목</div>
+              <ul id="diag-actions" class="space-y-2 text-sm text-slate-200">
+                <!-- JS로 업데이트 -->
+              </ul>
+            </div>
+
+            <div class="mt-5 p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300">
+              <strong class="text-white">원칙 2 (신호로 승격):</strong> 아직 겪지 않은 상위 단계의 자동화는 미리 구축하지 마세요. L0의 싼 선행 투자만 지켜도 나중에 매끄럽게 올라갈 수 있습니다.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SLIDE 8: AGENTS.md 헌법 & L0 착수 가이드 -->
+      <!-- ===================================================================== -->
+      <section class="slide flex-col h-full w-full gap-4 overflow-y-auto custom-scroll p-1" data-title="8. 헌법 & 착수 가이드">
+        <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div>
+            <span class="text-xs font-mono text-cyan-400 uppercase tracking-wider">AGENTS.MD CONSTITUTION &amp; DAY 1 GUIDE</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5"><span class="font-mono text-cyan-300">AGENTS.md</span> 헌법 &amp; L0 착수 가이드</h2>
+          </div>
+          <button id="copy-agents-btn" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center gap-2 transition cursor-pointer shadow-lg shadow-cyan-500/20">
+            📋 AGENTS.md 원클릭 복사
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0">
+          <!-- 좌측: 헌법 1~4조 -->
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-studio-card border border-cyan-500/30">
+              <div class="text-xs font-mono text-cyan-400 mb-1">제1조 (L0)</div>
+              <div class="font-bold text-white text-sm mb-1.5">순수 로직 경계</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                <code class="font-mono text-cyan-300">core/</code>에는 브라우저 API(window, document)와 <code class="font-mono text-cyan-300">three</code> 임포트를 금지한다.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-studio-card border border-emerald-500/30">
+              <div class="text-xs font-mono text-emerald-400 mb-1">제2조 (L0)</div>
+              <div class="font-bold text-white text-sm mb-1.5">결정론적 난수</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                모든 랜덤 연산은 <code class="font-mono text-emerald-300">Math.random()</code> 대신 주입된 <code class="font-mono text-emerald-300">rng</code> 인스턴스만 사용한다.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-studio-card border border-amber-500/30">
+              <div class="text-xs font-mono text-amber-400 mb-1">제3조 (L0)</div>
+              <div class="font-bold text-white text-sm mb-1.5">리소스 생명주기</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                모든 3D 리소스(Geometry, Material, Texture)는 <code class="font-mono text-amber-300">ResourceTracker</code>를 통해서만 생성·해제한다.
+              </p>
+            </div>
+            <div class="p-4 rounded-2xl bg-studio-card border border-violet-500/30">
+              <div class="text-xs font-mono text-violet-400 mb-1">제4조 (L2 추가)</div>
+              <div class="font-bold text-white text-sm mb-1.5">검증 가능한 기능 PR</div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                모든 신규 기능 PR은 최소 1개의 결정론적 시뮬레이션 테스트 또는 불변식(Invariant) 테스트를 포함한다.
+              </p>
+            </div>
+          </div>
+
+          <!-- 우측: L0 1일차 착수 체크리스트 -->
+          <div class="lg:col-span-5 p-5 rounded-2xl bg-studio-card border border-slate-700/90 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-mono text-emerald-400 mb-2">DAY 1 QUICKSTART</div>
+              <h3 class="text-lg font-bold text-white mb-3">L0 1일차 착수 체크리스트</h3>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300">
+                <li class="flex items-start gap-2"><span class="text-cyan-400 font-mono">01</span> <span><code class="font-mono text-white">apps/template-game/</code> 및 <code class="font-mono text-white">AGENTS.md</code>, <code class="font-mono text-white">CODEOWNERS</code> 생성</span></li>
+                <li class="flex items-start gap-2"><span class="text-cyan-400 font-mono">02</span> <span>ESLint 경계 규칙(<code class="font-mono">core/render/ui</code>) 및 <code class="font-mono">Math.random()</code> 금지 설정</span></li>
+                <li class="flex items-start gap-2"><span class="text-cyan-400 font-mono">03</span> <span>최소 스텁 4종(<code class="font-mono">rng</code>, <code class="font-mono">loop</code>, <code class="font-mono">resourceTracker</code>, <code class="font-mono">metrics/__GAME_STEP__</code>) 배치</span></li>
+                <li class="flex items-start gap-2"><span class="text-cyan-400 font-mono">04</span> <span>GitHub Environment(<code class="font-mono">main</code> 전용) 시크릿 격리 + 2단계 프리뷰 배포 구성</span></li>
+                <li class="flex items-start gap-2"><span class="text-cyan-400 font-mono">05</span> <span>Discord <code class="font-mono">#dev-command</code> Role 제한, 실행 락(TTL) 및 열린 PR 상한(2개) 연결</span></li>
+              </ul>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+              <span>계층형 공통 게임 개발 인프라 (개정 3판)</span>
+              <span class="font-mono text-cyan-400">Ready for L0 🚀</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 하단 발표 컨트롤 바 -->
+  <footer class="h-14 shrink-0 border-t border-slate-800/80 bg-[#0b1020]/90 backdrop-blur-md px-4 md:px-6 flex items-center justify-between gap-4 z-30">
+    <div class="flex items-center gap-2">
+      <button id="prev-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition cursor-pointer disabled:opacity-40">
+        ← 이전
+      </button>
+      <button id="next-btn" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 text-xs sm:text-sm font-semibold border border-cyan-500/40 transition cursor-pointer disabled:opacity-40">
+        다음 →
+      </button>
+    </div>
+
+    <!-- 프로그레스 바 -->
+    <div class="flex-1 max-w-md flex items-center gap-3">
+      <div class="flex-1 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="progress-fill" class="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-violet-400 transition-all duration-300" style="width: 12.5%;"></div>
+      </div>
+      <span id="slide-counter" class="text-xs font-mono text-slate-400 w-12 text-right">1 / 8</span>
+    </div>
+
+    <div class="hidden md:flex items-center gap-2 text-[11px] font-mono text-slate-500">
+      <span>← / → / Space 이동</span>
+    </div>
+  </footer>
+
+  <!-- 토스트 메시지 (alert() 대체) -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-2xl opacity-0 pointer-events-none translate-y-2 z-50">
+    복사되었습니다!
+  </div>
+
+  <!-- 메인 스크립트 -->
+  <script>
+    // =========================================================================
+    // 1. 슬라이드 네비게이션 및 목차 관리
+    // =========================================================================
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let currentSlide = 0;
+
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const progressFill = document.getElementById('progress-fill');
+    const slideCounter = document.getElementById('slide-counter');
+    const mobileSlideNum = document.getElementById('mobile-slide-num');
+    const tocNav = document.getElementById('toc-nav');
+    const tocDropdownBtn = document.getElementById('toc-dropdown-btn');
+    const tocDropdownMenu = document.getElementById('toc-dropdown-menu');
+
+    // 목차 버튼 생성
+    slides.forEach((slide, idx) => {
+      const title = slide.dataset.title || `슬라이드 ${idx + 1}`;
+      // 데스크톱 목차
+      const btn = document.createElement('button');
+      btn.textContent = title;
+      btn.className = 'toc-item px-2.5 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer';
+      btn.addEventListener('click', () => goToSlide(idx));
+      tocNav.appendChild(btn);
+
+      // 모바일 드롭다운 목차
+      const mBtn = document.createElement('button');
+      mBtn.textContent = title;
+      mBtn.className = 'w-full text-left px-3 py-2 rounded-lg text-xs text-slate-300 hover:bg-slate-800 hover:text-white transition';
+      mBtn.addEventListener('click', () => {
+        goToSlide(idx);
+        tocDropdownMenu.classList.add('hidden');
+      });
+      tocDropdownMenu.appendChild(mBtn);
+    });
+
+    tocDropdownBtn.addEventListener('click', () => {
+      tocDropdownMenu.classList.toggle('hidden');
+    });
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+
+      // 진행률 및 카운터 업데이트
+      const pct = ((currentSlide + 1) / slides.length) * 100;
+      progressFill.style.width = `${pct}%`;
+      slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
+      mobileSlideNum.textContent = `${currentSlide + 1}/${slides.length}`;
+
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === slides.length - 1;
+
+      // 목차 하이라이트
+      document.querySelectorAll('.toc-item').forEach((el, i) => {
+        if (i === currentSlide) {
+          el.classList.add('bg-cyan-500/20', 'text-cyan-300');
+          el.classList.remove('text-slate-400');
+        } else {
+          el.classList.remove('bg-cyan-500/20', 'text-cyan-300');
+          el.classList.add('text-slate-400');
+        }
+      });
+
+      // 슬라이드별 캔버스 리사이즈 보정
+      if (currentSlide === 0 && window.resizeHero3D) window.resizeHero3D();
+      if (currentSlide === 2 && window.resizeStepDemo) window.resizeStepDemo();
+      if (currentSlide === 5 && window.resizeBalanceChart) window.resizeBalanceChart();
+    }
+
+    prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    // 키보드 방향키 & 스페이스바 이동
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        goToSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToSlide(currentSlide - 1);
+      }
+    });
+
+    // 전체화면 토글
+    document.getElementById('fullscreen-btn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // 토스트 표시 함수
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 2. 슬라이드 1: Three.js 3D 아이소메트릭 게임 아레나
+    // =========================================================================
+    function initHero3D() {
+      const container = document.getElementById('three-hero-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0d1428);
+
+      const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
+      camera.position.set(7.5, 6.8, 7.5);
+      camera.lookAt(0, 0.5, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.appendChild(renderer.domElement);
+
+      // 조명
+      const ambient = new THREE.AmbientLight(0x94a3b8, 0.8);
+      scene.add(ambient);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+      dirLight.position.set(6, 12, 8);
+      scene.add(dirLight);
+      const cyanLight = new THREE.PointLight(0x22d3ee, 1.4, 15);
+      cyanLight.position.set(-4, 4, 4);
+      scene.add(cyanLight);
+
+      // 아레나 그룹
+      const arena = new THREE.Group();
+      scene.add(arena);
+
+      // 그리드 바닥
+      const grid = new THREE.GridHelper(10, 10, 0x22d3ee, 0x1e293b);
+      arena.add(grid);
+
+      // 베이스 플랫폼
+      const baseGeo = new THREE.BoxGeometry(6, 0.3, 6);
+      const baseMatStylized = new THREE.MeshStandardMaterial({ color: 0x131b2e, roughness: 0.6, metalness: 0.2 });
+      const baseMatGray = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9, wireframe: false });
+      const baseMesh = new THREE.Mesh(baseGeo, baseMatStylized);
+      baseMesh.position.y = -0.16;
+      arena.add(baseMesh);
+
+      // 복셀/로우폴리 블록들
+      const blocks = [];
+      const blockConfigs = [
+        { pos: [-1.8, 0.6, -1.6], size: [1.1, 1.2, 1.1], color: 0x22d3ee },
+        { pos: [1.8, 0.45, -1.5], size: [1.2, 0.9, 1.2], color: 0x34d399 },
+        { pos: [-1.6, 0.4, 1.7], size: [1.0, 0.8, 1.0], color: 0xfbbf24 },
+        { pos: [1.7, 0.75, 1.6], size: [1.1, 1.5, 1.1], color: 0xa78bfa },
+      ];
+
+      blockConfigs.forEach((cfg) => {
+        const geo = new THREE.BoxGeometry(...cfg.size);
+        const matStyle = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.35, metalness: 0.2 });
+        const matGray = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85, wireframe: true });
+        const mesh = new THREE.Mesh(geo, matStyle);
+        mesh.position.set(...cfg.pos);
+        mesh.userData = { matStyle, matGray, baseY: cfg.pos[1] };
+        arena.add(mesh);
+        blocks.push(mesh);
+      });
+
+      // 중앙 캐릭터 큐브 + 떠다니는 코어
+      const heroGeo = new THREE.BoxGeometry(0.9, 0.9, 0.9);
+      const heroMatStyle = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35, roughness: 0.2 });
+      const heroMatGray = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 });
+      const heroMesh = new THREE.Mesh(heroGeo, heroMatStyle);
+      heroMesh.position.set(0, 0.9, 0);
+      arena.add(heroMesh);
+
+      // 모드 전환 (스타일라이즈드 vs 그레이박스)
+      let isGraybox = false;
+      const modeBtn = document.getElementById('toggle-3d-mode');
+      modeBtn.addEventListener('click', () => {
+        isGraybox = !isGraybox;
+        modeBtn.textContent = isGraybox ? '모드: 그레이박스 (L0)' : '모드: 스타일라이즈드';
+        baseMesh.material = isGraybox ? baseMatGray : baseMatStylized;
+        heroMesh.material = isGraybox ? heroMatGray : heroMatStyle;
+        blocks.forEach((b) => {
+          b.material = isGraybox ? b.userData.matGray : b.userData.matStyle;
+        });
+      });
+
+      // 마우스/터치 드래그 회전
+      let isDragging = false;
+      let prevX = 0;
+      let targetRotY = 0;
+
+      const onDown = (x) => { isDragging = true; prevX = x; };
+      const onMove = (x) => {
+        if (!isDragging) return;
+        const dx = x - prevX;
+        targetRotY += dx * 0.01;
+        prevX = x;
+      };
+      const onUp = () => { isDragging = false; };
+
+      renderer.domElement.addEventListener('mousedown', (e) => onDown(e.clientX));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX));
+      window.addEventListener('mouseup', onUp);
+
+      renderer.domElement.addEventListener('touchstart', (e) => onDown(e.touches[0].clientX), { passive: true });
+      window.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
+      window.addEventListener('touchend', onUp);
+
+      window.resizeHero3D = () => {
+        if (!container.clientWidth || !container.clientHeight) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      };
+      window.addEventListener('resize', window.resizeHero3D);
+
+      let t = 0;
+      function animate() {
+        requestAnimationFrame(animate);
+        if (currentSlide !== 0) return;
+        t += 0.016;
+        if (!isDragging) targetRotY += 0.004;
+        arena.rotation.y += (targetRotY - arena.rotation.y) * 0.1;
+
+        heroMesh.position.y = 1.0 + Math.sin(t * 2.5) * 0.25;
+        heroMesh.rotation.y = t * 1.2;
+        heroMesh.rotation.x = Math.sin(t) * 0.2;
+
+        blocks.forEach((b, i) => {
+          b.position.y = b.userData.baseY + Math.sin(t * 1.8 + i * 1.4) * 0.12;
+        });
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // =========================================================================
+    // 3. 슬라이드 2: 인터랙티브 제어 루프 다이어그램
+    // =========================================================================
+    const pipeData = {
+      discord: {
+        badge: 'STEP 01 · 명령 권한 & 라우팅',
+        title: 'Discord #dev-command 명령 수신',
+        items: [
+          '허용된 역할(Role)만 명령 실행 가능하며, 그 외 사용자 메시지는 즉시 무시',
+          '게임별 스레드/채널 분리 또는 [game-name] 프리픽스로 작업 대상 라우팅',
+          '외부 테스터 역할은 #playtest-bugs 전용 (L3), #dev-command 접근 완전 차단'
+        ],
+        callout: '예시: [voxel-arena] 플레이어 대시 쿨타임 1.5초로 조정해 줘'
+      },
+      agent: {
+        badge: 'STEP 02 · 동시성 제어 & 자가 수정',
+        title: 'OpenClaw · Codex 브랜치 작업 및 PR 생성',
+        items: [
+          '에이전트 토큰 최소 권한: 대상 repo 한정, 관리자 권한·workflow 수정 권한 없음',
+          '에이전트 실행 중 락(Lock + TTL) + 게임당 열린 PR 상한(예: 2개)으로 난립 방지',
+          '충돌 시 Rebase 수행 (자가 수정 3회 상한에 포함). 3회 실패 시 원인 추정·대안 2가지 보고'
+        ],
+        callout: '비상 시 Discord /unlock 명령으로 고아 락 강제 해제 및 대기열 취소'
+      },
+      ci: {
+        badge: 'STEP 03 · 자동 QA & 경계 검증',
+        title: 'CI / QA 검증 (Tier 1 + 스모크)',
+        items: [
+          'Tier 1: TypeScript 타입 검사(tsc) + ESLint 폴더 경계(core/render/ui) 및 Math.random() 금지',
+          '스모크 QA: Playwright(SwiftShader) 실행, 콘솔/WebGL 에러 0건 확인',
+          'window.__GAME_METRICS__()로 드로우콜·리소스 상한 검사 및 핵심 화면 스크린샷 캡처'
+        ],
+        callout: 'PR당 CI 시간 상한 및 Codex 재시도 비용 상한을 L0부터 적용'
+      },
+      review: {
+        badge: 'STEP 04 · 사람 승인 & 보호 경로',
+        title: 'Discord #pr-review 알림 및 사람 승인',
+        items: [
+          'CI 결과 요약, 스크린샷, 프리뷰 링크를 #pr-review 채널로 자동 전송',
+          'main 브랜치 직접 푸시 금지, 모든 변경은 PR 승인 후 머지 (L2까지 100% 사람 승인)',
+          'CODEOWNERS 보호 경로(.github/**, AGENTS.md, ESLint, QA 임계값)는 사람 리뷰 필수'
+        ],
+        callout: 'L3에서도 데이터(등급 A) 외 모든 코드·보호 경로는 사람 승인 유지'
+      },
+      deploy: {
+        badge: 'STEP 05 · 2단계 시크릿 격리 배포',
+        title: '프리뷰 배포 (동일 Repo PR 취약점 차단)',
+        items: [
+          '동일 repo 브랜치 PR에서도 시크릿이 노출되지 않도록 PR job에는 배포 시크릿 미전달',
+          '배포 시크릿은 GitHub Environment(main 전용 보호 규칙)에 격리 저장',
+          'pull_request 아티팩트 업로드 → workflow_run이 격리 경로에 해제 후 배포 (머지 시 자동 삭제)'
+        ],
+        callout: 'Cloudflare Pages Git 연동 시에도 프리뷰 환경변수에 민감한 값 등록 금지'
+      }
+    };
+
+    function renderPipeDetail(key) {
+      const d = pipeData[key];
+      document.getElementById('pipe-detail-badge').textContent = d.badge;
+      document.getElementById('pipe-detail-title').textContent = d.title;
+      document.getElementById('pipe-detail-list').innerHTML = d.items
+        .map((item) => `<li class="flex items-start gap-2"><span class="text-cyan-400 mt-0.5">▸</span><span>${item}</span></li>`)
+        .join('');
+      document.getElementById('pipe-detail-callout').textContent = d.callout;
+
+      document.querySelectorAll('.pipe-node').forEach((n) => {
+        n.classList.toggle('selected', n.dataset.node === key);
+      });
+    }
+
+    document.querySelectorAll('.pipe-node').forEach((node) => {
+      node.addEventListener('click', () => renderPipeDetail(node.dataset.node));
+    });
+    renderPipeDetail('discord');
+
+    // =========================================================================
+    // 4. 슬라이드 3: 결정론적 __GAME_STEP__ 2.5D 미니 게임 데모
+    // =========================================================================
+    function initStepDemo() {
+      const canvas = document.getElementById('step-demo-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      // Mulberry32 시드 PRNG
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      let seed = 4201;
+      let rng = createRng(seed);
+      let tick = 0;
+      let autoPlay = true;
+
+      let player = { x: 0.25, y: 0.5, vx: 0.008, vy: 0.005 };
+      let target = { x: 0.72, y: 0.45 };
+      let particles = [];
+
+      function resetSim(newSeed) {
+        seed = newSeed;
+        rng = createRng(seed);
+        tick = 0;
+        player = { x: 0.2, y: 0.5, vx: 0.007, vy: 0.004 };
+        target = { x: 0.3 + rng() * 0.5, y: 0.25 + rng() * 0.5 };
+        particles = [];
+        updateHud();
+        draw();
+      }
+
+      function stepOnce() {
+        tick++;
+        // 타겟을 향해 결정론적으로 이동
+        const dx = target.x - player.x;
+        const dy = target.y - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 0.04) {
+          // 히트 파티클 생성 (시드 RNG 사용)
+          for (let i = 0; i < 8; i++) {
+            const ang = rng() * Math.PI * 2;
+            const spd = 0.004 + rng() * 0.008;
+            particles.push({
+              x: target.x,
+              y: target.y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 24
+            });
+          }
+          target.x = 0.15 + rng() * 0.7;
+          target.y = 0.2 + rng() * 0.6;
+        } else {
+          player.x += (dx / dist) * 0.012;
+          player.y += (dy / dist) * 0.012;
+        }
+
+        // 파티클 업데이트
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life--;
+        });
+        particles = particles.filter((p) => p.life > 0);
+      }
+
+      function updateHud() {
+        document.getElementById('hud-tick').textContent = tick;
+        document.getElementById('hud-seed').textContent = seed;
+        document.getElementById('hud-draws').textContent = `${10 + particles.length} / 50`;
+        document.getElementById('hud-geos').textContent = 6 + (particles.length > 0 ? 2 : 0);
+        document.getElementById('hud-tex').textContent = 4;
+      }
+
+      function draw() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // 아이소메트릭 스타일 그리드
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.1)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 32) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 32) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        // 타겟
+        const tx = target.x * w;
+        const ty = target.y * h;
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+        ctx.beginPath(); ctx.arc(tx, ty, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(tx, ty, 8, 0, Math.PI * 2); ctx.fill();
+
+        // 파티클
+        particles.forEach((p) => {
+          ctx.fillStyle = `rgba(52, 211, 153, ${p.life / 24})`;
+          ctx.fillRect(p.x * w - 3, p.y * h - 3, 6, 6);
+        });
+
+        // 플레이어 2.5D 큐브
+        const px = player.x * w;
+        const py = player.y * h;
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath(); ctx.ellipse(px, py + 14, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillRect(px - 11, py - 11, 22, 22);
+        ctx.fillStyle = '#67e8f9';
+        ctx.fillRect(px - 11, py - 15, 22, 6);
+      }
+
+      window.resizeStepDemo = () => {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        draw();
+      };
+      window.addEventListener('resize', window.resizeStepDemo);
+
+      // 전역 디버그 훅 시뮬레이션
+      window.__GAME_STEP__ = (n) => {
+        autoPlay = false;
+        for (let i = 0; i < n; i++) stepOnce();
+        updateHud();
+        draw();
+      };
+
+      document.getElementById('demo-play').addEventListener('click', () => { autoPlay = true; });
+      document.getElementById('demo-pause').addEventListener('click', () => { autoPlay = false; });
+      document.getElementById('demo-step1').addEventListener('click', () => window.__GAME_STEP__(1));
+      document.getElementById('demo-step10').addEventListener('click', () => window.__GAME_STEP__(10));
+      document.getElementById('demo-reset').addEventListener('click', () => {
+        resetSim(Math.floor(1000 + Math.random() * 8999));
+      });
+
+      function loop() {
+        requestAnimationFrame(loop);
+        if (currentSlide === 2 && autoPlay) {
+          stepOnce();
+          updateHud();
+          draw();
+        }
+      }
+      resetSim(4201);
+      loop();
+    }
+
+    // =========================================================================
+    // 5. 슬라이드 5: 작업 등급(A/B/C) 자동 판정기
+    // =========================================================================
+    const gradeMap = {
+      'apps/game/data/unit.json': {
+        badge: '등급 A · 데이터 전용',
+        badgeClass: 'bg-emerald-500/20 text-emerald-300',
+        merge: 'L2: 사람 승인 / L3: 조건부 자동 머지',
+        desc: 'apps/<game>/data/ 하위 JSON만 변경된 PR입니다.',
+        checks: '실행 QA: Tier 1 + Zod 스키마 + ID/에셋/사이클 참조 검증 + 스모크(타임아웃·엔티티 상한)'
+      },
+      'apps/game/src/core/battle.ts': {
+        badge: '등급 B · 게임 로직/렌더',
+        badgeClass: 'bg-amber-500/20 text-amber-300',
+        merge: '필수: 프리뷰 확인 후 사람 승인',
+        desc: 'apps/<game>/src/ 코드가 변경된 PR입니다. 신규 기능 시 불변식/결정론 테스트 필수.',
+        checks: '실행 QA: 전체 QA (Tier 1~2 + 리플레이/불변식 테스트 + 프리뷰 배포)'
+      },
+      'packages/core/rng.ts': {
+        badge: '등급 C · 공유 패키지 (최고 등급)',
+        badgeClass: 'bg-rose-500/20 text-rose-300',
+        merge: '필수: 전 게임 회귀 + 사람 코드 리뷰',
+        desc: 'packages/* 변경은 모든 활성 게임에 영향을 주므로 패키지 락과 전 게임 회귀를 수행합니다.',
+        checks: '실행 QA: Turborepo 영향 범위 전 게임 회귀 테스트 + 리소스 누수 검사 + 사람 리뷰'
+      },
+      'apps/game/test/baselines/replay.json': {
+        badge: '등급 C · 보호 경로 (CODEOWNERS)',
+        badgeClass: 'bg-rose-500/20 text-rose-300',
+        merge: '필수: 사람 승인 (데이터 PR 수정 금지)',
+        desc: 'baselines/는 보호 경로입니다. 데이터 PR이 이 경로를 건드리면 즉시 등급 C로 격상됩니다.',
+        checks: '규칙: CI 봇의 전용 갱신 PR(ci/update-baselines)에서만 재생성 및 사람 승인 허용'
+      }
+    };
+
+    function selectGradePath(path) {
+      const info = gradeMap[path];
+      const badge = document.getElementById('grade-badge');
+      badge.textContent = info.badge;
+      badge.className = `px-2.5 py-0.5 rounded-md font-mono font-bold text-xs ${info.badgeClass}`;
+      document.getElementById('grade-merge').textContent = info.merge;
+      document.getElementById('grade-desc').textContent = info.desc;
+      document.getElementById('grade-checks').textContent = info.checks;
+
+      document.querySelectorAll('.grade-btn').forEach((btn) => {
+        const active = btn.dataset.path === path;
+        btn.classList.toggle('border-amber-400', active);
+        btn.classList.toggle('bg-amber-500/10', active);
+      });
+    }
+
+    document.querySelectorAll('.grade-btn').forEach((btn) => {
+      btn.addEventListener('click', () => selectGradePath(btn.dataset.path));
+    });
+    selectGradePath('apps/game/data/unit.json');
+
+    // =========================================================================
+    // 6. 슬라이드 6: 밸런스 봇 1,000판 시뮬레이션 차트
+    // =========================================================================
+    function initBalanceChart() {
+      const canvas = document.getElementById('balance-chart-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let bins = [15, 42, 98, 175, 220, 210, 140, 68, 24, 8];
+      let animProgress = 1;
+
+      function drawChart() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 32, padR = 16, padT = 20, padB = 26;
+        const cw = w - padL - padR;
+        const ch = h - padT - padB;
+        const maxVal = Math.max(...bins, 240);
+
+        // 목표 구간 (45~55%) 하이라이트
+        const targetX = padL + cw * 0.4;
+        const targetW = cw * 0.2;
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.12)';
+        ctx.fillRect(targetX, padT, targetW, ch);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.4)';
+        ctx.setLineDash([4, 4]);
+        ctx.strokeRect(targetX, padT, targetW, ch);
+        ctx.setLineDash([]);
+
+        // 막대 그래프
+        const barW = (cw / bins.length) * 0.72;
+        const gap = (cw / bins.length) * 0.28;
+
+        bins.forEach((v, i) => {
+          const bh = (v / maxVal) * ch * animProgress;
+          const x = padL + i * (barW + gap) + gap / 2;
+          const y = padT + ch - bh;
+
+          const inTarget = i >= 4 && i <= 5;
+          ctx.fillStyle = inTarget ? '#34d399' : '#a78bfa';
+          ctx.fillRect(x, y, barW, bh);
+
+          // X축 라벨
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '10px JetBrains Mono';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${(i + 1) * 10}%`, x + barW / 2, h - 8);
+        });
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '11px JetBrains Mono';
+        ctx.textAlign = 'left';
+        ctx.fillText('1,000판 승률 분포 (녹색: 목표 45~55%)', padL, 13);
+      }
+
+      window.resizeBalanceChart = () => {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        drawChart();
+      };
+      window.addEventListener('resize', window.resizeBalanceChart);
+
+      document.getElementById('run-sim-btn').addEventListener('click', () => {
+        // 랜덤 시뮬레이션 결과 생성
+        const shift = (Math.random() - 0.5) * 12;
+        const winRate = (50 + shift).toFixed(1);
+        const clearTime = (135 + Math.random() * 25).toFixed(1);
+        const econ = (1.5 + Math.random() * 5.5).toFixed(1);
+
+        const winPass = winRate >= 45 && winRate <= 55;
+        const econPass = econ <= 5.5;
+
+        const wrEl = document.getElementById('sim-winrate');
+        wrEl.textContent = `${winRate}% · ${winPass ? 'PASS' : 'WARN'}`;
+        wrEl.className = `text-sm font-bold ${winPass ? 'text-emerald-300' : 'text-rose-400'}`;
+
+        document.getElementById('sim-time').textContent = `${clearTime}s · PASS`;
+
+        const ecEl = document.getElementById('sim-econ');
+        ecEl.textContent = `+${econ}% · ${econPass ? 'PASS' : 'WARN'}`;
+        ecEl.className = `text-sm font-bold ${econPass ? 'text-violet-300' : 'text-amber-400'}`;
+
+        // 분포 재생성
+        const peak = winPass ? 4.5 : (winRate > 55 ? 6.2 : 2.8);
+        bins = Array.from({ length: 10 }, (_, i) => {
+          const dist = Math.abs(i - peak);
+          return Math.max(8, Math.round(230 * Math.exp(-dist * dist * 0.35) + Math.random() * 25));
+        });
+
+        animProgress = 0;
+        function animateBars() {
+          animProgress += 0.08;
+          if (animProgress >= 1) {
+            animProgress = 1;
+            drawChart();
+            return;
+          }
+          drawChart();
+          requestAnimationFrame(animateBars);
+        }
+        animateBars();
+      });
+    }
+
+    // =========================================================================
+    // 7. 슬라이드 7: 승격 트리거 자가 진단
+    // =========================================================================
+    const diagInfo = [
+      {
+        badge: 'L0',
+        color: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+        title: 'L0 · 프로토타입 (1~3일)',
+        sub: '템플릿 복사 + 보안 기본선 + 스모크 QA',
+        actions: [
+          'apps/template-game/ 복사 및 ESLint 폴더 경계 적용',
+          '고정 타임스텝(1/60s), 시드 RNG, ResourceTracker, __GAME_STEP__ 스텁 포함',
+          'Discord Role 제한 + GitHub Environment(main 전용) 시크릿 격리'
+        ]
+      },
+      {
+        badge: 'L1',
+        color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+        title: 'L1 · 공유 (게임 3개~)',
+        sub: '공유 패키지 추출 + 기존 게임 동결 + 리소스 회귀 QA',
+        actions: [
+          '@game/core, @game/three 추출 및 패키지 단위 락(TTL) 적용',
+          '기존 게임은 archive/로 동결 (루트 CI 제외, 마지막 배포본 유지)',
+          'Turborepo 영향 범위 테스트 및 씬 전환 리소스 누수 검사 활성화'
+        ]
+      },
+      {
+        badge: 'L2',
+        color: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        title: 'L2 · 데이터와 결정론 (장기 프로젝트)',
+        sub: 'Zod 스키마 + 리플레이/불변식 + 작업 등급(A/B/C) 분리',
+        actions: [
+          'Zod 데이터 검증 + 정적 순환 참조(사이클) 검사 도입',
+          '서브시스템별 RNG 스트림 분리 및 불변식(Invariant) 테스트 구축',
+          'CI 경로 기반 작업 등급 판정 및 베이스라인 갱신 PR 분리'
+        ]
+      },
+      {
+        badge: 'L3',
+        color: 'bg-violet-500/20 text-violet-300 border-violet-500/40',
+        title: 'L3 · 자동화 운영',
+        sub: '밸런스 봇 + 등급 A 자동 머지 + 서킷 브레이커',
+        actions: [
+          '롤백 절차(/rollback) 및 베이스라인 서킷 브레이커 선행 구축',
+          '밸런스 봇 1,000판 시뮬레이션 및 등급 A 스모크(타임아웃·엔티티 상한)',
+          'render 파티클 결정론 + Playwright·Chromium 버전 고정 + #daily-digest'
+        ]
+      }
+    ];
+
+    function updateDiagnosis() {
+      const checks = Array.from(document.querySelectorAll('.diag-check'));
+      let maxLevel = 0;
+      checks.forEach((c) => {
+        if (c.checked) maxLevel = Math.max(maxLevel, Number(c.dataset.level));
+      });
+      const d = diagInfo[maxLevel];
+      const badge = document.getElementById('diag-badge');
+      badge.textContent = d.badge;
+      badge.className = `px-4 py-1.5 rounded-xl border font-mono font-extrabold text-2xl ${d.color}`;
+      document.getElementById('diag-title').textContent = d.title;
+      document.getElementById('diag-sub').textContent = d.sub;
+      document.getElementById('diag-actions').innerHTML = d.actions
+        .map((a) => `<li class="flex items-start gap-2"><span class="text-cyan-400">✓</span><span>${a}</span></li>`)
+        .join('');
+    }
+
+    document.querySelectorAll('.diag-check').forEach((c) => {
+      c.addEventListener('change', updateDiagnosis);
+    });
+    updateDiagnosis();
+
+    // =========================================================================
+    // 8. 슬라이드 8: AGENTS.md 원클릭 복사 (document.execCommand 사용)
+    // =========================================================================
+    const agentsMdText = `# AGENTS.md (계층형 게임 개발 인프라 헌법)
+
+1. core에는 브라우저 API(window, document)와 three 임포트를 금지한다.
+2. 모든 랜덤 연산은 주입된 rng 인스턴스만 사용한다. (Math.random() 금지)
+3. 모든 3D 리소스는 ResourceTracker를 통해서만 생성·해제한다.
+4. (L2~) 모든 신규 기능 PR은 최소 1개의 결정론적 시뮬레이션 테스트 또는 불변식(Invariant) 테스트를 포함한다.`;
+
+    document.getElementById('copy-agents-btn').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = agentsMdText;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('AGENTS.md 헌법이 클립보드에 복사되었습니다!');
+      } catch (e) {
+        showToast('복사에 실패했습니다.');
+      }
+      document.body.removeChild(ta);
+    });
+
+    // =========================================================================
+    // 9. 초기화 (window.onload)
+    // =========================================================================
+    window.onload = function () {
+      goToSlide(0);
+      initHero3D();
+      initStepDemo();
+      initBalanceChart();
+    };
+  </script>
+</body>
+</html>

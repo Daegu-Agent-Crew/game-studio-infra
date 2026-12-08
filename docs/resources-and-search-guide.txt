@@ -1,0 +1,104 @@
+================================================================================
+Three.js + OpenClaw + Codex + Discord + GitHub
+계층형 게임 개발 인프라 구축용 리소스 & 검색 가이드
+================================================================================
+
+[개요]
+계층형 공통 게임 개발 인프라 설계서(L0 ~ L3, 개정 3판)를 실제 레포지토리로
+구축할 때 참고할 에이전트 스킬, 라이브러리, 원전 참고자료, 무료 에셋 목록.
+* [검색어] 표시는 인터넷/GitHub에서 그대로 검색하면 바로 찾을 수 있는 키워드.
+
+--------------------------------------------------------------------------------
+1. 에이전트 스킬 & AI 게임 개발 하네스
+--------------------------------------------------------------------------------
+[추천 스킬]
+- [openai/plugins three-webgl-game]
+  * OpenAI가 Codex용으로 배포하는 Three.js 게임 스킬 (`npx skills add` 설치)
+  * 가장 먼저 확인해 볼 1순위 스킬
+- [cloudai-x/threejs-skills]
+  * 기초, 지오메트리, 재질, 조명, 텍스처, 애니메이션, 로더, 셰이더, 후처리,
+    인터랙션이 각각 별도 모듈로 나뉘어 있음
+- [openclaw discord skill]
+  * Discord 전용 도구 대신 공용 message 도구로 처리하며 roles·moderation 등
+    민감 기능은 기본 비활성화. 설계서의 역할 권한 분리 원칙과 잘 맞음
+
+[참고할 AI 게임 하네스]
+- [ThreeDog.js] (GitHub)
+  * Three.js + AI 코딩 에이전트 전용 오픈소스 엔진. MCP 연동, 게임 상태 검사,
+    수동 틱 진행, 스크린샷 캡처 구조 참고용
+- [AI Game Developer] (ai-game.dev)
+  * 라이브 패널에서 씬 트리, 콘솔 에러, 프레임 스텝, 입력을 제어하는 워크플로우 사례
+
+[외부 스킬 도입 시 보안·버전 주의사항 (필수)]
+1. 신뢰하지 않는 코드로 취급: 설치 전 반드시 SKILL.md와 동봉 스크립트를 직접 검토
+2. 커밋 단위 고정: 최신 브랜치 추종 대신 특정 커밋 해시로 고정하여 공급망 변조 차단
+3. Three.js 버전 정합성 확인: Three.js는 API 변경이 빠르므로 스킬이 기준으로 삼은
+   Three.js 버전을 확인하고, 프로젝트 package.json 버전과 맞출 것
+
+--------------------------------------------------------------------------------
+2. 라이브러리 (설계서 단계별 매핑)
+--------------------------------------------------------------------------------
+[결정론 (L0 ~ L3)]
+- [mulberry32] / [pure-rand]: 시드 기반 PRNG (서브시스템별 스트림 분리용)
+- [deterministic Math.sin javascript] / [fdlibm js port]:
+  L3 교차 엔진 리플레이 또는 락스텝 멀티플레이 전환 시 초월함수 대체용
+
+[물리 엔진 & 결정론 아키텍처 참고 (L1 ~ L2)]
+- [rapier enhanced-determinism]: WASM 기반 3D 물리 엔진 (`@dimforge/rapier3d-compat`),
+  결정론적 물리 연산 옵션 지원
+- [Renderoni]: Three.js + Rapier를 결정론적 고정 틱 루프로 묶고 헤드리스 CI
+  테스트까지 갖춘 TS 엔진. 직접 쓰지 않더라도 폴더·테스트 구조 참고 가치 높음
+
+[경계 강제 & 품질·모노레포 (L0 ~ L2)]
+- [eslint-plugin-boundaries]: L0의 `core/` · `render/` · `ui/` 폴더 간 import 경계 강제
+- [Zod]: L2 데이터 테이블 스키마 검증 및 타입 추론
+- [Turborepo] + [changesets]: L1 모노레포 변경 영향 범위 테스트 및 패키지 버전 관리
+- [Playwright]: L0~L3 스모크 QA 및 SwiftShader 헤드리스 스크린샷 캡처
+
+[Three.js 보조 & 성능 측정 (L0 ~ L3)]
+- [gltf-transform] (`@gltf-transform/cli`): GLTF/GLB Draco 압축, 텍스처 최적화
+- [three-mesh-bvh]: 레이캐스팅·충돌 검사 가속
+- [stats-gl] / [lil-gui]: 개발 빌드용 실시간 성능 모니터 및 파라미터 디버그 UI
+  * 참고: 드로우콜·삼각형·지오메트리·텍스처 수는 별도 라이브러리 없이
+    `renderer.info`에서 바로 읽어 `window.__GAME_METRICS__()`로 노출 가능
+
+[오디오 & 상태 구독 (L0 ~ L1)]
+- [Howler.js] / [Tone.js]: `visibilitychange` 시 오디오 일시정지·재개 처리 용이
+- [Zustand] (vanilla): React 없이 `core/` 상태를 `ui/` 오버레이로 구독할 때 유용
+
+--------------------------------------------------------------------------------
+3. 참고자료 (설계 원전 & 보안 가이드)
+--------------------------------------------------------------------------------
+- [Fix Your Timestep Glenn Fiedler]
+  * L0~L1 고정 타임스텝(1/60s), 누적 시간 클램핑, 렌더 보간 구현의 원전
+- [Game Programming Patterns Command]
+  * 명령 객체(`{ tick, type, ... }`)와 리플레이 설계의 원전 (웹 무료 열람 가능)
+- [three.js how to dispose of objects]
+  * Three.js 공식 문서. L0~L1 `ResourceTracker` 설계 및 메모리 누수 방지의 근거
+- [GitHub Security Lab preventing pwn requests]
+  * L0 프리뷰 배포 시크릿 분리(`pull_request` + `workflow_run` 2단계 패턴)의 보안 근거
+- [AGENTS.md spec]
+  * 에이전트 헌법 작성 표준
+- [Discord components v2]
+  * `#pr-review` 승인 버튼, `/unlock` · `/rollback` 등 인터랙티브 UI 구성 참고
+
+--------------------------------------------------------------------------------
+4. 무료 에셋 & 라이선스 추적
+--------------------------------------------------------------------------------
+[CC0 위주 (라이선스 걱정 거의 없음)]
+- [Kenney] (kenney.nl): 인디 프로토타이핑 표준 3D 로우폴리 모델, UI, SFX
+- [Quaternius]: 리깅·애니메이션이 잘 갖춰진 무료 로우폴리 3D 캐릭터·환경 팩
+- [Poly Haven]: 고품질 CC0 HDRI, PBR 텍스처, 3D 모델
+- [ambientCG]: 무료 CC0 PBR 재질(Material)
+- [Three.js Resources] (threejsresources.com): Three.js 검증 완료 로우폴리 GLB 팩
+- [Crayon Asset Library] (app.usecrayon.ai/assetlibrary): 1,000 트라이앵글 이하
+  저용량 GLB + 충돌용 콜라이더 지오메트리 포함
+
+[라이선스 혼합 (개별 확인 필수)]
+- [Poly Pizza] / [OpenGameArt] / [Freesound] / [itch.io] (`tag-glb`, `tag-threejs`)
+  * 에셋마다 CC0, CC-BY(저작자 표시 필수) 등이 섞여 있음
+
+[라이선스 추적 권장 규칙 (설계서 6장 연계)]
+- 에셋 도입 시점부터 `assets/CREDITS.json` (또는 `LICENSES.md`)에
+  `파일 경로 / 출처 URL / 라이선스 종류 / 저작자`를 함께 기록하는 습관을 들이면
+  추후 출시(L3) 시 저작권 정리에 드는 비용을 크게 줄일 수 있음
