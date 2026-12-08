@@ -6,7 +6,7 @@ import { TICK_SECONDS } from './core/loop';
 import { ResourceTracker } from './render/resourceTracker';
 import { attachGameHooks } from './render/metrics';
 import { createLaneboundScene } from './render/scene';
-import { createOverlay } from './ui/overlay';
+
 import { createPostFX } from './render/postfx';
 import { createHUD } from './ui/hud';
 import { State } from './core/state';
@@ -14,7 +14,7 @@ import { State } from './core/state';
 const SEED = 42;
 
 const app = document.getElementById('app')!;
-const hudEl = document.getElementById('hud')!;
+
 const ctxlost = document.getElementById('ctxlost')!;
 
 const run = State.createRun({ champId: 'ranger', seed: SEED });
@@ -27,7 +27,8 @@ app.appendChild(renderer.domElement);
 const game = createLaneboundScene(tracker, run);
 const postfx = createPostFX(renderer, import.meta.env.MODE === 'ci' ? 'low' : 'high'); // CI(SwiftShader) PostFX off — drawCalls 측정 보존
 const zeldaHud = createHUD();
-const overlay = createOverlay(hudEl);
+let packOpen = false;
+
 
 const resize = (): void => {
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -75,8 +76,7 @@ const loop = createFixedStepLoop({
     if (run.hitstop > 0) return;
     game.updateAnimations(1 / 60);
     game.sync(run);
-    overlay.update(run);
-    // 카메라 셰이크 (스펙 §4 Layer 3)
+        // 카메라 셰이크 (스펙 §4 Layer 3)
     const gameAny = game as unknown as { getEffects?: () => { getShake(r: unknown): [number, number] } };
     const effects = gameAny.getEffects?.();
     if (effects && run.shake > 0) {
@@ -85,6 +85,17 @@ const loop = createFixedStepLoop({
       game.camera.position.y += sy;
     }
     zeldaHud.update(run);
+    // 부스터 카드팩 — packs > 0 이면 3장 중 1장 선택
+    const packs = (run as unknown as { packs?: number }).packs ?? 0;
+    if (packs > 0 && !packOpen) {
+      packOpen = true;
+      zeldaHud.showPack(() => {
+        (run as unknown as { packs?: number }).packs = Math.max(0, packs - 1);
+        packOpen = false;
+      });
+    } else if (packs === 0) {
+      packOpen = false;
+    }
     postfx.render(renderer, game.scene, game.camera);
   },
 });

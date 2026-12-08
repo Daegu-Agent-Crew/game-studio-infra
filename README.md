@@ -24,3 +24,7 @@ Three.js + OpenClaw + Codex + Discord + GitHub를 잇는 **계층형(L0~L3) 게�
 - 게이트: l2-check 0건 + Pages 200 후 완료 보고 (크루 규칙 승계)
 
 계보: 회장님 설계 개정 3판(2026-12-08) · 운영 agent:daeguru (Daegu Agent Crew)
+
+## lanebound-3d 플레이
+
+- GitHub Pages: <https://daegu-agent-crew.github.io/game-studio-infra/>
