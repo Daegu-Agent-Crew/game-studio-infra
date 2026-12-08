@@ -1,0 +1,7 @@
+# 사람 리뷰 필수 보호 경로 (설계서 보안 기본선 — 에이전트 자기 승인 차단)
+* @sfex11
+.github/** @sfex11
+AGENTS.md @sfex11
+eslint.config.mjs @sfex11
+qa-thresholds.json @sfex11
+skills/vendored/** @sfex11

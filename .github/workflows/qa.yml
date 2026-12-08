@@ -1,0 +1,46 @@
+name: qa
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tier1-smoke:
+    # PR 잡 — 배포 시크릿 접근 불가 (2단계 격리 패턴: 정적 아티팩트만 생성)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - name: Tier 1 — tsc + ESLint
+        run: |
+          APPS=$(ls apps 2>/dev/null | wc -l)
+          echo "apps: $APPS"
+          npx eslint . --max-warnings 0
+          if [ "$APPS" -gt 0 ]; then
+            npx tsc --noEmit
+          else
+            echo "apps 없음 — tsc 스킵 (PR-1 인프라 골격)"
+          fi
+      - name: 스모크 — Playwright SwiftShader (apps 존재 시)
+        if: hashFiles('apps/*/index.html') != ''
+        run: |
+          npx playwright install --with-deps chromium
+          node .github/scripts/smoke.mjs
+      - name: 정적 아티팩트 업로드 (시크릿 없는 경로)
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-build
+          path: apps/*/dist
+          if-no-files-found: ignore
+
+  deploy:
+    # 2단계 — workflow_run(main 권한)만 배포. PR 코드 실행 없음.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 아티팩트 해제·배포 (Environment 격리 예정 — main 전용)
+        run: echo "배포 스텝 — 프리뷰 시크릿은 GitHub Environment(main 보호 규칙)로만. PR-1 골격 단계: no-op"
