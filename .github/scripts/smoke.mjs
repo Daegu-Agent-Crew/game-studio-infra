@@ -69,22 +69,7 @@ try {
     } catch (e) {
       console.error('SMOKE FAIL(' + app + '):', e.message);
       failed = true;
-    } finally {
-      await page.close().catch(() => {});
-      await new Promise((r) => server.close(() => r()));
-    }
-    if (errors.length > 0) {
-      console.error('ERRORS(' + app + ') ' + errors.length + '건:');
-      for (const e of errors) console.error(' -', e);
-      failed = true;
-    } else {
-      console.log('ERRORS(' + app + '): 0건');
-    }
-  }
-} finally {
-  await browser.close().catch(() => {});
-}
-  // ===== 스파이크 페이지(존재 시) — PR-D 캐릭터 4안 비교 =====
+      // ===== 스파이크 페이지(존재 시) — PR-D 캐릭터 4안 비교 =====
   const spikeApp = 'lanebound-3d';
   const DIST = path.join(ROOT, 'apps', spikeApp, 'dist');
   const spikeDist = path.join(DIST, 'spike.html');
@@ -132,5 +117,21 @@ try {
       console.log('SPIKE ERRORS: 0건');
     }
   }
+
+} finally {
+      await page.close().catch(() => {});
+      await new Promise((r) => server.close(() => r()));
+    }
+    if (errors.length > 0) {
+      console.error('ERRORS(' + app + ') ' + errors.length + '건:');
+      for (const e of errors) console.error(' -', e);
+      failed = true;
+    } else {
+      console.log('ERRORS(' + app + '): 0건');
+    }
+  }
+} finally {
+  await browser.close().catch(() => {});
+}
   if (failed) process.exit(1);
 console.log('SMOKE OK — 전 앱 통과 (' + apps.join(', ') + ')');
