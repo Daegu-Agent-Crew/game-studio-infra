@@ -39,7 +39,7 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
   const dir = tracker.track(new THREE.DirectionalLight(0xd9e4c9, 2.1));
   dir.position.set(12, 16, 10);
   dir.castShadow = true;
-  dir.shadow.mapSize.set(1024, 1024);
+  dir.shadow.mapSize.set(512, 512);
   scene.add(dir);
 
   // ===== 지형 (스펙 §4 Layer 2) =====
@@ -52,12 +52,12 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
   ground.receiveShadow = true;
   scene.add(ground);
 
-  // 단차 지형 (3단 — 스펙: 0/+0.15/+0.30m)
+  // 단차 지형 (간소화 — SwiftShader 메모리 한계 대응)
   const stepMat1 = tracker.track(new THREE.MeshLambertMaterial({ color: 0x86ad8d }));
   const stepMat2 = tracker.track(new THREE.MeshLambertMaterial({ color: 0x7a9a80 }));
   for (const [h, mat] of [[0.15, stepMat1], [0.30, stepMat2]] as [number, THREE.Material][]) {
     const step = tracker.track(new THREE.Mesh(
-      tracker.track(new THREE.BoxGeometry(WORLD_W, h, WORLD_D * 0.3)),
+      tracker.track(new THREE.BoxGeometry(WORLD_W, h, WORLD_D * 0.3, 1, 1, 1)),
       mat
     ));
     step.position.set(0, h / 2, -WORLD_D * 0.3);
@@ -92,10 +92,10 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
     [(954 - PX_ORIGIN_X) * PX_TO_M, (856 - PX_ORIGIN_Y) * PX_TO_M],
   ];
   for (const [bx, bz] of bushPositions) {
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 2; i++) {
       const b = tracker.track(new THREE.Mesh(bushGeo, bushMat));
       b.position.set(bx + (i % 2) * 0.4 - 0.2, 0.15, bz + Math.floor(i / 2) * 0.4 - 0.2);
-      b.scale.setScalar(0.8 + (i % 2) * 0.3);
+      b.scale.setScalar(0.8 + i * 0.3);
       scene.add(b);
     }
   }
@@ -147,7 +147,7 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
 
   // 타워/기물/미니언 — 개별 메시 (ID 기반)
   const towerGeo = tracker.track(new THREE.CylinderGeometry(0.3, 0.4, 2.8, 8));
-  const crystalGeo = tracker.track(new THREE.OctahedronGeometry(0.25));
+  const crystalGeo = tracker.track(new THREE.OctahedronGeometry(0.25, 0));
   const boxGeo = tracker.track(new THREE.BoxGeometry(1, 1, 1));
   const matCache = new Map<string, THREE.MeshLambertMaterial>();
   function matFor(team: string, kind?: string): THREE.MeshLambertMaterial {
@@ -198,7 +198,7 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
           core.castShadow = true;
           g.add(core);
           const ring = tracker.track(new THREE.Mesh(
-            tracker.track(new THREE.TorusGeometry(e.r * PX_TO_M * 1.3, 0.05, 8, 24)),
+            tracker.track(new THREE.TorusGeometry(e.r * PX_TO_M * 1.3, 0.05, 4, 12)),
             matFor(e.team, 'crystal')
           ));
           ring.rotation.x = Math.PI / 2;

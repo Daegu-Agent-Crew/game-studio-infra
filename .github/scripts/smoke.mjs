@@ -51,6 +51,8 @@ try {
       const metrics = await page.evaluate(() => window.__GAME_METRICS__());
       console.log('METRICS:', JSON.stringify(metrics));
       if (metrics.drawCalls > maxDrawCalls) throw new Error(app + ': 드로우콜 상한 초과 ' + metrics.drawCalls + ' > ' + maxDrawCalls);
+      if (metrics.drawCalls === 0) throw new Error(app + ': 드로우콜 0 — WebGL 컨텍스트 끊김 (검은 화면)');
+      if (metrics.triangles === 0) throw new Error(app + ': 삼각형 0 — 렌더 미발생 (검은 화면)');
       await page.evaluate(() => window.__GAME_STEP__(0));
       const before = await page.evaluate(() => window.__GAME_METRICS__().tick);
       await page.evaluate(() => window.__GAME_STEP__(10));
