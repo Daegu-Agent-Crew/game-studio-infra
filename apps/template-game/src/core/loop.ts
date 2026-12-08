@@ -9,6 +9,7 @@ export interface TimeSource {
 }
 
 export interface FixedStepLoop {
+  getTick(): number;
   start(): void;
   stop(): void;
   stepManual(n: number): void;
@@ -66,6 +67,9 @@ export function createFixedStepLoop(opts: {
     }
   };
   return {
+    getTick(): number {
+      return tick;
+    },
     start() {
       if (running) return;
       running = true;

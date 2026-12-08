@@ -55,12 +55,13 @@ try {
       const metrics = await page.evaluate(() => window.__GAME_METRICS__());
       console.log('METRICS:', JSON.stringify(metrics));
       if (metrics.drawCalls > maxDrawCalls) throw new Error(app + ': 드로우콜 상한 초과 ' + metrics.drawCalls + ' > ' + maxDrawCalls);
-      const ticks = await page.evaluate(() => {
-        const before = document.body.innerText.length;
-        window.__GAME_STEP__(10);
-        return { textLen: before };
-      });
-      console.log('STEP10 OK:', JSON.stringify(ticks));
+      const before = await page.evaluate(() => window.__GAME_METRICS__().tick);
+      await page.evaluate(() => window.__GAME_STEP__(10));
+      const after = await page.evaluate(() => window.__GAME_METRICS__().tick);
+      if (after - before !== 10) {
+        throw new Error(app + ': __GAME_STEP__(10) 틱 미진행 — before ' + before + ' after ' + after);
+      }
+      console.log('STEP10 OK: tick ' + before + ' -> ' + after + ' (+10 확인)');
       await page.screenshot({ path: 'smoke-screenshot-' + app + '.png' });
       console.log('SCREENSHOT: smoke-screenshot-' + app + '.png');
     } catch (e) {

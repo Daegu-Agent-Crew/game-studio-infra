@@ -6,6 +6,7 @@ import type { FixedStepLoop } from '../core/loop';
 import type { ResourceTracker } from './resourceTracker';
 
 type Metrics = {
+  tick: number;
   drawCalls: number;
   triangles: number;
   geometries: number;
@@ -27,6 +28,7 @@ export function attachGameHooks(opts: {
 }): void {
   const { renderer, loop, tracker } = opts;
   window.__GAME_METRICS__ = (): Metrics => ({
+    tick: loop.getTick(),
     drawCalls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,
     geometries: renderer.info.memory.geometries,
