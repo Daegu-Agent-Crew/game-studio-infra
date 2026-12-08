@@ -440,7 +440,7 @@ const IS_CI = import.meta.env.MODE === 'ci' || (typeof window !== 'undefined' &&
    * Debug hooks (used by the E2E harness and for screenshots)
    * ====================================================================*/
   function exposeDebug() {
-    g.__LB = {
+    (window as unknown as Record<string, unknown>).__LB = {
       get run() { return run; },
       get mode() { return mode; },
       get meta() { return meta; },
