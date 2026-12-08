@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { node-version: 24 }
       - run: npm install --no-audit --no-fund
       - name: 앱 의존성 설치 (전 앱 순회 — tsc가 three 타입을 찾으려면 선행 필수)
         if: hashFiles('apps/*/package.json') != ''
@@ -38,6 +38,10 @@ jobs:
           for d in apps/*/; do
             (cd "$d" && npx vite build --mode ci)
           done
+      - name: 코어 회귀 테스트 — node --test (결정론·스펙 §9 규칙)
+        if: hashFiles('apps/*/tests/*.test.ts') != ''
+        run: |
+          node --test apps/lanebound-3d/tests/state.test.ts
       - name: 스모크 — Playwright SwiftShader (apps 존재 시)
         if: hashFiles('apps/*/index.html') != ''
         run: |
