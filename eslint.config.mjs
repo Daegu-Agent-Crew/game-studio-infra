@@ -3,7 +3,8 @@ import boundaries from 'eslint-plugin-boundaries';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', 'node_modules/**', 'playwright-report/**', 'skills/vendored/**'] },
+  // docs/(참고자료 원본 스냅샷·문서)는 린트 대상 아님 — 원본 무수정 보관이 원칙
+  { ignores: ['**/dist/**', 'node_modules/**', 'playwright-report/**', 'skills/vendored/**', 'docs/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
