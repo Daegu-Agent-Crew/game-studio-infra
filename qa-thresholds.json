@@ -1,5 +1,6 @@
 {
   "template-game": { "maxDrawCalls": 100 },
   "lanebound-3d": { "maxDrawCalls": 100 },
-  "lanebound-2d": { "maxDrawCalls": 100 }
+  "lanebound-2d": { "maxDrawCalls": 100 },
+  "circuit-knockout": { "maxDrawCalls": 100 }
 }
