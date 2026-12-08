@@ -91,7 +91,6 @@ try {
   if (fs.existsSync(spikeDist)) {
     console.log('=== SPIKE PAGE:', spikeApp);
     const server2 = http.createServer((req, res) => {
-      server2.once('error', (e) => { console.error('SPIKE server error:', e); });
       const file = req.url === '/' ? '/spike.html' : req.url.split('?')[0];
       const full = path.join(DIST, file);
       if (!fs.existsSync(full)) {
@@ -102,8 +101,9 @@ try {
       res.writeHead(200, { 'content-type': MIME[path.extname(full)] || 'application/octet-stream' });
       res.end(fs.readFileSync(full));
     });
-    await new Promise((res) => setTimeout(res, 200)).catch(() => {});
-    await new Promise((r) => server2.listen(PORT, r));
+    const SPIKE_PORT = PORT + 1;
+    server2.once('error', (e) => { console.error('SPIKE server error:', e); });
+    await new Promise((r) => server2.listen(SPIKE_PORT, r));
     const spikeErrors = [];
     const page2 = await browser.newPage();
     page2.on('console', (msg) => {
@@ -111,7 +111,7 @@ try {
     });
     page2.on('pageerror', (err) => spikeErrors.push('pageerror: ' + err.message));
     try {
-      await page2.goto('http://localhost:' + PORT + '/spike.html', { waitUntil: 'load' });
+      await page2.goto('http://localhost:' + (PORT + 1) + '/spike.html', { waitUntil: 'load' });
       await page2.waitForTimeout(2000);
       const spikeMetrics = await page2.evaluate(() => typeof window.__GAME_METRICS__ === 'function' ? window.__GAME_METRICS__() : null);
       console.log('SPIKE METRICS:', JSON.stringify(spikeMetrics));
