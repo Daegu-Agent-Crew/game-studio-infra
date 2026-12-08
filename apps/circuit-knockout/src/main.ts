@@ -23,6 +23,13 @@ let match: MatchState = createMatch(42);
 let aimWorld: { x: number; y: number } | null = null;
 let started = IS_CI;
 
+function snapAim(pt: { x: number; y: number }): { x: number; y: number } {
+  const nearEnemy = match.units.find(
+    (u) => u.team === 'ai' && !u.dead && Math.hypot(u.x - pt.x, u.y - pt.y) <= u.r + 18,
+  );
+  return nearEnemy ? { x: nearEnemy.x, y: nearEnemy.y } : pt;
+}
+
 const hud = mountHud({
   onSelectCard: (idx) => {
     audio.resume();
@@ -53,19 +60,27 @@ hud.update(match);
 
 canvas.addEventListener('pointermove', (e) => {
   const rect = canvas.getBoundingClientRect();
-  aimWorld = renderer.screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+  const raw = renderer.screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+  aimWorld = snapAim(raw);
+});
+
+canvas.addEventListener('contextmenu', (e) => {
+  e.preventDefault();
+  if (!started) return;
+  selectCard(match, null);
+  hud.update(match);
 });
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (!started) return;
+  if (!started || e.button === 2) return;
   audio.resume();
   const rect = canvas.getBoundingClientRect();
-  const pt = renderer.screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+  const raw = renderer.screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+  const pt = snapAim(raw);
   aimWorld = pt;
 
-  // Check if clicking an allied disc to select it
   const clickedAlly = match.units.find(
-    (u) => u.team === 'player' && !u.dead && Math.hypot(u.x - pt.x, u.y - pt.y) <= u.r + 10,
+    (u) => u.team === 'player' && !u.dead && Math.hypot(u.x - raw.x, u.y - raw.y) <= u.r + 20,
   );
   if (clickedAlly) {
     selectUnit(match, clickedAlly.id);
@@ -73,7 +88,6 @@ canvas.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  // Execute selected card or free slingshot toward pt
   if (executeAction(match, pt.x, pt.y)) {
     hud.update(match);
   }
@@ -81,7 +95,10 @@ canvas.addEventListener('pointerdown', (e) => {
 
 window.addEventListener('keydown', (e) => {
   if (!started) return;
-  if (e.key >= '1' && e.key <= '5') {
+  if (e.key === 'Escape') {
+    selectCard(match, null);
+    hud.update(match);
+  } else if (e.key >= '1' && e.key <= '5') {
     const idx = Number(e.key) - 1;
     if (idx < match.hand.length) {
       selectCard(match, match.selectedCardIdx === idx ? null : idx);

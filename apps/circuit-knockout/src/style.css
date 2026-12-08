@@ -126,3 +126,10 @@ html, body, #app {
   background: linear-gradient(180deg, #57e8ff, #2bb8d6); color: #04131c;
   font-weight: 900; font-size: 15px;
 }
+
+.ctrl-hint {
+  position: absolute; bottom: 174px; left: 50%; transform: translateX(-50%);
+  padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: rgba(8, 24, 34, 0.85); border: 1px solid rgba(87, 232, 255, 0.35);
+  color: #bceeff; pointer-events: none; z-index: 11; white-space: nowrap;
+}
