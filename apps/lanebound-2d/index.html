@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<title>라인바운드 (Lanebound)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, maximum-scale=1" />
+<meta name="theme-color" content="#07131a" />
+<link rel="stylesheet" href="src/style.css" />
+</head>
+<body>
+<div id="app">
+
+  <canvas id="game"></canvas>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <div class="base-panel ally">
+        <div class="base-crest">◈</div>
+        <div class="base-body">
+          <div class="base-name">아군 넥서스</div>
+          <div class="base-bar"><i id="nexusFill" style="width:100%"></i></div>
+        </div>
+      </div>
+
+      <div class="wave-panel">
+        <div class="wave-kicker">WAVE</div>
+        <div class="wave-num" id="waveNum">1</div>
+        <div class="wave-timer" id="waveTimer">0:27</div>
+        <div class="wave-bar"><i id="waveFill" style="width:0%"></i></div>
+      </div>
+
+      <div class="base-panel enemy">
+        <div class="base-body right">
+          <div class="base-name">적 포탈</div>
+          <div class="base-bar"><i id="portalFill" style="width:100%"></i></div>
+        </div>
+        <div class="base-crest">✦</div>
+      </div>
+    </div>
+
+    <div class="minimap" id="minimapWrap">
+      <canvas id="minimap" width="300" height="280"></canvas>
+      <div class="mm-label">전장</div>
+    </div>
+
+    <div class="hud-left">
+      <div class="champ-frame">
+        <canvas id="hudPortrait" width="120" height="120"></canvas>
+        <div class="level-badge" id="hudLevel">1</div>
+      </div>
+      <div class="champ-bars">
+        <div class="hp-bar"><i id="hpFill" style="width:100%"></i><span id="hpText">620 / 620</span></div>
+        <div class="xp-bar"><i id="xpFill" style="width:0%"></i></div>
+        <div class="hud-champ-name" id="hudChampName">아케인 레인저</div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="res gold"><span class="res-ico">◈</span><span id="goldNum">0</span></div>
+      <div class="res cs"><span class="res-ico">⚔</span><span id="csNum">0</span><span class="res-lbl">CS</span></div>
+      <div class="res packs"><span class="res-ico">✦</span><span id="packNum">0</span><span class="res-lbl">팩</span></div>
+    </div>
+
+    <div class="recall-ring" id="recallRing"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"></circle></svg><span>귀환</span></div>
+
+    <div class="skillbar" id="skillbar">
+      <button class="skill" data-slot="q" aria-label="Q 스킬">
+        <span class="sk-key">Q</span><span class="sk-glyph">➶</span>
+        <span class="sk-cd"></span><span class="sk-cdtext"></span><span class="sk-lock">Lv.6</span>
+        <span class="sk-tip"></span>
+      </button>
+      <button class="skill" data-slot="w" aria-label="W 스킬">
+        <span class="sk-key">W</span><span class="sk-glyph">❉</span>
+        <span class="sk-cd"></span><span class="sk-cdtext"></span><span class="sk-lock">Lv.6</span>
+        <span class="sk-tip"></span>
+      </button>
+      <button class="skill" data-slot="e" aria-label="E 스킬">
+        <span class="sk-key">E</span><span class="sk-glyph">»</span>
+        <span class="sk-cd"></span><span class="sk-cdtext"></span><span class="sk-lock">Lv.6</span>
+        <span class="sk-tip"></span>
+      </button>
+      <button class="skill ult" data-slot="r" aria-label="R 궁극기">
+        <span class="sk-key">R</span><span class="sk-glyph">☄</span>
+        <span class="sk-cd"></span><span class="sk-cdtext"></span><span class="sk-lock">Lv.6</span>
+        <span class="sk-tip"></span>
+      </button>
+      <button class="skill recall" data-slot="b" aria-label="카드팩 열기">
+        <span class="sk-key">B</span><span class="sk-glyph">✦</span>
+        <span class="sk-cd"></span><span class="sk-cdtext"></span><span class="sk-lock"></span>
+        <span class="sk-tip"></span>
+      </button>
+    </div>
+
+    <button class="icon-btn pause-btn" id="pauseBtn" aria-label="일시정지">❚❚</button>
+    <div class="banner" id="banner"><div class="banner-main"></div><div class="banner-sub"></div></div>
+    <div class="toasts" id="toasts"></div>
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <!-- ================= MOBILE ================= -->
+  <div id="mobile" class="mobile">
+    <div class="stick" id="stick">
+      <div class="stick-base"></div>
+      <div class="stick-knob" id="stickKnob"></div>
+    </div>
+  </div>
+
+  <!-- ================= TITLE ================= -->
+  <div class="screen title-screen" id="screenTitle">
+    <div class="title-bg"></div>
+    <div class="title-inner">
+      <div class="title-kicker">2 LANES · ROGUELITE CARD DECK · HEX TECH ARENA</div>
+      <h1 class="logo">
+        <span class="logo-line">라인</span><span class="logo-line gold">바운드</span>
+      </h1>
+      <div class="logo-rule"><i></i><span>◆</span><i></i></div>
+      <div class="logo-sub">LANEBOUND</div>
+      <p class="title-desc">두 갈래 라인을 지켜라.<br>막타로 골드를 챙기고, 카드팩으로 챔피언을 각성시키고, 적 포탈을 부숴라.</p>
+
+      <div class="meta-strip">
+        <div class="meta-item"><span class="meta-ico">◈</span><span id="titleShards">0</span><em>영혼 파편</em></div>
+        <div class="meta-item"><span class="meta-ico">◇</span><span id="titleBest">0</span><em>최고 웨이브</em></div>
+        <div class="meta-item"><span class="meta-ico">▤</span><span id="titleCards">0</span><em>발견한 카드</em></div>
+      </div>
+
+      <button class="btn primary big" id="btnPlay">게임 시작</button>
+      <div class="title-links">
+        <button class="btn ghost" id="btnRunes">룬 페이지</button>
+        <button class="btn ghost" id="btnCodex">카드 도감</button>
+        <button class="btn ghost" id="btnHelp">조작법</button>
+      </div>
+      <div class="title-foot">WASD 이동 · QWER 스킬 · B 카드팩 · P 일시정지</div>
+    </div>
+  </div>
+
+  <!-- ================= CHAMPION SELECT ================= -->
+  <div class="screen select-screen hidden" id="screenSelect">
+    <div class="select-head">
+      <button class="icon-btn back" id="btnSelectBack">←</button>
+      <div>
+        <div class="select-kicker">CHAMPION SELECT</div>
+        <h2>챔피언을 선택하세요</h2>
+      </div>
+      <div class="select-shards"><span>◈</span><span id="selectShards">0</span></div>
+    </div>
+    <div class="champ-grid" id="champGrid"></div>
+    <div class="select-foot">
+      <div class="rune-mini" id="runeMini"></div>
+    </div>
+  </div>
+
+  <!-- ================= PACK OVERLAY ================= -->
+  <div class="overlay pack-overlay hidden" id="overlayPack">
+    <div class="pack-head">
+      <div class="pack-kicker">BOOSTER PACK</div>
+      <h2>카드팩을 뜯어라</h2>
+      <div class="pack-sub" id="packSub">세 장의 카드가 빛을 기다리고 있다</div>
+    </div>
+    <div class="pack-stage" id="packStage"></div>
+    <div class="pack-actions">
+      <button class="btn ghost" id="btnReroll">리롤 <span id="rerollCost">40</span> ◈</button>
+      <button class="btn primary" id="btnTakeAll">모두 획득</button>
+    </div>
+    <div class="pack-hint">같은 카드가 다시 나오면 티어가 올라갑니다 (T1 → T3)</div>
+  </div>
+
+  <!-- ================= PAUSE ================= -->
+  <div class="overlay pause-overlay hidden" id="overlayPause">
+    <div class="panel pause-panel">
+      <div class="panel-kicker">PAUSED</div>
+      <h2>잠시 멈춤</h2>
+      <div class="pause-stats" id="pauseStats"></div>
+      <button class="btn primary" id="btnResume">계속하기</button>
+      <button class="btn ghost" id="btnSound">소리: 켜짐</button>
+      <button class="btn ghost danger" id="btnQuit">게임 포기</button>
+    </div>
+  </div>
+
+  <!-- ================= END ================= -->
+  <div class="overlay end-overlay hidden" id="overlayEnd">
+    <div class="end-card">
+      <div class="end-kicker" id="endKicker">VICTORY</div>
+      <h2 id="endTitle">적 포탈을 부쉈다</h2>
+      <p class="end-desc" id="endDesc"></p>
+      <div class="end-stats" id="endStats"></div>
+      <div class="end-reward"><span class="shard">◈</span><span id="endShards">+0</span> 영혼 파편</div>
+      <div class="end-buttons">
+        <button class="btn primary" id="btnAgain">다시 도전</button>
+        <button class="btn ghost" id="btnEndRunes">룬 강화</button>
+        <button class="btn ghost" id="btnEndTitle">타이틀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RUNES ================= -->
+  <div class="overlay runes-overlay hidden" id="overlayRunes">
+    <div class="panel wide">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">META PROGRESSION</div>
+          <h2>영구 룬 페이지</h2>
+        </div>
+        <div class="shard-balance"><span>◈</span><span id="runeShards">0</span></div>
+      </div>
+      <p class="panel-sub">매 런이 끝나면 영혼 파편을 얻습니다. 룬은 다음 런에도 이어집니다.</p>
+      <div class="rune-list" id="runeList"></div>
+      <button class="btn ghost close-btn" id="btnRunesClose">닫기</button>
+    </div>
+  </div>
+
+  <!-- ================= CODEX ================= -->
+  <div class="overlay codex-overlay hidden" id="overlayCodex">
+    <div class="panel wide">
+      <div class="panel-head">
+        <div>
+          <div class="panel-kicker">CARD COLLECTION</div>
+          <h2>카드 도감</h2>
+        </div>
+        <div class="codex-count"><span id="codexFound">0</span>/<span id="codexTotal">22</span></div>
+      </div>
+      <div class="codex-grid" id="codexGrid"></div>
+      <button class="btn ghost close-btn" id="btnCodexClose">닫기</button>
+    </div>
+  </div>
+
+  <!-- ================= HELP ================= -->
+  <div class="overlay help-overlay hidden" id="overlayHelp">
+    <div class="panel">
+      <div class="panel-kicker">HOW TO PLAY</div>
+      <h2>조작 & 규칙</h2>
+      <div class="help-grid">
+        <div><b>이동</b><span>WASD / 방향키 · 모바일 조이스틱</span></div>
+        <div><b>공격</b><span>사거리 안의 적을 자동 공격 (마우스로 조준)</span></div>
+        <div><b>Q W E R</b><span>스킬 · R은 Lv.6 해금</span></div>
+        <div><b>B</b><span>1.2초 귀환 후 카드팩 개봉</span></div>
+        <div><b>터렛 패드</b><span>패드를 눌러 포탑 건설/업그레이드</span></div>
+        <div><b>수풀</b><span>숨으면 적의 시야에서 사라지고 첫 공격이 치명타</span></div>
+        <div><b>CS</b><span>막타로 미니언을 처치하면 골드 + CS</span></div>
+        <div><b>승리</b><span>적 포탈 파괴 · 넥서스가 부서지면 패배</span></div>
+      </div>
+      <button class="btn ghost close-btn" id="btnHelpClose">닫기</button>
+    </div>
+  </div>
+
+  <!-- ================= BUILD MENU ================= -->
+  <div class="build-menu hidden" id="buildMenu">
+    <div class="build-head">
+      <span class="build-title">터렛 패드</span>
+      <button class="icon-btn" id="buildClose">✕</button>
+    </div>
+    <div class="build-body" id="buildBody"></div>
+  </div>
+
+  <div class="rotate-hint" id="rotateHint">가로로 돌리면 더 넓게 볼 수 있어요</div>
+</div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
