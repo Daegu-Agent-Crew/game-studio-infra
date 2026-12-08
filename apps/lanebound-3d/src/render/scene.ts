@@ -6,14 +6,17 @@ import * as THREE from 'three';
 import type { ResourceTracker } from './resourceTracker';
 import { PX_TO_M, PX_ORIGIN_X, PX_ORIGIN_Y, WORLD_W, WORLD_D } from '../core/coords';
 import { loadCharacter, createFallbackCharacter } from './characterLoader';
+import { createEffectsRenderer } from './effects';
 
 interface Ent { id: number; kind: string; team: string; x: number; y: number; r: number; hp: number; maxHp: number; dead: boolean; lane?: number; }
-interface Run { ents: Ent[]; champ: Ent; wave: number; time: number; }
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+interface Run { ents: Ent[]; champ: Ent; wave: number; time: number; zones: any[]; projs: any[]; texts: any[]; hitstop: number; shake: number; flash: number; [k: string]: any; }
 
 const TEAM_COLOR = { ally: 0x57e8ff, enemy: 0xff5f8a };
 const TEAM_COLOR_DARK = { ally: 0x2a6a80, enemy: 0x802a3c };
 
 export interface LaneboundScene {
+  getEffects?(): { syncZones(r: unknown): void; syncProjs(r: unknown): void; syncTexts(r: unknown): void; getShake(r: unknown): [number, number]; };
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   sync(run: Run): void;
@@ -102,6 +105,8 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
 
   // ===== 엔티티 렌더 =====
   const mixers: THREE.AnimationMixer[] = [];
+  const effects = createEffectsRenderer(tracker);
+  scene.add(effects.group);
   const entMeshes = new Map<number, THREE.Object3D>();
 
   // 챔피언 B안 — KayKit mage (플레이어)
@@ -219,6 +224,10 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
       }
       mesh.position.set(mx, mesh instanceof THREE.Mesh ? mesh.scale.y / 2 : 0, mz);
     }
+    // 스킬 이펙트 (zones/projs/texts)
+    effects.syncZones(run);
+    effects.syncProjs(run);
+    effects.syncTexts(run);
     // 죽은 엔티티 제거
     for (const [id, mesh] of entMeshes) {
       if (!alive.has(id)) {
@@ -237,6 +246,7 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
     scene,
     camera,
     sync,
+    getEffects: () => effects,
     updateAnimations,
     dispose(): void {
       tracker.disposeAll();
