@@ -55,6 +55,8 @@ try {
       const metrics = await page.evaluate(() => window.__GAME_METRICS__());
       console.log('METRICS:', JSON.stringify(metrics));
       if (metrics.drawCalls > maxDrawCalls) throw new Error(app + ': 드로우콜 상한 초과 ' + metrics.drawCalls + ' > ' + maxDrawCalls);
+      // 측정 전 자동 루프 정지(freeze) — before/after 사이에 자동 틱이 끼는 것 방지 (Δ12 실패 사례 반영)
+      await page.evaluate(() => window.__GAME_STEP__(0));
       const before = await page.evaluate(() => window.__GAME_METRICS__().tick);
       await page.evaluate(() => window.__GAME_STEP__(10));
       const after = await page.evaluate(() => window.__GAME_METRICS__().tick);
