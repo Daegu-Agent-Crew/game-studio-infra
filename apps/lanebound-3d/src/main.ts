@@ -37,7 +37,9 @@ resize();
 const keys: Record<string, boolean> = {};
 window.addEventListener('keydown', (e) => {
   keys[e.key.toLowerCase()] = true;
-  if (e.key.toLowerCase() === 'b') State.startRecall(run);
+  const key = e.key.toLowerCase();
+  if (key === 'b') State.startRecall(run);
+  if (key === 'q' || key === 'w' || key === 'e' || key === 'r') State.cast(run, key as 'q' | 'w' | 'e' | 'r');
 });
 window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
@@ -65,9 +67,19 @@ const loop = createFixedStepLoop({
     State.update(run, TICK_SECONDS);
   },
   render() {
+    // 히트스톱 (스펙 §4 Layer 3)
+    if (run.hitstop > 0) return;
     game.updateAnimations(1 / 60);
     game.sync(run);
     overlay.update(run);
+    // 카메라 셰이크 (스펙 §4 Layer 3)
+    const gameAny = game as unknown as { getEffects?: () => { getShake(r: unknown): [number, number] } };
+    const effects = gameAny.getEffects?.();
+    if (effects && run.shake > 0) {
+      const [sx, sy] = effects.getShake(run);
+      game.camera.position.x += sx;
+      game.camera.position.y += sy;
+    }
     renderer.render(game.scene, game.camera);
   },
 });
