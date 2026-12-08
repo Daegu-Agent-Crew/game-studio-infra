@@ -53,7 +53,7 @@ jobs:
           name: static-build
           path: |
             apps/*/dist
-            smoke-screenshot.png
+            smoke-screenshot*.png
           if-no-files-found: ignore
 
   deploy:
