@@ -67,8 +67,8 @@ try {
       console.error('SMOKE FAIL(' + app + '):', e.message);
       failed = true;
     } finally {
-      page.close();
-      server.close();
+      await page.close().catch(() => {});
+      await new Promise((r) => server.close(() => r()));
     }
     if (errors.length > 0) {
       console.error('ERRORS(' + app + ') ' + errors.length + '건:');
@@ -79,7 +79,7 @@ try {
     }
   }
 } finally {
-  await browser.close();
+  await browser.close().catch(() => {});
 }
 if (failed) process.exit(1);
 console.log('SMOKE OK — 전 앱 통과 (' + apps.join(', ') + ')');
