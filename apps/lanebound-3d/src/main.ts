@@ -65,6 +65,7 @@ const loop = createFixedStepLoop({
     State.update(run, TICK_SECONDS);
   },
   render() {
+    game.updateAnimations(1 / 60);
     game.sync(run);
     overlay.update(run);
     renderer.render(game.scene, game.camera);
