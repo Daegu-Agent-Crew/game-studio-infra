@@ -7,12 +7,14 @@ import { ResourceTracker } from './render/resourceTracker';
 import { attachGameHooks } from './render/metrics';
 import { createLaneboundScene } from './render/scene';
 import { createOverlay } from './ui/overlay';
+import { createPostFX } from './render/postfx';
+import { createHUD } from './ui/hud';
 import { State } from './core/state';
 
 const SEED = 42;
 
 const app = document.getElementById('app')!;
-const hud = document.getElementById('hud')!;
+const hudEl = document.getElementById('hud')!;
 const ctxlost = document.getElementById('ctxlost')!;
 
 const run = State.createRun({ champId: 'ranger', seed: SEED });
@@ -23,7 +25,9 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 app.appendChild(renderer.domElement);
 
 const game = createLaneboundScene(tracker, run);
-const overlay = createOverlay(hud);
+const postfx = createPostFX(renderer, 'high');
+const zeldaHud = createHUD();
+const overlay = createOverlay(hudEl);
 
 const resize = (): void => {
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -80,7 +84,8 @@ const loop = createFixedStepLoop({
       game.camera.position.x += sx;
       game.camera.position.y += sy;
     }
-    renderer.render(game.scene, game.camera);
+    zeldaHud.update(run);
+    postfx.render(renderer, game.scene, game.camera);
   },
 });
 
