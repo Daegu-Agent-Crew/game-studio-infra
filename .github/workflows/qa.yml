@@ -16,11 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
-      - name: 앱 의존성 설치 (apps 존재 시 — tsc가 three 타입을 찾으려면 선행 필수)
+      - name: 앱 의존성 설치 (전 앱 순회 — tsc가 three 타입을 찾으려면 선행 필수)
         if: hashFiles('apps/*/package.json') != ''
         run: |
-          cd apps/template-game
-          npm install --no-audit --no-fund
+          for d in apps/*/; do
+            (cd "$d" && npm install --no-audit --no-fund)
+          done
       - name: Tier 1 — tsc + ESLint
         run: |
           APPS=$(ls apps 2>/dev/null | wc -l)
@@ -31,12 +32,12 @@ jobs:
           else
             echo "apps 없음 — tsc 스킵 (PR-1 인프라 골격)"
           fi
-      - name: 앱 빌드 — vite (mode ci, 메트릭 훅 포함)
+      - name: 앱 빌드 — vite (mode ci, 메트릭 훅 포함 — 전 앱 순회)
         if: hashFiles('apps/*/package.json') != ''
         run: |
-          cd apps/template-game
-          npm install --no-audit --no-fund
-          npx vite build --mode ci
+          for d in apps/*/; do
+            (cd "$d" && npx vite build --mode ci)
+          done
       - name: 스모크 — Playwright SwiftShader (apps 존재 시)
         if: hashFiles('apps/*/index.html') != ''
         run: |
