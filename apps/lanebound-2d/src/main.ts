@@ -402,7 +402,9 @@ const IS_CI = import.meta.env.MODE === 'ci' || (typeof window !== 'undefined' &&
    * ====================================================================*/
   var elapsedSec = 0;
   var gameLoop = createFixedStepLoop({
-    step: function (dt) {
+    time: { now: function () { return performance.now(); } },
+    update: function (_cmd) {
+      var dt = TICK_SECONDS;
       elapsedSec += dt;
       if (mode === 'playing' && run) {
         if (!run.paused) {
@@ -431,7 +433,7 @@ const IS_CI = import.meta.env.MODE === 'ci' || (typeof window !== 'undefined' &&
         R.updateCamera(run, dt);
       }
     },
-    render: function () {
+    render: function (_alpha) {
       R.draw(run, TICK_SECONDS);
     },
   });
