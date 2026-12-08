@@ -91,6 +91,7 @@ try {
   if (fs.existsSync(spikeDist)) {
     console.log('=== SPIKE PAGE:', spikeApp);
     const server2 = http.createServer((req, res) => {
+      server2.once('error', (e) => { console.error('SPIKE server error:', e); });
       const file = req.url === '/' ? '/spike.html' : req.url.split('?')[0];
       const full = path.join(DIST, file);
       if (!fs.existsSync(full)) {
@@ -101,6 +102,7 @@ try {
       res.writeHead(200, { 'content-type': MIME[path.extname(full)] || 'application/octet-stream' });
       res.end(fs.readFileSync(full));
     });
+    await new Promise((res) => setTimeout(res, 200)).catch(() => {});
     await new Promise((r) => server2.listen(PORT, r));
     const spikeErrors = [];
     const page2 = await browser.newPage();
