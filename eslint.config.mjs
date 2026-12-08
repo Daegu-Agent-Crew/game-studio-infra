@@ -71,6 +71,7 @@ export default tseslint.config(
         // smoke.mjs의 page.evaluate 콜백 내 브라우저 전역 (문자열로 전달되어 런타임 충돌 없음)
         window: 'readonly',
         document: 'readonly',
+        setTimeout: 'readonly',
       },
     },
   },
