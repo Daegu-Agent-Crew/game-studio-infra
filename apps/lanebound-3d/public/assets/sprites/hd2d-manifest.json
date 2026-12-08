@@ -1,0 +1,30 @@
+{
+  "schema": "sprite-sheet-forge/manifest-v1",
+  "units": {
+    "bruiser": {
+      "label": "스틸 브루저 (근접 챔피언)",
+      "sheet": "/assets/sprites/bruiser-hd2d-sheet.png",
+      "meta": "/assets/sprites/bruiser-hd2d-sheet.json"
+    },
+    "ranger": {
+      "label": "아케인 레인저 (원거리 챔피언)",
+      "sheet": "/assets/sprites/ranger-hd2d-sheet.png",
+      "meta": "/assets/sprites/ranger-hd2d-sheet.json"
+    },
+    "minion-melee": {
+      "label": "근접 미니언 (웨이브 보병)",
+      "sheet": "/assets/sprites/minion-melee-hd2d-sheet.png",
+      "meta": "/assets/sprites/minion-melee-hd2d-sheet.json"
+    },
+    "minion-ranged": {
+      "label": "원거리 미니언 (웨이브 캐스터)",
+      "sheet": "/assets/sprites/minion-ranged-hd2d-sheet.png",
+      "meta": "/assets/sprites/minion-ranged-hd2d-sheet.json"
+    },
+    "abyss-dragon": {
+      "label": "심연의 드래곤 (보스)",
+      "sheet": "/assets/sprites/abyss-dragon-hd2d-sheet.png",
+      "meta": "/assets/sprites/abyss-dragon-hd2d-sheet.json"
+    }
+  }
+}
