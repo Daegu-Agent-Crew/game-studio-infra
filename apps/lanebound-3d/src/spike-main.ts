@@ -145,7 +145,7 @@ loader.load('assets/cc0-3d/kaykit-knight.glb', (gltf) => {
     mixers.push(mixer);
   }
   console.log('SPIKE: B/C GLB loaded — anims', gltf.animations.length);
-}, undefined, (err) => console.warn('SPIKE: GLB load unavailable (B/C fallback — A/D still shown):', err.message || err));
+}, undefined, () => console.warn('SPIKE: GLB load unavailable — B/C fallback, A/D still shown'));
 
 // ===== D안 — HD-2D (빌보드 스프라이트 + 발밑 그림자) =====
 const texLoader = new THREE.TextureLoader();
