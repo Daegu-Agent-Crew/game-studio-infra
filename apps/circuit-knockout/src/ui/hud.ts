@@ -1,5 +1,5 @@
 import { CARD_DEFS } from '../core/cards';
-import type { MatchState } from '../core/state';
+import { getSelectedCard, type MatchState } from '../core/state';
 
 export interface HudCallbacks {
   onSelectCard: (idx: number | null) => void;
@@ -21,6 +21,7 @@ export function mountHud(cb: HudCallbacks): {
   const handEl = document.getElementById('playerHand')!;
   const aiHandEl = document.getElementById('aiHand')!;
   const koBanner = document.getElementById('koBanner')!;
+  const ctrlHint = document.getElementById('ctrlHint')!;
   const titleOverlay = document.getElementById('titleOverlay')!;
   const endOverlay = document.getElementById('endOverlay')!;
   const endTitle = document.getElementById('endTitle')!;
@@ -43,10 +44,8 @@ export function mountHud(cb: HudCallbacks): {
   }
 
   function update(m: MatchState): void {
-    // Knockout banner
     koBanner.classList.toggle('active', m.knockoutBannerT > 0);
 
-    // Turn banner
     const isPlayer = m.phase === 'player';
     turnBanner.classList.toggle('ai', !isPlayer);
     turnText.textContent = m.phase === 'ended' ? (m.winner === 'player' ? 'VICTORY' : 'DEFEAT') : isPlayer ? 'PLAYER TURN' : 'AI TURN';
@@ -55,7 +54,21 @@ export function mountHud(cb: HudCallbacks): {
     dashBadge.textContent = m.freeDashLeft > 0 ? '무료 슬링샷 가능' : '무료 슬링샷 사용됨';
     endTurnBtn.disabled = !isPlayer;
 
-    // End overlay
+    // Context-sensitive control hint
+    const selCard = getSelectedCard(m);
+    if (!isPlayer) {
+      ctrlHint.textContent = m.phase === 'ended' ? '전투 종료' : 'AI가 행동을 결정하고 있습니다...';
+    } else if (selCard) {
+      ctrlHint.textContent =
+        selCard.needsTarget === 'self'
+          ? `[${selCard.name}] 선택됨 · 아레나 클릭 시 즉시 발동 (우클릭 취소)`
+          : `[${selCard.name}] 선택됨 · 적이나 방향을 클릭해 발사 (우클릭 취소)`;
+    } else if (m.freeDashLeft > 0) {
+      ctrlHint.textContent = '무료 슬링샷 모드 · 발사할 방향/적을 클릭하거나 카드를 고르세요';
+    } else {
+      ctrlHint.textContent = '카드를 고르거나 [턴 종료 (Space)]를 누르세요';
+    }
+
     if (m.phase === 'ended') {
       endOverlay.classList.remove('hidden');
       endTitle.textContent = m.winner === 'player' ? 'VICTORY!' : 'DEFEAT';
@@ -68,12 +81,10 @@ export function mountHud(cb: HudCallbacks): {
       endOverlay.classList.add('hidden');
     }
 
-    // Re-render hands only when changed
     const sig = `${m.hand.join(',')}|${m.selectedCardIdx}|${m.energy}|${m.aiCardCount}|${m.phase}`;
     if (sig === lastSig) return;
     lastSig = sig;
 
-    // AI card backs fan
     aiHandEl.innerHTML = '';
     for (let i = 0; i < m.aiCardCount; i++) {
       const b = document.createElement('div');
@@ -87,7 +98,6 @@ export function mountHud(cb: HudCallbacks): {
       aiHandEl.appendChild(b);
     }
 
-    // Player hand fan
     handEl.innerHTML = '';
     const n = m.hand.length;
     m.hand.forEach((id, idx) => {
