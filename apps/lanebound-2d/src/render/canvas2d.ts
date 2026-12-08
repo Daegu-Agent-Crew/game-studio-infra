@@ -2034,6 +2034,7 @@ export const R: Record<string, any> = {
    * Frame
    * ====================================================================*/
   R.draw = function (run, dt, _ui) {
+    drawCalls = 1;
     var c = R.ctx;
     if (!c) return;
     var t = (R.time += dt || 0);
