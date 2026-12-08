@@ -24,7 +24,7 @@ jobs:
         with: { node-version: 24 }
       - run: npm install --no-audit --no-fund
       - run: cd apps/lanebound-3d && npm install --no-audit --no-fund
-      - name: 빌드 (base: /game-studio-infra/)
+      - name: '빌드 (base /game-studio-infra/)'
         run: cd apps/lanebound-3d && npx vite build --base /game-studio-infra/
       - name: Pages 아티팩트 업로드
         uses: actions/upload-pages-artifact@v3
