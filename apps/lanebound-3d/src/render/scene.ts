@@ -7,6 +7,7 @@ import type { ResourceTracker } from './resourceTracker';
 import { PX_TO_M, PX_ORIGIN_X, PX_ORIGIN_Y, WORLD_W, WORLD_D } from '../core/coords';
 import { loadCharacter, createFallbackCharacter } from './characterLoader';
 import { createEffectsRenderer } from './effects';
+import { createBillboardSystem, type BillboardSystem } from './billboard';
 
 interface Ent { id: number; kind: string; team: string; x: number; y: number; r: number; hp: number; maxHp: number; dead: boolean; lane?: number; }
 /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
@@ -17,6 +18,7 @@ const TEAM_COLOR_DARK = { ally: 0x2a6a80, enemy: 0x802a3c };
 
 export interface LaneboundScene {
   getEffects?(): { syncZones(r: unknown): void; syncProjs(r: unknown): void; syncTexts(r: unknown): void; getShake(r: unknown): [number, number]; };
+  billboards?: BillboardSystem;
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   sync(run: Run): void;
@@ -107,6 +109,8 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
   const mixers: THREE.AnimationMixer[] = [];
   const effects = createEffectsRenderer(tracker);
   scene.add(effects.group);
+  const billboards = createBillboardSystem(tracker);
+  scene.add(billboards.group);
   const entMeshes = new Map<number, THREE.Object3D>();
 
   // 챔피언 B안 — KayKit mage (플레이어)
@@ -173,6 +177,17 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
       alive.add(e.id);
       const [mx, mz] = pxToM(e.x, e.y);
 
+      if (e.kind === 'minion' || e.kind === 'boss') {
+        // PR-I: HD-2D 빌보드 — 미니언·보스
+        billboards.sync({ ents: [e] });
+        const bb = billboards.billboards.get(e.id);
+        if (bb) {
+          const bob = e.kind === 'boss' ? 1.2 : 0.45;
+          bb.mesh.position.set(mx, bob, mz);
+        }
+        continue;
+      }
+
       if (e.kind === 'champ') {
         // 플레이어 — KayKit 또는 fallback
         playerGroup.position.set(mx, 0, mz);
@@ -224,11 +239,14 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
       }
       mesh.position.set(mx, mesh instanceof THREE.Mesh ? mesh.scale.y / 2 : 0, mz);
     }
+    // 빌보드 카메라 정면 유지
+    billboards.faceCamera(camera);
     // 스킬 이펙트 (zones/projs/texts)
     effects.syncZones(run);
     effects.syncProjs(run);
     effects.syncTexts(run);
-    // 죽은 엔티티 제거
+    // 죽은 엔티티 제거 (빌보드 포함)
+    billboards.sync({ ents: [] });
     for (const [id, mesh] of entMeshes) {
       if (!alive.has(id)) {
         scene.remove(mesh);
@@ -247,6 +265,7 @@ export function createLaneboundScene(tracker: ResourceTracker, initialRun: Run):
     camera,
     sync,
     getEffects: () => effects,
+    billboards,
     updateAnimations,
     dispose(): void {
       tracker.disposeAll();
