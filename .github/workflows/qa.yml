@@ -14,6 +14,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
+      - name: 앱 의존성 설치 (apps 존재 시 — tsc가 three 타입을 찾으려면 선행 필수)
+        if: hashFiles('apps/*/package.json') != ''
+        run: |
+          cd apps/template-game
+          npm install --no-audit --no-fund
       - name: Tier 1 — tsc + ESLint
         run: |
           APPS=$(ls apps 2>/dev/null | wc -l)
