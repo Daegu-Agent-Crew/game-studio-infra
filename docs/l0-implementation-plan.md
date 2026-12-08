@@ -1,5 +1,8 @@
 # L0 구현 계획 (Step 2 제출용 — 승인 후 착수)
 
+> ⚠️ **이력 문서 (2026-12-09 개정)** — 착수 순서의 3개 PR 나열은 이력으로 보존한다. 현행 개발 표준은
+> **3단계 개발 프로세스**([`docs/3-stage-dev-workflow.md`](3-stage-dev-workflow.md))다.
+
 > 설계서 개정 3판 L0 범위만. L1(packages/)·L2(Zod)·L3(밸런스 봇·자동 머지) **미포함 확정**. 2026-12-08, agent:daeguru
 
 ## 계획 1 — AGENTS.md(헌법 1~3조) + CODEOWNERS
