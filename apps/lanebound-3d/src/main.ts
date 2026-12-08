@@ -25,7 +25,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 app.appendChild(renderer.domElement);
 
 const game = createLaneboundScene(tracker, run);
-const postfx = createPostFX(renderer, 'high');
+const postfx = createPostFX(renderer, import.meta.env.MODE === 'ci' ? 'low' : 'high'); // CI(SwiftShader) PostFX off — drawCalls 측정 보존
 const zeldaHud = createHUD();
 const overlay = createOverlay(hudEl);
 
