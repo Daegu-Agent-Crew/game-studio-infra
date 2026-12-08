@@ -5,6 +5,11 @@ import path from 'node:path';
 
 const SITE_DIR = path.resolve(process.cwd(), '_site');
 const META = {
+  'circuit-knockout': {
+    title: '서킷 넉아웃 (Circuit Knockout)',
+    desc: '사이버 회로판 · 4구석 용암 링아웃 + 턴제 전술 카드 배틀',
+    badge: '1단계 플레이어블',
+  },
   'lanebound-2d': {
     title: '라인바운드 2D (Lanebound 2D)',
     desc: '2D Canvas 원본 · 2레인 로그라이트 카드 덱 아레나',

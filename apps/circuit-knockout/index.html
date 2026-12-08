@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>서킷 넉아웃 (Circuit Knockout)</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+
+    <div class="ai-hand" id="aiHand"></div>
+
+    <div class="turn-banner" id="turnBanner">
+      <div class="tb-main" id="turnText">PLAYER TURN</div>
+      <div class="tb-sub" id="turnSub">TURN 1</div>
+    </div>
+
+    <div class="top-right-controls">
+      <div class="energy-pill" id="energyBadge">⚡ 5/5</div>
+      <div class="dash-pill" id="dashBadge">무료 슬링샷 가능</div>
+      <button class="end-turn-btn" id="endTurnBtn">턴 종료 (Space)</button>
+      <button class="icon-btn" id="soundBtn" aria-label="사운드">🔊</button>
+    </div>
+
+    <div class="ko-banner" id="koBanner">KNOCKOUT!</div>
+
+    <div class="player-hand" id="playerHand"></div>
+
+    <div class="overlay" id="titleOverlay">
+      <div class="modal">
+        <div class="kicker">CYBER ARENA · CARD KNOCKOUT</div>
+        <h1>서킷 넉아웃</h1>
+        <p>카드를 선택하고 아레나를 클릭해 공격·돌진하세요.<br>4구석 용암 구덩이로 적 디스크를 밀어 넣으면 즉시 <b>KNOCKOUT!</b></p>
+        <div class="tips">
+          <span>아군 디스크 클릭: 유닛 전환</span>
+          <span>1~5: 카드 선택 · 해제 시 무료 슬링샷</span>
+          <span>Space: 턴 종료</span>
+        </div>
+        <button class="primary-btn" id="playBtn">전투 시작</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="endOverlay">
+      <div class="modal">
+        <div class="kicker">MATCH RESULT</div>
+        <h1 id="endTitle">VICTORY!</h1>
+        <p id="endDesc"></p>
+        <button class="primary-btn" id="restartBtn">다시 플레이</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
