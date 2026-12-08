@@ -15,6 +15,9 @@ export interface PostFX {
 }
 
 export function createPostFX(renderer: THREE.WebGLRenderer, quality: 'high' | 'low'): PostFX {
+  // SwiftShader 감지 — 소프트웨어 렌더러면 PostFX 비활성화 (drawCalls 측정 보존)
+  const isSwiftShader = renderer.getContext().getParameter(renderer.getContext().RENDERER).includes('SwiftShader');
+  if (isSwiftShader) quality = 'low';
   if (quality === 'low') {
     // 저품질: 포스트 프로세싱 없음 — 직접 렌더
     return {
