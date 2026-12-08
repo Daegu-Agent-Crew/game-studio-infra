@@ -1,0 +1,4 @@
+{
+  "template-game": { "maxDrawCalls": 100 },
+  "lanebound-3d": { "maxDrawCalls": 100 }
+}
