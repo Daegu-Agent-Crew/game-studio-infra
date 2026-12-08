@@ -43,4 +43,4 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: 아티팩트 해제·배포 (Environment 격리 예정 — main 전용)
-        run: echo "배포 스텝 — 프리뷰 시크릿은 GitHub Environment(main 보호 규칙)로만. PR-1 골격 단계: no-op"
+        run: echo '배포 스텝 - 프리뷰 시크릿은 GitHub Environment main 보호 규칙으로만 격리. PR-1 골격 단계 no-op'
