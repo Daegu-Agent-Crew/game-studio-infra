@@ -84,5 +84,51 @@ try {
 } finally {
   await browser.close().catch(() => {});
 }
-if (failed) process.exit(1);
+  // ===== 스파이크 페이지(존재 시) — PR-D 캐릭터 4안 비교 =====
+  const spikeApp = 'lanebound-3d';
+  const DIST = path.join(ROOT, 'apps', spikeApp, 'dist');
+  const spikeDist = path.join(DIST, 'spike.html');
+  if (fs.existsSync(spikeDist)) {
+    console.log('=== SPIKE PAGE:', spikeApp);
+    const server2 = http.createServer((req, res) => {
+      const file = req.url === '/' ? '/spike.html' : req.url.split('?')[0];
+      const full = path.join(DIST, file);
+      if (!fs.existsSync(full)) {
+        res.writeHead(404);
+        res.end('not found: ' + file);
+        return;
+      }
+      res.writeHead(200, { 'content-type': MIME[path.extname(full)] || 'application/octet-stream' });
+      res.end(fs.readFileSync(full));
+    });
+    await new Promise((r) => server2.listen(PORT, r));
+    const spikeErrors = [];
+    const page2 = await browser.newPage();
+    page2.on('console', (msg) => {
+      if (msg.type() === 'error') spikeErrors.push('console: ' + msg.text());
+    });
+    page2.on('pageerror', (err) => spikeErrors.push('pageerror: ' + err.message));
+    try {
+      await page2.goto('http://localhost:' + PORT + '/spike.html', { waitUntil: 'load' });
+      await page2.waitForTimeout(2000);
+      const spikeMetrics = await page2.evaluate(() => typeof window.__GAME_METRICS__ === 'function' ? window.__GAME_METRICS__() : null);
+      console.log('SPIKE METRICS:', JSON.stringify(spikeMetrics));
+      await page2.screenshot({ path: 'smoke-screenshot-spike-' + spikeApp + '.png' });
+      console.log('SCREENSHOT: smoke-screenshot-spike-' + spikeApp + '.png');
+    } catch (e) {
+      console.error('SPIKE FAIL(' + spikeApp + '):', e.message);
+      failed = true;
+    } finally {
+      await page2.close().catch(() => {});
+      await new Promise((r) => server2.close(() => r()));
+    }
+    if (spikeErrors.length > 0) {
+      console.error('SPIKE ERRORS(' + spikeApp + ') ' + spikeErrors.length + '건:');
+      for (const e of spikeErrors) console.error(' -', e);
+      failed = true;
+    } else {
+      console.log('SPIKE ERRORS: 0건');
+    }
+  }
+  if (failed) process.exit(1);
 console.log('SMOKE OK — 전 앱 통과 (' + apps.join(', ') + ')');
