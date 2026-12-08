@@ -80,7 +80,9 @@ export function mountHud(cb: HudCallbacks): {
       b.className = 'ai-card';
       const mid = (m.aiCardCount - 1) / 2;
       const deg = (i - mid) * 5;
-      b.style.transform = `rotate(${deg}deg) translateY(${Math.abs(i - mid) * 2}px)`;
+      const isAiActive = !isPlayer && m.phase !== 'ended' && i === Math.floor(m.aiCardCount / 2);
+      if (isAiActive) b.classList.add('active');
+      b.style.transform = `rotate(${deg}deg) translateY(${(isAiActive ? 22 : 0) + Math.abs(i - mid) * 2}px)`;
       b.textContent = '⚡';
       aiHandEl.appendChild(b);
     }
