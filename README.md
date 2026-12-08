@@ -1,0 +1,26 @@
+# game-studio-infra — 계층형 공통 게임 개발 인프라
+
+Three.js + OpenClaw + Codex + Discord + GitHub를 잇는 **계층형(L0~L3) 게임 개발 공통 인프라**. 설계 개정 3판 기준.
+
+## 계층 (범위 엄수 — 2026-12-08 회장님 지시)
+- **L0 (현재 허용 범위)**: 게임 템플릿 · PR 승인 루프 · 스모크 QA · 보안 기본선 · core/render/ui 경계 · __GAME_METRICS__/__GAME_STEP__ 훅
+- **L1**: packages/ — 착수 후 단계
+- **L2**: Zod 검증 — 이후
+- **L3**: 밸런스 봇·자동 머지 — 이후
+- **규칙: L1~L3은 절대 미리 만들지 않는다 (Step 1~N 순서 엄수)**
+
+## 현재 상태: Step 1 (사전 검토) 완료
+- 외부 스킬 보안 감사 완료 → docs/external-skills-audit.md 참조
+- openai/plugins(three-webgl-game): 문서 전용·실행 코드 없음·OpenAI 공식 PGP 서명 — 위험도 낮음. 고정 해시 27651a43
+- cloudai-x/threejs-skills(11종): 문서 전용·스크립트 없음 — 위험도 낮음~중간(서드파티). 고정 해시 0e181866. 기준 Three.js **r186**
+- 도입 방침: 설치 아닌 **벤더링(문서 복사)+해시 고정**, 갱신 시 diff 리뷰
+
+## 구조
+- docs/ — 설계서(개정 3판)·리소스 가이드·착수 안내(곧 업로드)·감사 보고서
+- (L0 착수 후) templates/ · core/ · render/ · ui/ 예정
+
+## 운영
+- Discord: #dev-command(지시) · #pr-review(리뷰) — 2026-12-08 신설
+- 게이트: l2-check 0건 + Pages 200 후 완료 보고 (크루 규칙 승계)
+
+계보: 회장님 설계 개정 3판(2026-12-08) · 운영 agent:daeguru (Daegu Agent Crew)
