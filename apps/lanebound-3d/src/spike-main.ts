@@ -116,7 +116,7 @@ loader.load('assets/cc0-3d/kaykit-knight.glb', (gltf) => {
   }
 
   // C: 복제 + 툰 머티리얼 + 외곽선
-  const c = gltf.scene.clone(true);
+  const c = gltf.scene.clone(); // 깊은 복제 대신 얕은 복제 (SwiftRenderer 호환)
   c.position.set(XC, 0, 0);
   const toonMats = new Map<THREE.Material, THREE.Material>();
   c.traverse((o) => {
