@@ -19,10 +19,6 @@ on:
         type: choice
         options:
           - template-game
-          - wonder-platformer
-          - splat-arena
-          - kirby-ruins
-          - cozy-island
           - lanebound-2d
           - lanebound-3d
       allow_unverified:
