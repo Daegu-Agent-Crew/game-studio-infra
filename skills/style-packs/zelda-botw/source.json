@@ -1,0 +1,48 @@
+{
+  "schema": "game-studio-infra/style-pack-source@1",
+  "contract": "docs/style-pipeline-contract.md",
+  "contractVersion": "1.0.0",
+  "slug": "zelda-botw",
+  "game": "The Legend of Zelda: Breath of the Wild",
+  "source": {
+    "repo": "Daegu-Agent-Crew/game-style-skill-forge",
+    "path": "gallery/zelda-botw",
+    "ref": "32ed7043a5292f6ab084ad5d0806d52d46bb07dc",
+    "shortRef": "32ed704",
+    "commitDate": "2026-12-09T22:47:04+09:00",
+    "dirty": false
+  },
+  "importer": {
+    "name": "import-style-skill",
+    "version": "1.0.0"
+  },
+  "importedAt": "2026-12-09T13:50:00Z",
+  "files": [
+    {
+      "path": "skill.json",
+      "sha256": "045b2eda77be023e6cd7f3c614dadf4b13b9c9a92b0bb64e20eea4fadaaed6e9",
+      "bytes": 1405
+    },
+    {
+      "path": "assets/tokens.json",
+      "sha256": "3e5f9cf44ef6ab0717d66cebb5a6c22629301e87951ba0c5da4bfba25c333dc1",
+      "bytes": 1536
+    },
+    {
+      "path": "assets/shader-tokens.glsl",
+      "sha256": "5d91d01557d375c78105eedf4b2ec735ace49db1597d39c8fb5efc022c41dda9",
+      "bytes": 1614
+    },
+    {
+      "path": "prompts/prompts.json",
+      "sha256": "11cf5d76bdc15d1a6f75d3c4908325ef8ec1ca24622ce3efa0fe06139e1e57f7",
+      "bytes": 29163
+    }
+  ],
+  "verification": {
+    "passed": true,
+    "score": 81.7,
+    "verifiedAt": "2026-12-07T15:15:39+00:00",
+    "checks": 9
+  }
+}

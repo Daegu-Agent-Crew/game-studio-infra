@@ -50,8 +50,15 @@ description: L0 게임 인프라 에이전트 헌법 — core/render/ui 경계, 
 - 자가 수정 3회 실패 시 중단 — 실패 로그·원인 추정·대안 2개를 #pr-review에 보고
 - **L1(packages/)·L2(Zod)·L3(밸런스 봇·자동 머지) 선구현 금지** — 승격 신호 관측 후 회장님 승인으로만
 
+## 스타일 팩 (`skills/style-packs/`)
+- 2층 `game-style-skill-forge`의 팩을 `scripts/import-style-skill.mjs`로만 넣는다 — **손으로 고치지 않는다**(생성물).
+- 임계값은 `qa-thresholds.json` `style-packs`가 승인 값이다. importer는 읽어서 검증만 하고 덮어쓰지 않는다.
+- 갱신은 pin(`style-packs.packs.<slug>.sourceCommit`)을 먼저 바꾼 뒤 다시 import한다 — 조용한 업스트림 교체 금지.
+- 규격: `docs/style-pipeline-contract.md` · 검증: `node scripts/verify-style-pack.mjs`
+
 ## 문서 지도
 - `docs/3-stage-dev-workflow.md` — **현행 개발 표준(3단계)**
 - `docs/lanebound-l0-plan.md` — 라인바운드 L0 9-PR 계획 (**이력** — 3단계 표준으로 대체됨)
 - `docs/l0-implementation-plan.md` — L0 인프라 구현 계획 (**이력**)
+- `docs/style-pipeline-contract.md` — **2층 스타일 팩 소비 규격**(가져오는 파일·임계값 매핑·pin·검증)
 - `docs/architecture-l0-l3-v3.txt` — 설계서 개정 3판 원문

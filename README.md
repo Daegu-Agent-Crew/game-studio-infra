@@ -26,6 +26,19 @@ Three.js + OpenClaw + Codex + Discord + GitHub를 잇는 **계층형(L0~L3) 게�
 
 계보: 회장님 설계 개정 3판(2026-12-08) · 운영 agent:daeguru (Daegu Agent Crew)
 
+## 스타일 팩 (2층 → 3층)
+
+`game-style-skill-forge`가 만든 스타일 팩을 **수치·규칙만** 가져와 씁니다. 렌더·측정 원본·하네스는 생산 계층에 남깁니다.
+
+```bash
+node scripts/import-style-skill.mjs --slug zelda-botw --from ../game-style-skill-forge
+node scripts/verify-style-pack.mjs
+```
+
+- 들어온 것: `skills/style-packs/zelda-botw/` — `tokens.json`(팔레트·조명) · `shader-tokens.glsl` · `prompts.json` · `verification-summary.json` · `source.json`(커밋·sha256 고정)
+- 임계값: `qa-thresholds.json`의 `style-packs` — importer는 검증만 하고 덮어쓰지 않습니다(승인 값)
+- 규격·절차: [docs/style-pipeline-contract.md](docs/style-pipeline-contract.md) · 테스트: `node --test scripts/tests/style-pipeline.test.mjs`
+
 ## lanebound-3d 플레이
 
 - GitHub Pages: <https://daegu-agent-crew.github.io/game-studio-infra/>

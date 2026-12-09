@@ -9,5 +9,10 @@
     "playwright": "^1.49.0",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.18.0"
+  },
+  "scripts": {
+    "verify:style": "node scripts/verify-style-pack.mjs",
+    "import:style": "node scripts/import-style-skill.mjs",
+    "test:style": "node --test scripts/tests/style-pipeline.test.mjs"
   }
 }
