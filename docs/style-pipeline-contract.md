@@ -167,12 +167,14 @@ npm run verify:style    # node scripts/verify-style-pack.mjs
 - `qa.yml` Tier 1의 `eslint . --max-warnings 0`·`tsc --noEmit`·`vite build`·Playwright 스모크는 이 팩에도 그대로 적용된다.
   `scripts/**/*.mjs`는 `eslint.config.mjs`의 Node CLI 블록에서 `console`·`process` 전역만 허용한다.
 - `skills/style-packs/**`는 실행 코드가 아니라 데이터(JSON/GLSL/MD)이므로 린트·빌드 대상이 아니다.
-- **아직 `qa.yml`에 넣지 못한 스텝**(워크플로 파일 쓰기 권한 `workflows`가 있는 쪽이 추가해야 한다):
+- **`qa.yml` 반영 완료**(2026-12-09, `6b72424`): `tier1-smoke` 잡의 "코어 회귀 테스트" 다음 스텝으로 아래 2줄이 들어갔다.
+  main QA 실행에서 이 스텝이 14개 테스트 전부 통과했다(run `48321257857`).
   ```yaml
   - name: 스타일 팩 계약 검증 — node --test (결정적·오프라인)
     run: node --test scripts/tests/style-pipeline.test.mjs
   ```
-  이 스텝은 네트워크·시크릿을 쓰지 않는다. 다른 계정·에이전트가 추가하면 PR마다 자동으로 돌아간다.
+  이 스텝은 네트워크·시크릿을 쓰지 않는다. PR과 main push마다 자동으로 돈다.
+  워크플로 파일 쓰기 권한(`workflows`)이 없던 동안에는 이 스텝을 넣지 못해 문서로만 남겨 두었다.
 
 ## 8. 테스트
 
