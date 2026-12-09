@@ -22,15 +22,21 @@ export function mountHud(cb: HudCallbacks): {
   const aiHandEl = document.getElementById('aiHand')!;
   const koBanner = document.getElementById('koBanner')!;
   const ctrlHint = document.getElementById('ctrlHint')!;
+  const cancelCardBtn = document.getElementById('cancelCardBtn')!;
   const titleOverlay = document.getElementById('titleOverlay')!;
   const endOverlay = document.getElementById('endOverlay')!;
   const endTitle = document.getElementById('endTitle')!;
   const endDesc = document.getElementById('endDesc')!;
   const soundBtn = document.getElementById('soundBtn')!;
+  const helpBtn = document.getElementById('helpBtn')!;
 
   document.getElementById('playBtn')!.addEventListener('click', () => cb.onStartOrRestart());
   document.getElementById('restartBtn')!.addEventListener('click', () => cb.onStartOrRestart());
   endTurnBtn.addEventListener('click', () => cb.onEndTurn());
+  cancelCardBtn.addEventListener('click', () => cb.onSelectCard(null));
+  helpBtn.addEventListener('click', () => {
+    titleOverlay.classList.toggle('hidden');
+  });
   soundBtn.addEventListener('click', () => {
     const on = cb.onToggleSound();
     soundBtn.textContent = on ? '🔊' : '🔇';
@@ -51,22 +57,22 @@ export function mountHud(cb: HudCallbacks): {
     turnText.textContent = m.phase === 'ended' ? (m.winner === 'player' ? 'VICTORY' : 'DEFEAT') : isPlayer ? 'PLAYER TURN' : 'AI TURN';
     turnSub.textContent = `TURN ${m.turnNum} · 덱 ${m.deck.length}`;
     energyBadge.textContent = `⚡ ${m.energy}/${m.maxEnergy}`;
-    dashBadge.textContent = m.freeDashLeft > 0 ? '무료 슬링샷 가능' : '무료 슬링샷 사용됨';
+    dashBadge.textContent = m.freeDashLeft > 0 ? '무료 돌진 1' : '돌진 사용';
     endTurnBtn.disabled = !isPlayer;
 
-    // Context-sensitive control hint
     const selCard = getSelectedCard(m);
+    cancelCardBtn.classList.toggle('hidden', !selCard || !isPlayer);
     if (!isPlayer) {
-      ctrlHint.textContent = m.phase === 'ended' ? '전투 종료' : 'AI가 행동을 결정하고 있습니다...';
+      ctrlHint.textContent = m.phase === 'ended' ? '전투 종료' : 'AI 턴 진행 중...';
     } else if (selCard) {
       ctrlHint.textContent =
         selCard.needsTarget === 'self'
-          ? `[${selCard.name}] 선택됨 · 아레나 클릭 시 즉시 발동 (우클릭 취소)`
-          : `[${selCard.name}] 선택됨 · 적이나 방향을 클릭해 발사 (우클릭 취소)`;
+          ? `[${selCard.name}] 아레나를 탭하면 즉시 발동`
+          : `[${selCard.name}] 드래그로 조준 → 손 떼면 발사`;
     } else if (m.freeDashLeft > 0) {
-      ctrlHint.textContent = '무료 슬링샷 모드 · 발사할 방향/적을 클릭하거나 카드를 고르세요';
+      ctrlHint.textContent = '무료 돌진: 드래그로 조준 → 손 떼면 돌진';
     } else {
-      ctrlHint.textContent = '카드를 고르거나 [턴 종료 (Space)]를 누르세요';
+      ctrlHint.textContent = '카드를 고르거나 [턴 종료]를 누르세요';
     }
 
     if (m.phase === 'ended') {
