@@ -19,6 +19,10 @@ on:
         type: choice
         options:
           - template-game
+          - wonder-platformer
+          - splat-arena
+          - kirby-ruins
+          - cozy-island
           - lanebound-2d
           - lanebound-3d
       allow_unverified:
@@ -83,7 +87,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "apps/${{ inputs.app_name }}" "skills/style-packs/${{ inputs.style_slug }}" qa-thresholds.json
+          git add "apps/${{ inputs.app_name }}" qa-thresholds.json
+          [ -d "skills/style-packs/${{ inputs.style_slug }}" ] && git add "skills/style-packs/${{ inputs.style_slug }}" || true
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else

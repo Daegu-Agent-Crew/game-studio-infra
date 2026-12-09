@@ -82,25 +82,18 @@ function ensureStylePack(opts) {
 
   try {
     execFileSync('node', args, { stdio: 'inherit' });
+    return { packDir, tokensPath, shaderPath };
   } catch {
-    // Fallback: if qa-thresholds.json lacks a pin for this slug yet, copy contract files from forge gallery
+    // Fallback: if qa-thresholds.json lacks a pin for this slug yet, read directly from forge gallery
+    // without writing an unpinned/incomplete pack into skills/style-packs/ (which would fail verify-style-pack).
     const forgeGallery = path.join(path.resolve(opts.from), 'gallery', opts.style);
     const srcTokens = path.join(forgeGallery, 'assets', 'tokens.json');
     const srcShader = path.join(forgeGallery, 'assets', 'shader-tokens.glsl');
-    const srcPrompts = path.join(forgeGallery, 'prompts', 'prompts.json');
-    const srcSkill = path.join(forgeGallery, 'skill.json');
     if (!fs.existsSync(srcTokens) || !fs.existsSync(srcShader)) {
       throw new Error(`Missing style tokens in ${forgeGallery}`);
     }
-    fs.mkdirSync(path.join(packDir, 'assets'), { recursive: true });
-    fs.mkdirSync(path.join(packDir, 'prompts'), { recursive: true });
-    fs.copyFileSync(srcTokens, tokensPath);
-    fs.copyFileSync(srcShader, shaderPath);
-    if (fs.existsSync(srcPrompts)) fs.copyFileSync(srcPrompts, path.join(packDir, 'prompts', 'prompts.json'));
-    if (fs.existsSync(srcSkill)) fs.copyFileSync(srcSkill, path.join(packDir, 'skill.json'));
+    return { packDir: forgeGallery, tokensPath: srcTokens, shaderPath: srcShader };
   }
-
-  return { packDir, tokensPath, shaderPath };
 }
 
 function main() {

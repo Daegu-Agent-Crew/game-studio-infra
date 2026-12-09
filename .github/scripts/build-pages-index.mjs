@@ -5,6 +5,26 @@ import path from 'node:path';
 
 const SITE_DIR = path.resolve(process.cwd(), '_site');
 const META = {
+  'wonder-platformer': {
+    title: '원더 플랫포머 (Wonder Platformer)',
+    desc: 'Super Mario Wonder 스타일 · 3D 점프, 코인 수집, 굼바 밟기 & 원더 시드',
+    badge: 'Nintendo 스타일 1호',
+  },
+  'splat-arena': {
+    title: '스플랫 아레나 (Splat Arena)',
+    desc: 'Splatoon 3 스타일 · 8x8 잉크 영역전, 라이벌 봇 & 45초 타임어택',
+    badge: 'Nintendo 스타일 2호',
+  },
+  'kirby-ruins': {
+    title: '커비 유적 탐험 (Kirby Ruins)',
+    desc: 'Kirby Forgotten Land 스타일 · 스타코인 10개, 대시 & 골 스타 포탈',
+    badge: 'Nintendo 스타일 3호',
+  },
+  'cozy-island': {
+    title: '코지 아일랜드 (Cozy Island)',
+    desc: 'Animal Crossing NH 스타일 · 과일·조개 채집 & 모닥불 광장 섬 꾸미기',
+    badge: 'Nintendo 스타일 4호',
+  },
   'circuit-knockout': {
     title: '서킷 넉아웃 (Circuit Knockout)',
     desc: '사이버 회로판 · 4구석 용암 링아웃 + 턴제 전술 카드 배틀',
@@ -160,6 +180,10 @@ const html = `<!doctype html>
 
       <label for="templateSelect">2. 게임 템플릿</label>
       <select id="templateSelect">
+        <option value="wonder-platformer">wonder-platformer (점프 플랫포머)</option>
+        <option value="splat-arena">splat-arena (8x8 잉크 영역전)</option>
+        <option value="kirby-ruins">kirby-ruins (3D 유적 탐험)</option>
+        <option value="cozy-island">cozy-island (채집 &amp; 섬 꾸미기)</option>
         <option value="template-game">template-game (3D 스타터)</option>
         <option value="lanebound-2d">lanebound-2d (2D 덱 아레나)</option>
         <option value="lanebound-3d">lanebound-3d (Three.js HD-2D)</option>

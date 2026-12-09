@@ -1,19 +1,30 @@
 {
-  "template-game": { "maxDrawCalls": 100 },
-  "lanebound-3d": { "maxDrawCalls": 100 },
-  "lanebound-2d": { "maxDrawCalls": 100 },
-  "circuit-knockout": { "maxDrawCalls": 100 },
+  "template-game": {
+    "maxDrawCalls": 100
+  },
+  "lanebound-3d": {
+    "maxDrawCalls": 100
+  },
+  "lanebound-2d": {
+    "maxDrawCalls": 100
+  },
+  "circuit-knockout": {
+    "maxDrawCalls": 100
+  },
   "style-packs": {
     "contract": "docs/style-pipeline-contract.md",
     "defaults": {
-      "maxPaletteDeltaE": 10.0,
-      "maxPaletteDeltaEP90": 15.0,
-      "maxRegionDeltaE": 13.0,
-      "maxAccentDeltaE": 18.0,
-      "maxLuminanceDelta": 8.0,
+      "maxPaletteDeltaE": 10,
+      "maxPaletteDeltaEP90": 15,
+      "maxRegionDeltaE": 13,
+      "maxAccentDeltaE": 18,
+      "maxLuminanceDelta": 8,
       "maxSaturationDelta": 0.07,
       "maxHistogramL1": 0.5,
-      "contrastRatioRange": [0.55, 1.85],
+      "contrastRatioRange": [
+        0.55,
+        1.85
+      ],
       "maxConsoleErrors": 0
     },
     "packs": {
@@ -26,5 +37,17 @@
         "note": "임계값은 style-packs.defaults를 따른다"
       }
     }
+  },
+  "wonder-platformer": {
+    "maxDrawCalls": 100
+  },
+  "splat-arena": {
+    "maxDrawCalls": 100
+  },
+  "kirby-ruins": {
+    "maxDrawCalls": 100
+  },
+  "cozy-island": {
+    "maxDrawCalls": 100
   }
 }
