@@ -1,0 +1,58 @@
+{
+  "slug": "zelda-botw",
+  "game": "The Legend of Zelda: Breath of the Wild",
+  "generated_at": "2026-12-07T15:13:39+00:00",
+  "files": [
+    "SKILL.md",
+    "assets/noise-tile.png",
+    "assets/palette-lut.png",
+    "assets/shader-tokens.glsl",
+    "assets/tokens.css",
+    "assets/tokens.json",
+    "prompts/character.md",
+    "prompts/environment.md",
+    "prompts/items.md",
+    "prompts/prompts.json",
+    "prompts/ui_elements.md",
+    "references/SOURCES.md",
+    "references/camera.md",
+    "references/lights.json",
+    "references/look.md",
+    "references/ui.md",
+    "scripts/harness.html",
+    "scripts/harness.js",
+    "scripts/measure.py",
+    "skill.json",
+    "verification.json",
+    "verification/render.png"
+  ],
+  "tiers": {
+    "skill": "SKILL.md",
+    "references": [
+      "references/SOURCES.md",
+      "references/camera.md",
+      "references/lights.json",
+      "references/look.md",
+      "references/ui.md"
+    ],
+    "assets": [
+      "assets/noise-tile.png",
+      "assets/palette-lut.png",
+      "assets/shader-tokens.glsl",
+      "assets/tokens.css",
+      "assets/tokens.json"
+    ],
+    "scripts": [
+      "scripts/harness.html",
+      "scripts/harness.js",
+      "scripts/measure.py"
+    ],
+    "prompts": [
+      "prompts/character.md",
+      "prompts/environment.md",
+      "prompts/items.md",
+      "prompts/prompts.json",
+      "prompts/ui_elements.md"
+    ]
+  }
+}

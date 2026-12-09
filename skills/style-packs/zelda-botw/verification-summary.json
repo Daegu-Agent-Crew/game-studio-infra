@@ -1,0 +1,87 @@
+{
+  "schema": "game-studio-infra/style-pack-verification@1",
+  "slug": "zelda-botw",
+  "game": "The Legend of Zelda: Breath of the Wild",
+  "passed": true,
+  "score": 81.7,
+  "verifiedAt": "2026-12-07T15:15:39+00:00",
+  "measureVersion": "1.0.0",
+  "checks": [
+    {
+      "name": "palette_de_mean",
+      "ok": true,
+      "value": 9.38,
+      "limit": 10
+    },
+    {
+      "name": "palette_de_p90",
+      "ok": true,
+      "value": 11.62,
+      "limit": 15
+    },
+    {
+      "name": "region_de_max",
+      "ok": true,
+      "value": 7.34,
+      "limit": 13
+    },
+    {
+      "name": "accent_de",
+      "ok": true,
+      "value": 0,
+      "limit": 18
+    },
+    {
+      "name": "luminance_diff",
+      "ok": true,
+      "value": 1.56,
+      "limit": 8
+    },
+    {
+      "name": "saturation_diff",
+      "ok": true,
+      "value": 0.046,
+      "limit": 0.07
+    },
+    {
+      "name": "hist_l1",
+      "ok": true,
+      "value": 0.4962,
+      "limit": 0.5
+    },
+    {
+      "name": "contrast_ratio",
+      "ok": true,
+      "value": 0.858,
+      "limit": [
+        0.55,
+        1.85
+      ]
+    },
+    {
+      "name": "console_errors",
+      "ok": true,
+      "value": 0,
+      "limit": 0
+    }
+  ],
+  "thresholds": {
+    "palette_de_mean": 10,
+    "palette_de_p90": 15,
+    "region_de_max": 13,
+    "accent_de": 18,
+    "lum_diff": 8,
+    "sat_diff": 0.07,
+    "hist_l1": 0.5,
+    "contrast_min_factor": 0.55,
+    "contrast_max_factor": 1.85,
+    "max_errors": 0
+  },
+  "consoleErrorCount": 0,
+  "source": {
+    "repo": "Daegu-Agent-Crew/game-style-skill-forge",
+    "ref": "32ed7043a5292f6ab084ad5d0806d52d46bb07dc",
+    "path": "gallery/zelda-botw/verification.json",
+    "sha256": "d3ce176b3d4cbd3eab8b8f52b7d80869dcbdffa14dce07a2f724471bad78c0f8"
+  }
+}
