@@ -1,0 +1,130 @@
+name: forge-game
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'New game app slug (lowercase, numbers, hyphens)'
+        required: true
+        type: string
+      style_slug:
+        description: 'Style pack slug from game-style-skill-forge/gallery/'
+        required: true
+        default: 'super-mario-wonder'
+        type: string
+      template:
+        description: 'Base app template under apps/'
+        required: true
+        default: 'template-game'
+        type: choice
+        options:
+          - template-game
+          - lanebound-2d
+          - lanebound-3d
+      allow_unverified:
+        description: 'Allow style packs whose env harness has not passed strict verify'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  forge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout game-studio-infra
+        uses: actions/checkout@v4
+        with:
+          path: game-studio-infra
+
+      - name: Checkout game-style-skill-forge
+        uses: actions/checkout@v4
+        with:
+          repository: Daegu-Agent-Crew/game-style-skill-forge
+          path: game-style-skill-forge
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install root dependencies
+        working-directory: game-studio-infra
+        run: npm install --no-audit --no-fund
+
+      - name: Scaffold game from style skill
+        working-directory: game-studio-infra
+        run: |
+          FLAG=""
+          if [ "${{ inputs.allow_unverified }}" = "true" ]; then
+            FLAG="--allow-unverified"
+          fi
+          node scripts/create-game-from-style.mjs \
+            --name "${{ inputs.app_name }}" \
+            --style "${{ inputs.style_slug }}" \
+            --template "${{ inputs.template }}" \
+            --from ../game-style-skill-forge \
+            $FLAG
+
+      - name: Install app dependencies & run L0 checks (ESLint + tsc + Vite build)
+        working-directory: game-studio-infra
+        run: |
+          cd "apps/${{ inputs.app_name }}"
+          npm install --no-audit --no-fund
+          npx vite build --base "/game-studio-infra/${{ inputs.app_name }}/"
+          cd ../..
+          npx eslint "apps/${{ inputs.app_name }}" --max-warnings 0
+          npx tsc --noEmit
+
+      - name: Commit & push scaffolded game
+        working-directory: game-studio-infra
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "apps/${{ inputs.app_name }}" "skills/style-packs/${{ inputs.style_slug }}" qa-thresholds.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "feat(apps): forge ${{ inputs.app_name }} with ${{ inputs.style_slug }} style"
+            git push origin HEAD:main
+          fi
+
+      - name: Notify Discord
+        if: always()
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "DISCORD_WEBHOOK_URL secret not set — skipping Discord notification."
+            exit 0
+          fi
+          STATUS="${{ job.status }}"
+          COLOR=3066993
+          ICON="🟢"
+          if [ "$STATUS" != "success" ]; then
+            COLOR=15158332
+            ICON="🔴"
+          fi
+          PAGE_URL="https://daegu-agent-crew.github.io/game-studio-infra/${{ inputs.app_name }}/"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          PAYLOAD=$(node -e '
+            const body = {
+              username: "Daegu Game Studio Bot",
+              embeds: [{
+                title: process.argv[1],
+                color: Number(process.argv[2]),
+                fields: [
+                  { name: "App", value: process.argv[3], inline: true },
+                  { name: "Style", value: process.argv[4], inline: true },
+                  { name: "Template", value: process.argv[5], inline: true },
+                  { name: "Status", value: process.argv[6], inline: true },
+                  { name: "Playable URL", value: process.argv[7], inline: false },
+                  { name: "Workflow Run", value: process.argv[8], inline: false }
+                ]
+              }]
+            };
+            console.log(JSON.stringify(body));
+          ' "${ICON} Forge Game: ${{ inputs.app_name }}" "$COLOR" "${{ inputs.app_name }}" "${{ inputs.style_slug }}" "${{ inputs.template }}" "$STATUS" "$PAGE_URL" "$RUN_URL")
+          curl -fsS -H "Content-Type: application/json" -d "$PAYLOAD" "$DISCORD_WEBHOOK_URL"

@@ -13,6 +13,7 @@
   "scripts": {
     "verify:style": "node scripts/verify-style-pack.mjs",
     "import:style": "node scripts/import-style-skill.mjs",
-    "test:style": "node --test scripts/tests/style-pipeline.test.mjs"
+    "create:game": "node scripts/create-game-from-style.mjs",
+    "test:style": "node --test scripts/tests/style-pipeline.test.mjs scripts/tests/create-game.test.mjs"
   }
 }
