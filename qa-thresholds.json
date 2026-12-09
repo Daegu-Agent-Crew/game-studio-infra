@@ -37,17 +37,5 @@
         "note": "임계값은 style-packs.defaults를 따른다"
       }
     }
-  },
-  "wonder-platformer": {
-    "maxDrawCalls": 100
-  },
-  "splat-arena": {
-    "maxDrawCalls": 100
-  },
-  "kirby-ruins": {
-    "maxDrawCalls": 100
-  },
-  "cozy-island": {
-    "maxDrawCalls": 100
   }
 }
