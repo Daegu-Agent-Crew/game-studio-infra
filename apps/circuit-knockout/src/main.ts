@@ -3,6 +3,7 @@ import {
   createMatch,
   endPlayerTurn,
   executeAction,
+  getSelectedCard,
   selectCard,
   selectUnit,
   stepMatch,
@@ -22,10 +23,13 @@ const audio = createAudio();
 let match: MatchState = createMatch(42);
 let aimWorld: { x: number; y: number } | null = null;
 let started = IS_CI;
+let dragging = false;
+let downScreen: { x: number; y: number } | null = null;
+let pendingAllyId: number | null = null;
 
 function snapAim(pt: { x: number; y: number }): { x: number; y: number } {
   const nearEnemy = match.units.find(
-    (u) => u.team === 'ai' && !u.dead && Math.hypot(u.x - pt.x, u.y - pt.y) <= u.r + 18,
+    (u) => u.team === 'ai' && !u.dead && Math.hypot(u.x - pt.x, u.y - pt.y) <= u.r + 22,
   );
   return nearEnemy ? { x: nearEnemy.x, y: nearEnemy.y } : pt;
 }
@@ -43,9 +47,11 @@ const hud = mountHud({
   },
   onStartOrRestart: () => {
     audio.resume();
-    const seed = IS_CI ? 42 : ((Date.now() >>> 0) || 42);
-    match = createMatch(seed);
-    started = true;
+    if (!started || match.phase === 'ended') {
+      const seed = IS_CI ? 42 : ((Date.now() >>> 0) || 42);
+      match = createMatch(seed);
+      started = true;
+    }
     hud.showTitle(false);
     hud.update(match);
   },
@@ -58,10 +64,69 @@ const hud = mountHud({
 hud.showTitle(!IS_CI);
 hud.update(match);
 
+canvas.addEventListener('pointerdown', (e) => {
+  if (!started || e.button === 2) return;
+  audio.resume();
+  const rect = canvas.getBoundingClientRect();
+  const sx = e.clientX - rect.left;
+  const sy = e.clientY - rect.top;
+  const raw = renderer.screenToWorld(sx, sy);
+  downScreen = { x: sx, y: sy };
+  dragging = true;
+  aimWorld = snapAim(raw);
+
+  const clickedAlly = match.units.find(
+    (u) => u.team === 'player' && !u.dead && Math.hypot(u.x - raw.x, u.y - raw.y) <= u.r + 22,
+  );
+  pendingAllyId = clickedAlly ? clickedAlly.id : null;
+  if (canvas.setPointerCapture) {
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+  }
+});
+
 canvas.addEventListener('pointermove', (e) => {
   const rect = canvas.getBoundingClientRect();
-  const raw = renderer.screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+  const sx = e.clientX - rect.left;
+  const sy = e.clientY - rect.top;
+  const raw = renderer.screenToWorld(sx, sy);
   aimWorld = snapAim(raw);
+});
+
+canvas.addEventListener('pointerup', (e) => {
+  if (!started || !dragging || e.button === 2) return;
+  dragging = false;
+  const rect = canvas.getBoundingClientRect();
+  const sx = e.clientX - rect.left;
+  const sy = e.clientY - rect.top;
+  const raw = renderer.screenToWorld(sx, sy);
+  const pt = snapAim(raw);
+  const dragDist = downScreen ? Math.hypot(sx - downScreen.x, sy - downScreen.y) : 0;
+
+  // Tap on an ally disc without dragging -> switch active unit
+  if (pendingAllyId !== null && dragDist < 16) {
+    selectUnit(match, pendingAllyId);
+    pendingAllyId = null;
+    hud.update(match);
+    return;
+  }
+  pendingAllyId = null;
+
+  // Release inside active unit's center -> cancel shot cleanly (unless self-cast card)
+  const activeUnit = match.units.find((u) => u.id === match.selectedUnitId && !u.dead);
+  const selCard = getSelectedCard(match);
+  if (activeUnit && (!selCard || selCard.needsTarget !== 'self')) {
+    if (Math.hypot(raw.x - activeUnit.x, raw.y - activeUnit.y) <= activeUnit.r + 10) {
+      return;
+    }
+  }
+
+  if (executeAction(match, pt.x, pt.y)) {
+    hud.update(match);
+  }
 });
 
 canvas.addEventListener('contextmenu', (e) => {
@@ -69,28 +134,6 @@ canvas.addEventListener('contextmenu', (e) => {
   if (!started) return;
   selectCard(match, null);
   hud.update(match);
-});
-
-canvas.addEventListener('pointerdown', (e) => {
-  if (!started || e.button === 2) return;
-  audio.resume();
-  const rect = canvas.getBoundingClientRect();
-  const raw = renderer.screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
-  const pt = snapAim(raw);
-  aimWorld = pt;
-
-  const clickedAlly = match.units.find(
-    (u) => u.team === 'player' && !u.dead && Math.hypot(u.x - raw.x, u.y - raw.y) <= u.r + 20,
-  );
-  if (clickedAlly) {
-    selectUnit(match, clickedAlly.id);
-    hud.update(match);
-    return;
-  }
-
-  if (executeAction(match, pt.x, pt.y)) {
-    hud.update(match);
-  }
 });
 
 window.addEventListener('keydown', (e) => {

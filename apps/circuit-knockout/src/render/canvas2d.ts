@@ -24,6 +24,10 @@ interface Ember {
   phase: number;
 }
 
+interface Particle {
+  x: number; y: number; vx: number; vy: number; r: number; color: string; t: number; life: number; smoke?: boolean;
+}
+
 interface VoidRock {
   x: number;
   y: number;
@@ -51,6 +55,9 @@ export function createCanvasRenderer(canvas: HTMLCanvasElement): CanvasRenderer 
   let bgCache: HTMLCanvasElement | null = null;
   let bgW = 0;
   let bgH = 0;
+  let lastTime = 0;
+  const particles: Particle[] = [];
+  const seenFx = new WeakSet<object>();
 
   const embers: Ember[] = Array.from({ length: 36 }, (_, i) => ({
     cornerIdx: i % 4,
@@ -558,7 +565,40 @@ export function createCanvasRenderer(canvas: HTMLCanvasElement): CanvasRenderer 
     drawCalls++;
   }
 
+  function spawnBurst(x: number, y: number, count: number, color: string, speed: number, life: number, smoke = false): void {
+    for (let i = 0; i < count; i++) {
+      const a = fxRand() * Math.PI * 2;
+      const sp = speed * (0.35 + fxRand() * 0.85);
+      particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: smoke ? 8 + fxRand() * 12 : 2 + fxRand() * 3.5, color, t: 0, life: life * (0.6 + fxRand() * 0.6), smoke });
+    }
+  }
+
   function draw(m: MatchState, aim: { x: number; y: number } | null): void {
+    const dt = Math.max(0, Math.min(0.05, m.time - lastTime));
+    lastTime = m.time;
+    for (const f of m.fx) {
+      if (!seenFx.has(f)) {
+        seenFx.add(f);
+        if (f.kind === 'lava') {
+          spawnBurst(f.x, f.y, 28, '#ffae38', 360, 0.75, false);
+          spawnBurst(f.x, f.y, 10, 'rgba(255,120,40,0.55)', 140, 0.9, true);
+        } else if (f.kind === 'ring') {
+          spawnBurst(f.x, f.y, 16, f.color, 260, 0.45, false);
+          spawnBurst(f.x, f.y, 5, 'rgba(180,220,255,0.35)', 90, 0.55, true);
+        } else if (f.kind === 'spark') {
+          spawnBurst(f.x, f.y, 10, f.color, 220, 0.32, false);
+        }
+      }
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.t += dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vx *= 0.92;
+      pt.vy *= 0.92;
+      if (pt.t >= pt.life) particles.splice(i, 1);
+    }
     drawCalls = 1;
     if (!bgCache || bgW !== w || bgH !== h) resize();
 
@@ -584,7 +624,26 @@ export function createCanvasRenderer(canvas: HTMLCanvasElement): CanvasRenderer 
       ctx.fill();
     }
 
-    if (aim) drawAimPreview(m, aim);
+    if (aim) {
+      drawAimPreview(m, aim);
+      if (m.phase === 'player') {
+        const lock = m.units.find((u) => u.team === 'ai' && !u.dead && Math.hypot(u.x - aim.x, u.y - aim.y) <= u.r + 22);
+        if (lock) {
+          const lp = proj(lock.x, lock.y, 6);
+          const lr = (lock.r + 13) * (boardW / WORLD_W) * lp.s;
+          ctx.save();
+          ctx.translate(lp.x, lp.y);
+          ctx.rotate(m.time * 2.2);
+          ctx.strokeStyle = '#ffcf4d';
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, lr, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
 
     // Depth-sorted units
     const sorted = m.units.slice().sort((a, b) => a.y - b.y);
