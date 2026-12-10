@@ -22,8 +22,94 @@
           "viewerUrl": "./comme-game-lab/01-why-games-fail/",
           "edition16Url": "./comme-game-lab/01-why-games-fail/edition-16p.html",
           "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/01-why-games-fail/video-notes.md",
-          "tags": ["조작감", "Gulf of Execution", "입력 보정", "산나비"],
+          "tags": [
+            "조작감",
+            "Gulf of Execution",
+            "입력 보정",
+            "산나비"
+          ],
           "summary": "유저의 입력을 그대로 받아적는 '속기사' 시스템은 실패한다. 의도와 실행 사이의 틈을 메워 주는 '통역사' 보정 설계의 원리."
+        },
+        {
+          "number": 2,
+          "slug": "02-overwatch-animation",
+          "title": "오버워치가 거지같은 애니메이션을 쓰는 이유",
+          "subtitle": "스미어 프레임과 1인칭 속임수 — 실제가 아니라 '느낌'을 전달하는 기술",
+          "videoTitle": "오버워치가 거지같은 애니메이션을 쓰는 이유",
+          "videoUrl": "https://www.youtube.com/watch?v=CXGkmrOyzBM",
+          "duration": "03:59",
+          "pages": 4,
+          "cover": "./comme-game-lab/02-overwatch-animation/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/02-overwatch-animation/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/02-overwatch-animation/video-notes.md",
+          "tags": [
+            "애니메이션",
+            "스미어 프레임",
+            "1인칭 UX",
+            "캐릭터성"
+          ],
+          "summary": "정직한 3프레임 동작은 끊겨 보인다. 스미어 프레임, 1인칭 카메라 속임수, 손 흔들림 박자 같은 보이지 않는 디테일이 살아있는 캐릭터를 만든다."
+        },
+        {
+          "number": 3,
+          "slug": "03-balance-traps",
+          "title": "밸런스 100% 망치는 비법 공개!",
+          "subtitle": "역인과 관계와 생존자 편향 — 숫자 너머 유저의 마음을 읽는 패치 설계",
+          "videoTitle": "밸런스 100% 망치는 비법 공개!",
+          "videoUrl": "https://www.youtube.com/watch?v=1MGG6BdHu8w",
+          "duration": "05:44",
+          "pages": 4,
+          "cover": "./comme-game-lab/03-balance-traps/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/03-balance-traps/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/03-balance-traps/video-notes.md",
+          "tags": [
+            "게임 밸런스",
+            "역인과 관계",
+            "생존자 편향",
+            "숙련도 곡선"
+          ],
+          "summary": "승률이 낮다고 버프하고 50%라고 방치하면 밸런스는 100% 망한다. 역인과 관계·생존자 편향을 피하고 구간 분리와 숙련도 곡선으로 데이터를 의심하라."
+        },
+        {
+          "number": 4,
+          "slug": "04-sense-of-speed",
+          "title": "개빠른 게임 만드는 법",
+          "subtitle": "시야각(FOV)·모션 블러·카메라 지연 — 속도는 숫자가 아니라 뇌의 착각",
+          "videoTitle": "개빠른 게임 만드는 법",
+          "videoUrl": "https://www.youtube.com/watch?v=Di_JJFTpU44",
+          "duration": "04:30",
+          "pages": 4,
+          "cover": "./comme-game-lab/04-sense-of-speed/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/04-sense-of-speed/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/04-sense-of-speed/video-notes.md",
+          "tags": [
+            "속도감",
+            "FOV",
+            "카메라 연출",
+            "게임 필"
+          ],
+          "summary": "뇌는 절대 속도를 모르고 주변 풍경이 스쳐 지나가는 빈도로 속도를 착각한다. 이동 수치 대신 FOV 확장, 모션 블러, 비네팅, 카메라 지연·흔들림으로 체감 속도를 폭발시켜라."
+        },
+        {
+          "number": 5,
+          "slug": "05-horror-game-design",
+          "title": "'무조건' 무서운 게임 특징",
+          "subtitle": "운하임리히·침묵·불확실성·적응형 AI — 예측하는 뇌를 찌르는 공포 설계 (6화 장편)",
+          "videoTitle": "'무조건' 무서운 게임 특징",
+          "videoUrl": "https://www.youtube.com/watch?v=y06cme3QN64",
+          "duration": "14:11",
+          "pages": 6,
+          "cover": "./comme-game-lab/05-horror-game-design/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/05-horror-game-design/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/05-horror-game-design/video-notes.md",
+          "tags": [
+            "공포 게임",
+            "운하임리히",
+            "사운드 디자인",
+            "불확실성",
+            "적응형 AI"
+          ],
+          "summary": "인간의 뇌는 끊임없이 예측하는 기관이다. 익숙한 것의 미세한 왜곡(운하임리히), 끝나지 않는 반복, 청각 예측 파괴와 침묵, 50% 불확실성의 압박, 패턴을 학습하는 AI까지 공포 설계의 6가지 핵심을 파헤친다."
         }
       ]
     }
