@@ -18,6 +18,7 @@ on:
         default: 'template-game'
         type: choice
         options:
+          - garden-squad
           - template-game
           - lanebound-2d
           - lanebound-3d

@@ -5,6 +5,11 @@ import path from 'node:path';
 
 const SITE_DIR = path.resolve(process.cwd(), '_site');
 const META = {
+  'garden-squad': {
+    title: '가든 스쿼드 디펜스 (Garden Squad Defense)',
+    desc: 'Pikmin 4 스타일 HD-2D 스프라이트 · 부대 투척 + 3종 수비 요정 배치 5웨이브 디펜스',
+    badge: 'HD-2D 디펜스 NEW',
+  },
   'circuit-knockout': {
     title: '서킷 넉아웃 (Circuit Knockout)',
     desc: '사이버 회로판 · 4구석 용암 링아웃 + 턴제 전술 카드 배틀',
@@ -160,6 +165,7 @@ const html = `<!doctype html>
 
       <label for="templateSelect">2. 게임 템플릿</label>
       <select id="templateSelect">
+        <option value="garden-squad">garden-squad (HD-2D 부대 디펜스)</option>
         <option value="template-game">template-game (3D 스타터)</option>
         <option value="lanebound-2d">lanebound-2d (2D 덱 아레나)</option>
         <option value="lanebound-3d">lanebound-3d (Three.js HD-2D)</option>

@@ -37,5 +37,11 @@
         "note": "임계값은 style-packs.defaults를 따른다"
       }
     }
+  },
+  "apps": {
+    "garden-squad": {
+      "maxDrawCalls": 100,
+      "fpsMin": 30
+    }
   }
 }
