@@ -194,6 +194,90 @@
             "롤"
           ],
           "summary": "재밌는 스킬을 잔뜩 모아놨는데 왜 '누더기'처럼 느껴질까? 클린트 호킹의 루도내러티브 원칙과 진·바이·피들스틱 사례를 통해 모든 스킬을 관통하는 '한 줄의 컨셉'과 기능-테마 간 줄타기의 정석을 배운다."
+        },
+        {
+          "number": 10,
+          "slug": "10-creative-constraints",
+          "title": "2인 개발로 400억 버는 치트키 공개",
+          "subtitle": "손발을 묶는 제약 조건과 창의성 — FTL·완다와 거상·인투 더 브리치의 설계 비법",
+          "videoTitle": "2인 개발로 400억 버는 치트키 공개",
+          "videoUrl": "https://www.youtube.com/watch?v=3z8qOT6bT9I",
+          "duration": "04:46",
+          "pages": 4,
+          "cover": "./comme-game-lab/10-creative-constraints/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/10-creative-constraints/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/10-creative-constraints/video-notes.md",
+          "tags": [
+            "창의성",
+            "제약 조건",
+            "인디게임",
+            "인투 더 브리치",
+            "완다와 거상"
+          ],
+          "summary": "무한한 자유가 아니라 '손발을 묶는 제약 조건'이 창의성을 낳는다. 토마스 워드의 외계인 실험과 완다와 거상·인투 더 브리치 사례를 통해 게임이 스스로 디자인되게 만드는 핵심 제약의 힘을 파헤친다."
+        },
+        {
+          "number": 11,
+          "slug": "11-dark-souls-depression",
+          "title": "여러분들이 우울한 이유 ('다크소울'을 안 해서)",
+          "subtitle": "학습된 무기력과 정직한 '내 탓' 설계 — 실패가 성장으로 증명되는 경험 (5화)",
+          "videoTitle": "여러분들이 우울한 이유 ('다크소울'을 안 해서)",
+          "videoUrl": "https://www.youtube.com/watch?v=Eh2iy9vE7Fw",
+          "duration": "07:05",
+          "pages": 5,
+          "cover": "./comme-game-lab/11-dark-souls-depression/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/11-dark-souls-depression/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/11-dark-souls-depression/video-notes.md",
+          "tags": [
+            "다크소울",
+            "학습된 무기력",
+            "히트박스",
+            "공정성",
+            "게임 심리"
+          ],
+          "summary": "실제 논문 '다크소울이 우울증에 도움이 된다'의 핵심 원리. 세밀한 히트박스와 정직한 전조가 억울함을 없애 '내 탓'의 도전을 만들고, 현실의 학습된 무기력을 깨뜨리는 '하면 는다'의 효능감을 회복시킨다."
+        },
+        {
+          "number": 12,
+          "slug": "12-ai-vs-faker",
+          "title": "AI가 페이커를 '절대' 이길 수 없는 이유",
+          "subtitle": "화면 인식·범용 LLM·실시간 학습의 벽 — 인간의 유연함 vs AI의 학습량 (5화)",
+          "videoTitle": "AI가 페이커를 '절대' 이길 수 없는 이유",
+          "videoUrl": "https://www.youtube.com/watch?v=sApHNmY6RS8",
+          "duration": "09:30",
+          "pages": 5,
+          "cover": "./comme-game-lab/12-ai-vs-faker/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/12-ai-vs-faker/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/12-ai-vs-faker/video-notes.md",
+          "tags": [
+            "게임 AI",
+            "실시간 학습",
+            "LLM",
+            "영상 인식",
+            "e스포츠"
+          ],
+          "summary": "테슬라 그록과 T1의 대결이 과거 도타·스타 AI와 근본적으로 다른 3가지 이유(반응속도 제약, 화면 인식, 범용 LLM)와, 현재 AI가 넘지 못하는 치명적 벽인 '실시간 학습 불가'를 명쾌하게 분석한다."
+        },
+        {
+          "number": 13,
+          "slug": "13-game-feel-gaslighting",
+          "title": "게임이 우리를 '가스라이팅'하는 방법",
+          "subtitle": "조작감은 재미의 종류이자 예측 가능성 — 슈퍼 미트 보이 vs 아이 워너 비 더 보시",
+          "videoTitle": "게임이 우리를 '가스라이팅'하는 방법",
+          "videoUrl": "https://www.youtube.com/watch?v=_irhAymABHM",
+          "duration": "03:58",
+          "pages": 4,
+          "cover": "./comme-game-lab/13-game-feel-gaslighting/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/13-game-feel-gaslighting/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/13-game-feel-gaslighting/video-notes.md",
+          "tags": [
+            "조작감",
+            "예측 가능성",
+            "관성",
+            "게임 필",
+            "플랫포머"
+          ],
+          "summary": "심하게 미끄러지는 슈퍼 미트 보이와 관성이 0인 아이 워너 비 더 보시는 정반대인데 왜 둘 다 극찬받을까? 조작감은 현실 복사가 아니라 재미의 '종류'이며, 핵심 조건은 배신하지 않는 '예측 가능성'이다."
         }
       ]
     }

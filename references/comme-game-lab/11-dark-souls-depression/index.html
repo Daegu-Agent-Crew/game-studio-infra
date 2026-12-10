@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>여러분들이 우울한 이유 (&#x27;다크소울&#x27;을 안 해서) — 학습만화 (콤므의 게임연구소 #11)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9e2d4; --ink:#17202e; --muted:#5b6575; --bar:#f6f1e6; --line:#17202e;
+    --navy:#0d1b2e; --navy2:#12283f; --teal:#0e7c86; --cyan:#37d5e8; --orange:#f2762e;
+    --amber:#ffb347; --paper:#fff8ea; --red:#e23b3b; --green:#1f9d63;
+    --shadow:0 18px 50px rgba(10,20,35,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#070d18; --ink:#eef3f8; --muted:#9fb0c3; --bar:#0d1b2e; --line:#2b4258; --shadow:0 18px 50px rgba(0,0,0,.55); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    background-image:radial-gradient(rgba(20,40,60,.14) 1px, transparent 1.4px);
+    background-size:14px 14px;
+  }
+  button,a.btn{font-family:inherit; cursor:pointer; min-height:2.25rem; text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
+  .display{font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400}
+
+  .topbar{
+    width:min(780px,100%); display:flex; align-items:center; gap:.45rem;
+    padding:.55rem .8rem .35rem; flex-wrap:nowrap;
+  }
+  .topbar .chap{font-size:.82rem; font-weight:700; color:var(--muted); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .btn{
+    border:2px solid var(--line); background:var(--bar); color:var(--ink);
+    border-radius:999px; padding:.28rem .85rem; font-size:.84rem; font-weight:700;
+    box-shadow:2px 2px 0 var(--line); transition:transform .08s, box-shadow .08s; white-space:nowrap;
+  }
+  .btn:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--line)}
+  .btn.primary{background:var(--orange); color:#fff; border-color:#7a3410; box-shadow:2px 2px 0 #7a3410}
+  .btn:disabled{opacity:.35; cursor:default}
+  .progress{width:min(780px,100%); height:6px; padding:0 .8rem}
+  .progress .track{height:6px; border-radius:99px; background:rgba(90,110,135,.35); overflow:hidden}
+  .progress .fill{height:100%; width:14.3%; background:linear-gradient(90deg,var(--teal),var(--cyan),var(--orange)); border-radius:99px; transition:width .35s ease}
+
+  .stage{width:min(780px,100%); flex:1; display:flex; padding:.55rem .8rem .4rem; min-height:0}
+  .book{
+    position:relative; flex:1; border-radius:14px; overflow:hidden;
+    box-shadow:var(--shadow); border:3px solid #0a1626; background:var(--navy);
+    min-height:min(74dvh, 920px);
+  }
+  .page{
+    position:absolute; inset:0; display:none; flex-direction:column; gap:.7rem;
+    padding:1rem; overflow-y:auto; scrollbar-width:none;
+    background:
+      radial-gradient(rgba(55,213,232,.10) 1px, transparent 1.5px) 0 0/16px 16px,
+      linear-gradient(165deg,#10263f 0%, #0d1b2e 55%, #0a1524 100%);
+    color:#eef3f8;
+  }
+  .page::-webkit-scrollbar{display:none}
+  .page.active{display:flex; animation:pagein .32s ease}
+  @keyframes pagein{from{opacity:0; transform:translateX(var(--slide,26px))} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion: reduce){ .page.active{animation:none} .progress .fill{transition:none} }
+  .pageno{
+    position:absolute; right:.7rem; bottom:.45rem; z-index:5;
+    font-size:.75rem; font-weight:900; color:#cfe3f2;
+    background:rgba(6,14,24,.78); border:1.5px solid rgba(207,227,242,.5);
+    padding:.08rem .55rem; border-radius:999px; pointer-events:none;
+  }
+
+  .cover-wrap{
+    flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center; gap:1rem; padding:.6rem .4rem 1.4rem;
+  }
+  .kicker{
+    display:inline-flex; align-items:center; gap:.4rem;
+    padding:.28rem .8rem; border-radius:999px; font-size:.78rem; font-weight:800;
+    background:rgba(55,213,232,.14); color:var(--cyan); border:1.5px solid rgba(55,213,232,.45);
+  }
+  .cover-title{
+    margin:0; font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400;
+    font-size:clamp(1.85rem, 5.8vw, 2.9rem); line-height:1.15; letter-spacing:-.01em;
+    color:#fff; text-shadow:4px 4px 0 #060d18;
+  }
+  .cover-sub{margin:0; max-width:540px; font-size:.96rem; color:#c8d9e8; line-height:1.55}
+  .cover-thumb{
+    width:min(320px, 76vw); aspect-ratio:3/4; border-radius:12px; overflow:hidden;
+    border:3px solid #060d18; box-shadow:6px 6px 0 rgba(0,0,0,.5); cursor:pointer; background:#081220;
+  }
+  .cover-thumb img{width:100%; height:100%; object-fit:cover; display:block}
+  .cta-row{display:flex; flex-wrap:wrap; gap:.55rem; justify-content:center}
+
+  .ep-head{
+    display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+    padding:.38rem .75rem; border-radius:10px;
+    background:rgba(6,14,24,.65); border:1.5px solid rgba(55,213,232,.28);
+  }
+  .ep-head .tag{font-size:.76rem; font-weight:900; color:var(--amber); letter-spacing:.03em}
+  .ep-head .title{font-size:.94rem; font-weight:800; color:#fff; flex:1}
+  .ep-head .hint{font-size:.72rem; color:#93b4c9; white-space:nowrap}
+  .comic-frame{
+    flex:1; min-height:0; display:flex; align-items:center; justify-content:center;
+    background:#060e19; border:3px solid #060d18; border-radius:10px;
+    box-shadow:4px 4px 0 rgba(0,0,0,.45); overflow:hidden; cursor:zoom-in;
+  }
+  .comic-frame img{
+    display:block; width:100%; height:100%; max-height:calc(74dvh - 110px);
+    object-fit:contain; background:#060e19;
+  }
+  .narr{
+    background:var(--paper); color:#1c2735; border:3px solid #060d18; border-radius:8px;
+    padding:.55rem .85rem; font-size:.9rem; line-height:1.5; font-weight:500;
+    box-shadow:3px 3px 0 rgba(0,0,0,.4);
+  }
+  .narr b{color:#c24e12}
+
+  .summary-grid{display:grid; grid-template-columns:1fr; gap:.65rem; width:100%; max-width:640px; text-align:left}
+  .takeaway{
+    background:rgba(255,248,234,.96); color:#17202e; border:3px solid #060d18; border-radius:10px;
+    padding:.75rem .95rem; box-shadow:4px 4px 0 rgba(0,0,0,.45);
+  }
+  .takeaway strong{display:block; font-size:.95rem; color:#c24e12; margin-bottom:.2rem}
+  .takeaway p{margin:0; font-size:.88rem; line-height:1.5}
+  .source-box{
+    width:100%; max-width:640px; padding:.8rem 1rem; border-radius:10px;
+    background:rgba(6,14,24,.7); border:1.5px solid rgba(55,213,232,.3);
+    font-size:.84rem; color:#bfd6e6; line-height:1.6; text-align:left;
+  }
+  .source-box a{color:var(--cyan); font-weight:700}
+
+  .bottombar{
+    width:min(780px,100%); display:flex; align-items:center; justify-content:space-between;
+    gap:.6rem; padding:.45rem .8rem .75rem;
+  }
+  .page-indicator{font-size:.86rem; font-weight:800; color:var(--muted)}
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(5,10,18,.74); backdrop-filter:blur(4px);
+    display:none; align-items:center; justify-content:center; padding:1rem; z-index:40;
+  }
+  .overlay.open{display:flex}
+  .toc-card{
+    width:min(480px,100%); max-height:85dvh; overflow-y:auto;
+    background:var(--bar); color:var(--ink); border:3px solid var(--line);
+    border-radius:16px; padding:1.1rem; box-shadow:0 20px 60px rgba(0,0,0,.5);
+    display:flex; flex-direction:column; gap:.75rem;
+  }
+  .toc-card h2{margin:0; font-size:1.1rem}
+  .toc-list{display:flex; flex-direction:column; gap:.4rem}
+  .toc-list button{
+    display:flex; align-items:center; gap:.7rem; text-align:left; width:100%;
+    padding:.55rem .75rem; border-radius:10px; border:2px solid var(--line);
+    background:transparent; color:var(--ink); font-weight:700;
+  }
+  .toc-list button .num{
+    min-width:2.1rem; height:2.1rem; border-radius:8px; display:grid; place-items:center;
+    background:var(--navy); color:var(--amber); font-size:.8rem; font-weight:900;
+  }
+  .toc-list button .t{flex:1; font-size:.9rem; line-height:1.3}
+  .toc-list button .t small{display:block; font-size:.76rem; font-weight:500; color:var(--muted)}
+  .toc-list button .pg{font-size:.76rem; color:var(--muted)}
+  .grid{display:grid; grid-template-columns:repeat(6,1fr); gap:.35rem}
+  .grid button{
+    border:2px solid var(--line); background:transparent; color:var(--ink);
+    border-radius:8px; font-weight:800; padding:.35rem 0;
+  }
+  .grid button.now{background:var(--orange); color:#fff; border-color:#7a3410}
+
+  .lightbox{
+    position:fixed; inset:0; background:rgba(4,8,14,.92); z-index:60;
+    display:none; align-items:center; justify-content:center; padding:.8rem; cursor:zoom-out;
+  }
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%; max-height:94dvh; object-fit:contain; border-radius:8px; box-shadow:0 16px 60px rgba(0,0,0,.7)}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="btn" href="../../">← 참고자료</a>
+    <span class="chap" id="chapLabel">표지 · 콤므의 게임연구소 #11</span>
+    <button class="btn" id="tocBtn" type="button">목차</button>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="track"><div class="fill" id="progFill"></div></div>
+  </div>
+
+  <main class="stage">
+    <div class="book" id="book" role="region" aria-label="만화책 뷰어">
+
+      <section class="page active" data-chap="표지 · 콤므의 게임연구소 #11">
+        <div class="cover-wrap">
+          <span class="kicker">콤므의 게임연구소 · EP.11 학습만화 (전 5화)</span>
+          <h1 class="cover-title">여러분들이 우울한 이유 (&#x27;다크소울&#x27;을 안 해서)</h1>
+          <p class="cover-sub">학습된 무기력과 정직한 &#x27;내 탓&#x27; 설계 — 실패가 성장으로 증명되는 경험 (5화)</p>
+          <div class="cover-thumb" data-go="2" title="1화 바로 읽기">
+            <img src="./images/page-01.webp" alt="1화 미리보기" />
+          </div>
+          <div class="cta-row">
+            <button class="btn primary" type="button" data-go="2">📖 1화부터 읽기 →</button>
+            <a class="btn" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/11-dark-souls-depression/video-notes.md" target="_blank" rel="noopener">📝 영상 노트</a>
+            <a class="btn" href="https://www.youtube.com/watch?v=Eh2iy9vE7Fw" target="_blank" rel="noopener">▶ 원본 영상</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-chap="1화 · 다크소울이 우울증에 도움이 된다고?">
+        <div class="ep-head">
+          <span class="tag">EP.01</span>
+          <span class="title">다크소울이 우울증에 도움이 된다고?</span>
+          <span class="hint">이미지 탭하여 확대</span>
+        </div>
+        <div class="comic-frame" data-zoom="./images/page-01.webp">
+          <img src="./images/page-01.webp" alt="1화. 다크소울이 우울증에 도움이 된다고?" loading="eager" />
+        </div>
+        <div class="narr"><b>핵심:</b> 실제 논문 제목! 핵심은 <b>'내 탓'</b>이다. 판정이 억울하면 불쾌한 스트레스지만, 내 실수라면 다시 도전하고 싶은 재미가 된다.</div>
+      </section>
+      <section class="page" data-chap="2화 · 억울한 죽음은 절대 없다 — 정직한 설계">
+        <div class="ep-head">
+          <span class="tag">EP.02</span>
+          <span class="title">억울한 죽음은 절대 없다 — 정직한 설계</span>
+          <span class="hint">이미지 탭하여 확대</span>
+        </div>
+        <div class="comic-frame" data-zoom="./images/page-02.webp">
+          <img src="./images/page-02.webp" alt="2화. 억울한 죽음은 절대 없다 — 정직한 설계" loading="lazy" />
+        </div>
+        <div class="narr"><b>핵심:</b> 확실한 전조, 반드시 카메라 시야에서 떨어지는 낙하 패턴, 캐릭터 윤곽에 딱 맞춘 <b>세밀한 히트박스</b>까지 공정함에 올인했다.</div>
+      </section>
+      <section class="page" data-chap="3화 · 해봤자 안 된다 — 학습된 무기력">
+        <div class="ep-head">
+          <span class="tag">EP.03</span>
+          <span class="title">해봤자 안 된다 — 학습된 무기력</span>
+          <span class="hint">이미지 탭하여 확대</span>
+        </div>
+        <div class="comic-frame" data-zoom="./images/page-03.webp">
+          <img src="./images/page-03.webp" alt="3화. 해봤자 안 된다 — 학습된 무기력" loading="lazy" />
+        </div>
+        <div class="narr"><b>핵심:</b> 셀리그먼의 개 실험처럼, 노력과 무관한 외부 변수로 실패가 반복되면 인간은 <b>학습된 무기력</b>에 빠진다.</div>
+      </section>
+      <section class="page" data-chap="4화 · 내 탓이기에 가능한 강력한 희망">
+        <div class="ep-head">
+          <span class="tag">EP.04</span>
+          <span class="title">내 탓이기에 가능한 강력한 희망</span>
+          <span class="hint">이미지 탭하여 확대</span>
+        </div>
+        <div class="comic-frame" data-zoom="./images/page-04.webp">
+          <img src="./images/page-04.webp" alt="4화. 내 탓이기에 가능한 강력한 희망" loading="lazy" />
+        </div>
+        <div class="narr"><b>핵심:</b> 외부 요인이 0%인 세계에서는 <b>'나만 변하면 결과는 무조건 변한다'</b>. 보스 체력을 조금 더 깎는 순간 숙련도가 증명된다.</div>
+      </section>
+      <section class="page" data-chap="5화 · 현실이라는 보스 앞에서도 경험치는 남는다">
+        <div class="ep-head">
+          <span class="tag">EP.05</span>
+          <span class="title">현실이라는 보스 앞에서도 경험치는 남는다</span>
+          <span class="hint">이미지 탭하여 확대</span>
+        </div>
+        <div class="comic-frame" data-zoom="./images/page-05.webp">
+          <img src="./images/page-05.webp" alt="5화. 현실이라는 보스 앞에서도 경험치는 남는다" loading="lazy" />
+        </div>
+        <div class="narr"><b>핵심:</b> 처음 보는 보스가 강한 건 아직 패턴을 모르고 덜 죽었기 때문이다. 벽에 부딪히며 단단해진 <b>당신의 경험치</b>는 결코 사라지지 않는다.</div>
+      </section>
+
+      <section class="page" data-chap="뒷표지 · 핵심 정리 &amp; 출처">
+        <div class="cover-wrap">
+          <span class="kicker">SUMMARY &amp; REFERENCES</span>
+          <h2 class="display" style="margin:0;font-size:clamp(1.5rem,4.8vw,2.2rem);color:#fff">죽음은 실패가 아니라 성공으로 가는 과정<br><span style='color:var(--amber)'>부딪히며 쌓인 경험치는 결코 사라지지 않는다</span></h2>
+          <div class="summary-grid">
+            <div class="takeaway"><strong>1. &#x27;내 탓&#x27;이면 재밌는 도전, &#x27;게임 탓&#x27;이면 불쾌한 스트레스</strong><p>느리고 확실한 전조, 카메라 정면 낙하, 정교한 히트박스까지 모든 기술력을 &#x27;억울한 죽음 0%&#x27; 원칙에 집중했다.</p></div>
+            <div class="takeaway"><strong>2. 현실의 외부 변수가 &#x27;학습된 무기력&#x27;을 만든다</strong><p>셀리그먼의 실험처럼 노력과 무관한 실패가 반복되면 인간은 &#x27;해봤자 안 된다&#x27;고 포기하게 된다.</p></div>
+            <div class="takeaway"><strong>3. 정직한 피드백이 &#x27;나만 변하면 된다&#x27;는 희망을 준다</strong><p>보스를 못 깨도 체력을 더 깎고 패턴을 한 번 더 피했다면 숙련도 상승이 즉시 증명된다. 이 효능감이 현실을 버티는 힘이 된다.</p></div>
+          </div>
+          <div class="source-box">
+            <div><b>원본 영상</b>: <a href="https://www.youtube.com/watch?v=Eh2iy9vE7Fw" target="_blank" rel="noopener">콤므의 게임연구소 — 여러분들이 우울한 이유 (&#x27;다크소울&#x27;을 안 해서) (07:05)</a></div>
+            <div><b>영상 정리 &amp; 자막 노트</b>: <a href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/11-dark-souls-depression/video-notes.md" target="_blank" rel="noopener">video-notes.md 열기</a></div>
+          </div>
+          <div class="cta-row">
+            <button class="btn" type="button" data-go="1">↺ 처음으로</button>
+            <a class="btn primary" href="../../">← 참고자료 전체 목록</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="bottombar" aria-label="페이지 이동">
+    <button class="btn" id="prevBtn" type="button">← 이전</button>
+    <span class="page-indicator"><span id="curPage">1</span> / <span id="totPage">7</span></span>
+    <button class="btn primary" id="nextBtn" type="button">다음 →</button>
+  </nav>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="목차">
+    <div class="toc-card">
+      <h2>목차 · 페이지 이동</h2>
+      <div class="toc-list">
+        <button type="button" data-go="1"><span class="num">표지</span><span class="t">여러분들이 우울한 이유 (&#x27;다크소울&#x27;을 안 해서)<small>콤므의 게임연구소 #11</small></span><span class="pg">p.1</span></button>
+        <button type="button" data-go="2"><span class="num">1화</span><span class="t">다크소울이 우울증에 도움이 된다고?</span><span class="pg">p.2</span></button>
+        <button type="button" data-go="3"><span class="num">2화</span><span class="t">억울한 죽음은 절대 없다 — 정직한 설계</span><span class="pg">p.3</span></button>
+        <button type="button" data-go="4"><span class="num">3화</span><span class="t">해봤자 안 된다 — 학습된 무기력</span><span class="pg">p.4</span></button>
+        <button type="button" data-go="5"><span class="num">4화</span><span class="t">내 탓이기에 가능한 강력한 희망</span><span class="pg">p.5</span></button>
+        <button type="button" data-go="6"><span class="num">5화</span><span class="t">현실이라는 보스 앞에서도 경험치는 남는다</span><span class="pg">p.6</span></button>
+        <button type="button" data-go="7"><span class="num">뒤</span><span class="t">핵심 정리 · 출처<small>영상 노트 &amp; 원본 링크</small></span><span class="pg">p.7</span></button>
+      </div>
+      <div class="grid" id="pageGrid" aria-label="페이지 번호로 이동"></div>
+      <button class="btn" id="closeToc" type="button">닫기</button>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="이미지 확대 보기">
+    <img id="lightboxImg" src="" alt="만화 확대 보기" />
+  </div>
+
+<script>
+(function(){
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var total = pages.length;
+  var cur = 0;
+  var book = document.getElementById('book');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var curPage = document.getElementById('curPage');
+  var totPage = document.getElementById('totPage');
+  var chapLabel = document.getElementById('chapLabel');
+  var progFill = document.getElementById('progFill');
+  var overlay = document.getElementById('overlay');
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  totPage.textContent = total;
+
+  pages.forEach(function(p, i){
+    var badge = document.createElement('span');
+    badge.className = 'pageno';
+    badge.textContent = (i+1) + ' / ' + total;
+    p.appendChild(badge);
+  });
+
+  var grid = document.getElementById('pageGrid');
+  pages.forEach(function(p, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = i+1;
+    b.setAttribute('aria-label', (i+1) + '페이지로 이동');
+    b.addEventListener('click', function(){ go(i); closeOverlay(); });
+    grid.appendChild(b);
+  });
+  var gridBtns = Array.prototype.slice.call(grid.children);
+
+  function render(dir){
+    pages.forEach(function(p, i){
+      var on = i === cur;
+      if (on) p.style.setProperty('--slide', (dir < 0 ? '-26px' : '26px'));
+      p.classList.toggle('active', on);
+      if (on) p.scrollTop = 0;
+    });
+    curPage.textContent = cur + 1;
+    chapLabel.textContent = pages[cur].getAttribute('data-chap') || '';
+    progFill.style.width = ((cur+1)/total*100) + '%';
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === total - 1;
+    nextBtn.textContent = cur === total - 2 ? '마지막 →' : '다음 →';
+    gridBtns.forEach(function(b, i){ b.classList.toggle('now', i === cur); });
+  }
+  function go(i){
+    var next = Math.max(0, Math.min(total-1, i));
+    if (next === cur) { render(1); return; }
+    var dir = next > cur ? 1 : -1;
+    cur = next;
+    render(dir);
+  }
+  prevBtn.addEventListener('click', function(){ go(cur-1); });
+  nextBtn.addEventListener('click', function(){ go(cur+1); });
+
+  document.querySelectorAll('[data-go]').forEach(function(el){
+    el.addEventListener('click', function(){
+      go(parseInt(el.getAttribute('data-go'), 10) - 1);
+      closeOverlay();
+    });
+  });
+
+  document.querySelectorAll('[data-zoom]').forEach(function(el){
+    el.addEventListener('click', function(){
+      lightboxImg.src = el.getAttribute('data-zoom');
+      lightbox.classList.add('open');
+    });
+  });
+  lightbox.addEventListener('click', function(){ lightbox.classList.remove('open'); });
+
+  function openOverlay(){ overlay.classList.add('open'); }
+  function closeOverlay(){ overlay.classList.remove('open'); }
+  document.getElementById('tocBtn').addEventListener('click', openOverlay);
+  document.getElementById('closeToc').addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) closeOverlay(); });
+
+  document.addEventListener('keydown', function(e){
+    if (lightbox.classList.contains('open')){
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+      return;
+    }
+    if (overlay.classList.contains('open')){
+      if (e.key === 'Escape') closeOverlay();
+      return;
+    }
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur+1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur-1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(total-1);
+  });
+
+  var startX = null, startY = null;
+  book.addEventListener('touchstart', function(e){
+    var t = e.changedTouches[0];
+    startX = t.clientX; startY = t.clientY;
+  }, {passive:true});
+  book.addEventListener('touchend', function(e){
+    if (startX === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - startX, dy = t.clientY - startY;
+    startX = startY = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      go(dx < 0 ? cur+1 : cur-1);
+    }
+  }, {passive:true});
+
+  render(1);
+})();
+</script>
+</body>
+</html>

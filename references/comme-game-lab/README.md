@@ -3,7 +3,7 @@
 - **YouTube 채널**: https://www.youtube.com/@%EC%BD%A4%EB%AF%80
 - **GitHub Pages 모아보기**: https://daegu-agent-crew.github.io/game-studio-infra/references/
 
-## 수록 에피소드 (9편)
+## 수록 에피소드 (13편)
 
 | # | 제목 | 영상 노트 | 만화책 뷰어 (GitHub Pages) | 원본 영상 |
 |---|---|---|---|---|
@@ -16,3 +16,7 @@
 | 07 | 팰월드만 성공한 이유 : '뇌' 때문임 | [video-notes.md](./07-palworld-brain/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/07-palworld-brain/) | [YouTube](https://www.youtube.com/watch?v=AA-Q8WskYTo) |
 | 08 | 오버워치의 캐릭터가 너무 멋진 이유 | [video-notes.md](./08-character-silhouette/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/08-character-silhouette/) | [YouTube](https://www.youtube.com/watch?v=S5W5TuT5UfA) |
 | 09 | 디자인이 쓰레기인 챔피언 특징 | [video-notes.md](./09-champion-design/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/09-champion-design/) | [YouTube](https://www.youtube.com/watch?v=XTZKSoH5zAU) |
+| 10 | 2인 개발로 400억 버는 치트키 공개 | [video-notes.md](./10-creative-constraints/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/10-creative-constraints/) | [YouTube](https://www.youtube.com/watch?v=3z8qOT6bT9I) |
+| 11 | 여러분들이 우울한 이유 ('다크소울'을 안 해서) | [video-notes.md](./11-dark-souls-depression/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/11-dark-souls-depression/) | [YouTube](https://www.youtube.com/watch?v=Eh2iy9vE7Fw) |
+| 12 | AI가 페이커를 '절대' 이길 수 없는 이유 | [video-notes.md](./12-ai-vs-faker/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/12-ai-vs-faker/) | [YouTube](https://www.youtube.com/watch?v=sApHNmY6RS8) |
+| 13 | 게임이 우리를 '가스라이팅'하는 방법 | [video-notes.md](./13-game-feel-gaslighting/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/13-game-feel-gaslighting/) | [YouTube](https://www.youtube.com/watch?v=_irhAymABHM) |
