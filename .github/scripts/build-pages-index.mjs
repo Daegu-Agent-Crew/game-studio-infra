@@ -5,6 +5,11 @@ import path from 'node:path';
 
 const SITE_DIR = path.resolve(process.cwd(), '_site');
 const META = {
+  'skyblade-3d': {
+    title: '스카이블레이드 (Skyblade)',
+    desc: '젤다 BotW 화풍 · 한 손가락 드래그 이동 + 차지 회전 베기 · 3웨이브 + 심연의 드래곤 보스',
+    badge: '3D 액션 NEW',
+  },
   'garden-squad': {
     title: '가든 스쿼드 디펜스 (Garden Squad Defense)',
     desc: 'Pikmin 4 스타일 HD-2D 스프라이트 · 부대 투척 + 3종 수비 요정 배치 5웨이브 디펜스',
@@ -52,7 +57,8 @@ const apps = fs.readdirSync(SITE_DIR).filter((name) => {
 });
 
 apps.sort((a, b) => {
-  const rank = (x) => (x === 'lanebound-2d' ? 0 : x === 'lanebound-3d' ? 1 : x === 'template-game' ? 99 : 10);
+  const rank = (x) =>
+    x === 'skyblade-3d' ? -1 : x === 'lanebound-2d' ? 0 : x === 'lanebound-3d' ? 1 : x === 'template-game' ? 99 : 10;
   return rank(a) - rank(b) || a.localeCompare(b);
 });
 
@@ -165,6 +171,7 @@ const html = `<!doctype html>
 
       <label for="templateSelect">2. 게임 템플릿</label>
       <select id="templateSelect">
+        <option value="skyblade-3d">skyblade-3d (젤다 화풍 3D 액션)</option>
         <option value="garden-squad">garden-squad (HD-2D 부대 디펜스)</option>
         <option value="template-game">template-game (3D 스타터)</option>
         <option value="lanebound-2d">lanebound-2d (2D 덱 아레나)</option>
