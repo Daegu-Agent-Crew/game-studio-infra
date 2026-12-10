@@ -11,16 +11,27 @@
 
 > `대구루 리더`(Android 웹뷰) 실사용 피드백(예: `game-studio-infra#25` 조작 난이도·UI 불편·이펙트 부족)을 재발 방지하기 위한 기준선 수립.
 
-- [ ] **P0-1. 게임 손맛(Game Feel) 표준 가이드 도입 (`docs/game-feel-craft.md`)**
+- [x] **P0-1. 게임 손맛(Game Feel) 표준 가이드 도입 (`docs/game-feel-craft.md`)**
   - 참고: [`skills/openmotion-game/references/game-feel-craft.md`](https://github.com/nexu-io/opengame/blob/main/skills/openmotion-game/references/game-feel-craft.md)
   - 이벤트 등급(`Small` / `Medium` / `Critical`)별 카메라 트라우마, 히트스톱, 파티클 수, 사운드 트랜지언트 규격 정의
   - `apps/` 공통 유틸 또는 템플릿(`apps/template-game`)에 `feedback(tier, pos)` 패턴 반영
-- [ ] **P0-2. 모바일 세로(9:16) · 터치 우선 UI 체크리스트 (`docs/mobile-ux-checklist.md`)**
+  - **구현(2026-12-11):** [`docs/game-feel-craft.md`](game-feel-craft.md) — 등급표·트라우마·히트스톱·파티클·오디오 규격.
+    코드: [`core/gameFeel.ts`](../apps/template-game/src/core/gameFeel.ts)(등급·트라우마·히트스톱) ·
+    [`render/feedback.ts`](../apps/template-game/src/render/feedback.ts)(`feedback(tier, pos)`) ·
+    [`render/cameraRig.ts`](../apps/template-game/src/render/cameraRig.ts) · [`render/particles.ts`](../apps/template-game/src/render/particles.ts) ·
+    [`ui/audio.ts`](../apps/template-game/src/ui/audio.ts). 템플릿에서 탭/홀드로 3등급을 직접 확인할 수 있다.
+- [x] **P0-2. 모바일 세로(9:16) · 터치 우선 UI 체크리스트 (`docs/mobile-ux-checklist.md`)**
   - 참고: [`skills/openmotion-game/references/game-portrait-minigame.md`](https://github.com/nexu-io/opengame/blob/main/skills/openmotion-game/references/game-portrait-minigame.md)
   - `360px+` 뷰포트 대응 `clamp()` HUD, `touch-action: none`, 드래그/탭 오발동 방지, 3단계 튜토리얼 오버레이 필수화
-- [ ] **P0-3. 3C(Character · Camera · Controls) 모듈 분리 기준 정리**
+  - **구현(2026-12-11):** [`docs/mobile-ux-checklist.md`](mobile-ux-checklist.md) — 360px+/390×844 기준·safe-area·`clamp()`·드래그/탭/홀드 판정(8px·250ms·180ms).
+    템플릿 [`index.html`](../apps/template-game/index.html)(`touch-action: none`·`clamp()` HUD·`viewport-fit=cover`)와
+    [`core/controls.ts`](../apps/template-game/src/core/controls.ts)(판정 상수 한 곳)로 기준선을 코드에 고정. 3단계 튜토리얼은 `skyblade-3d`에서 첫 적용.
+- [x] **P0-3. 3C(Character · Camera · Controls) 모듈 분리 기준 정리**
   - 참고: [`skills/openmotion-game/references/game-3c-modules.md`](https://github.com/nexu-io/opengame/blob/main/skills/openmotion-game/references/game-3c-modules.md)
   - `src/core/**`(DOM/브라우저 비의존, 고정 타임스텝 `1/60s`, 시드 `rng`)와 입력·카메라·렌더 경계 명확화
+  - **구현(2026-12-11):** [`docs/3c-module-boundaries.md`](3c-module-boundaries.md) — core/render/ui 단방향 규칙·표준 배치·위반 예.
+    코드: [`core/character.ts`](../apps/template-game/src/core/character.ts) · [`core/controls.ts`](../apps/template-game/src/core/controls.ts) ·
+    [`render/cameraRig.ts`](../apps/template-game/src/render/cameraRig.ts) · [`ui/controls.ts`](../apps/template-game/src/ui/controls.ts). ESLint `boundaries`가 CI에서 강제.
 
 ---
 

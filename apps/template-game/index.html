@@ -2,18 +2,79 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Template Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#101a22">
+  <title>Template Game — 3C + 손맛 데모</title>
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #101018; }
-    #app { width: 100%; height: 100%; }
-    #hud { position: fixed; top: 8px; left: 8px; color: #cfd8ff; font: 13px/1.5 monospace; pointer-events: none; }
-    #ctxlost { display: none; position: fixed; inset: 0; color: #fff; background: #101018ee; align-items: center; justify-content: center; font: 15px sans-serif; }
+    :root {
+      --ui-font: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --accent: #57e8ff;
+      --text: #e8f6ff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden; background: #101a22;
+      touch-action: none; -webkit-user-select: none; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--ui-font);
+    }
+    #app { position: fixed; inset: 0; }
+    #app canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    /* HUD — 세로 9:16 · 360px+ 기준 (docs/mobile-ux-checklist.md) */
+    #hud {
+      position: fixed; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+               max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      color: var(--text);
+    }
+    .hud-top { display: flex; flex-direction: column; gap: 4px; max-width: 78%; }
+    .hud-title {
+      font-size: clamp(11px, 3.2vw, 14px); font-weight: 700; letter-spacing: .08em;
+      color: var(--accent); text-transform: uppercase;
+    }
+    .hud-sub {
+      font-size: clamp(10px, 2.9vw, 13px); color: #a9c6d8;
+      background: rgba(9, 20, 27, .55); border-radius: 8px; padding: 4px 8px;
+      backdrop-filter: blur(4px); align-self: flex-start; font-variant-numeric: tabular-nums;
+    }
+    .hud-bottom { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+    .hud-tier {
+      font-size: clamp(11px, 3.1vw, 14px); font-weight: 700; color: #cfe8ff;
+      background: rgba(9, 20, 27, .6); border-radius: 10px; padding: 6px 10px;
+      border: 1px solid rgba(87, 232, 255, .22);
+    }
+    .hud-tier[data-tier="medium"] { border-color: rgba(124, 196, 255, .55); color: #9fd4ff; }
+    .hud-tier[data-tier="critical"] { border-color: rgba(255, 209, 102, .65); color: #ffd166; }
+    .hud-bar {
+      height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .16); overflow: hidden;
+    }
+    .hud-bar-fill {
+      height: 100%; width: 100%; background: linear-gradient(90deg, #57e8ff, #ffd166);
+      transform-origin: left center; transform: scaleX(0);
+      transition: transform 40ms linear;
+    }
+    .hud-hint {
+      font-size: clamp(10px, 2.8vw, 12px); line-height: 1.45; color: #cbdfec;
+      background: rgba(9, 20, 27, .55); border-radius: 10px; padding: 7px 10px;
+      backdrop-filter: blur(4px);
+    }
+    #flash {
+      position: fixed; inset: 0; background: #ffffff; opacity: 0;
+      pointer-events: none; mix-blend-mode: screen;
+    }
+    #ctxlost {
+      display: none; position: fixed; inset: 0; color: #fff; background: rgba(16, 26, 34, .94);
+      align-items: center; justify-content: center; text-align: center; padding: 24px;
+      font: clamp(13px, 3.6vw, 16px)/1.6 var(--ui-font);
+    }
   </style>
 </head>
 <body>
   <div id="app"></div>
   <div id="hud"></div>
+  <div id="flash"></div>
   <div id="ctxlost">WebGL 컨텍스트가 끊겼습니다 — 페이지를 새로고침해 주세요.</div>
   <script type="module" src="/src/main.ts"></script>
 </body>
