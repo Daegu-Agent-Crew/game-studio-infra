@@ -7,10 +7,12 @@ import { ResourceTracker } from './render/resourceTracker';
 import { attachGameHooks } from './render/metrics';
 import { createScene } from './render/scene';
 import { createOverlay } from './ui/overlay';
+import { createTouchControls } from './ui/touchControls';
 
 const SEED = 404;
 const app = document.getElementById('app')!;
 const hud = document.getElementById('hud')!;
+const controlsRoot = document.getElementById('touch-controls')!;
 const ctxlost = document.getElementById('ctxlost')!;
 
 let rng = createRng(SEED);
@@ -40,6 +42,8 @@ const resetGame = (): void => {
   state = createGardenState();
 };
 
+const touchControls = createTouchControls(controlsRoot, input, resetGame);
+
 window.addEventListener('keydown', (e: KeyboardEvent) => {
   if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = true;
   if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = true;
@@ -60,10 +64,12 @@ window.addEventListener('keyup', (e: KeyboardEvent) => {
   if (e.code === 'Space') input.throwSquad = false;
 });
 renderer.domElement.addEventListener('pointerdown', (e: PointerEvent) => {
+  if (e.pointerType === 'touch') return;
   if (e.button === 2) input.deployTower = true;
   else input.throwSquad = true;
 });
-window.addEventListener('pointerup', () => {
+window.addEventListener('pointerup', (e: PointerEvent) => {
+  if (e.pointerType === 'touch') return;
   input.throwSquad = false;
 });
 renderer.domElement.addEventListener('contextmenu', (e: MouseEvent) => e.preventDefault());
@@ -82,6 +88,7 @@ const loop = createFixedStepLoop({
     stepGarden(state, input, rng);
     sceneWrap.sync(state);
     overlay.update(state);
+    touchControls.sync(state);
   },
   render() {
     renderer.render(sceneWrap.scene, sceneWrap.camera);

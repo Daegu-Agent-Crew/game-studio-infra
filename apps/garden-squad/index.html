@@ -2,18 +2,82 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Garden Squad Defense — pikmin-4 Style</title>
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #101814; }
+    html, body {
+      margin: 0; height: 100%; overflow: hidden; background: #101814;
+      touch-action: none; -webkit-user-select: none; user-select: none;
+    }
     #app { width: 100%; height: 100%; }
-    #hud { position: fixed; top: 10px; left: 10px; right: 10px; color: #f8fafc; background: rgba(16, 24, 20, 0.82); padding: 7px 12px; border-radius: 8px; font: 13px/1.5 monospace; pointer-events: none; }
+    #hud {
+      position: fixed; top: 8px; left: 8px; right: 52px;
+      color: #f8fafc; background: rgba(16, 24, 20, 0.72);
+      padding: 6px 10px; border-radius: 10px;
+      font: 12px/1.45 system-ui, -apple-system, sans-serif;
+      pointer-events: none; backdrop-filter: blur(4px);
+    }
+    #touch-controls { position: fixed; inset: 0; pointer-events: none; }
+    .tc-joy {
+      position: fixed; left: 18px; bottom: max(18px, env(safe-area-inset-bottom));
+      width: 112px; height: 112px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: auto; touch-action: none; backdrop-filter: blur(3px);
+    }
+    .tc-knob {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.42);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+    }
+    .tc-right {
+      position: fixed; right: 16px; bottom: max(18px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+      pointer-events: none;
+    }
+    .tc-towers { display: flex; gap: 6px; pointer-events: auto; }
+    .tc-pill {
+      padding: 6px 9px; border-radius: 999px;
+      font: 700 11px/1 system-ui, sans-serif; color: #f8fafc;
+      background: rgba(16, 24, 20, 0.42);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(4px); touch-action: none; cursor: pointer;
+      opacity: 0.65;
+    }
+    .tc-pill.ready { opacity: 0.92; }
+    .tc-pill.selected {
+      background: rgba(76, 201, 240, 0.42);
+      border-color: rgba(255, 255, 255, 0.85);
+      opacity: 1;
+    }
+    .tc-actions { display: flex; gap: 12px; pointer-events: auto; }
+    .tc-btn {
+      width: 68px; height: 68px; border-radius: 50%;
+      font: 700 14px/1 system-ui, sans-serif; color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(4px); touch-action: none; cursor: pointer;
+    }
+    .tc-btn-throw { background: rgba(255, 89, 94, 0.36); }
+    .tc-btn-throw.active, .tc-btn-throw:active { background: rgba(255, 89, 94, 0.65); transform: scale(0.95); }
+    .tc-btn-build { background: rgba(82, 183, 136, 0.36); }
+    .tc-btn-build:active { background: rgba(82, 183, 136, 0.65); transform: scale(0.95); }
+    .tc-restart {
+      position: fixed; top: 8px; right: 8px;
+      width: 36px; height: 36px; border-radius: 50%;
+      font: 700 16px/1 system-ui, sans-serif; color: #fff;
+      background: rgba(16, 24, 20, 0.52);
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      pointer-events: auto; touch-action: none; cursor: pointer;
+    }
     #ctxlost { display: none; position: fixed; inset: 0; color: #fff; background: #101018ee; align-items: center; justify-content: center; font: 15px sans-serif; }
   </style>
 </head>
 <body>
   <div id="app"></div>
   <div id="hud"></div>
+  <div id="touch-controls"></div>
   <div id="ctxlost">WebGL 컨텍스트가 끊겼습니다 — 페이지를 새로고침해 주세요.</div>
   <script type="module" src="/src/main.ts"></script>
 </body>
