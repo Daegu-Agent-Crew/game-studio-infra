@@ -3,7 +3,7 @@
 - **YouTube 채널**: https://www.youtube.com/@%EC%BD%A4%EB%AF%80
 - **GitHub Pages 모아보기**: https://daegu-agent-crew.github.io/game-studio-infra/references/
 
-## 수록 에피소드 (5편)
+## 수록 에피소드 (9편)
 
 | # | 제목 | 영상 노트 | 만화책 뷰어 (GitHub Pages) | 원본 영상 |
 |---|---|---|---|---|
@@ -12,3 +12,7 @@
 | 03 | 밸런스 100% 망치는 비법 공개! | [video-notes.md](./03-balance-traps/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/03-balance-traps/) | [YouTube](https://www.youtube.com/watch?v=1MGG6BdHu8w) |
 | 04 | 개빠른 게임 만드는 법 | [video-notes.md](./04-sense-of-speed/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/04-sense-of-speed/) | [YouTube](https://www.youtube.com/watch?v=Di_JJFTpU44) |
 | 05 | '무조건' 무서운 게임 특징 | [video-notes.md](./05-horror-game-design/video-notes.md) | [학습만화 6화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/05-horror-game-design/) | [YouTube](https://www.youtube.com/watch?v=y06cme3QN64) |
+| 06 | AI 쓰레기 속에서 살아남는 법 | [video-notes.md](./06-surviving-ai-slop/video-notes.md) | [학습만화 6화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/06-surviving-ai-slop/) | [YouTube](https://www.youtube.com/watch?v=4ytnP-1AfJI) |
+| 07 | 팰월드만 성공한 이유 : '뇌' 때문임 | [video-notes.md](./07-palworld-brain/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/07-palworld-brain/) | [YouTube](https://www.youtube.com/watch?v=AA-Q8WskYTo) |
+| 08 | 오버워치의 캐릭터가 너무 멋진 이유 | [video-notes.md](./08-character-silhouette/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/08-character-silhouette/) | [YouTube](https://www.youtube.com/watch?v=S5W5TuT5UfA) |
+| 09 | 디자인이 쓰레기인 챔피언 특징 | [video-notes.md](./09-champion-design/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/09-champion-design/) | [YouTube](https://www.youtube.com/watch?v=XTZKSoH5zAU) |

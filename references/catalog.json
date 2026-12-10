@@ -110,6 +110,90 @@
             "적응형 AI"
           ],
           "summary": "인간의 뇌는 끊임없이 예측하는 기관이다. 익숙한 것의 미세한 왜곡(운하임리히), 끝나지 않는 반복, 청각 예측 파괴와 침묵, 50% 불확실성의 압박, 패턴을 학습하는 AI까지 공포 설계의 6가지 핵심을 파헤친다."
+        },
+        {
+          "number": 6,
+          "slug": "06-surviving-ai-slop",
+          "title": "AI 쓰레기 속에서 살아남는 법",
+          "subtitle": "아타리 쇼크부터 바이브 코딩 클론까지 — AI가 훔칠 수 없는 '조작감의 의도' (6화 장편)",
+          "videoTitle": "AI 쓰레기 속에서 살아남는 법 💀💀",
+          "videoUrl": "https://www.youtube.com/watch?v=4ytnP-1AfJI",
+          "duration": "14:23",
+          "pages": 6,
+          "cover": "./comme-game-lab/06-surviving-ai-slop/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/06-surviving-ai-slop/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/06-surviving-ai-slop/video-notes.md",
+          "tags": [
+            "AI 클론",
+            "아타리 쇼크",
+            "게임 필",
+            "조작감",
+            "인디게임 생존"
+          ],
+          "summary": "AI가 단 4시간 만에 프로토타입을 복제하는 시대. 아타리 쇼크와 닌텐도 품질 보증, 스팀의 입장, 블람비어의 역전극을 통해 AI가 흉내 낼 수 없는 '의도된 조작감'과 게이머의 품질 보증이 해답임을 파헤친다."
+        },
+        {
+          "number": 7,
+          "slug": "07-palworld-brain",
+          "title": "팰월드만 성공한 이유 : '뇌' 때문임",
+          "subtitle": "인지 전환 비용과 목표 단일화 — 리스크 제로와 '오리 전문점' 설계 법칙",
+          "videoTitle": "팰월드만 성공한 이유 : '뇌' 때문임",
+          "videoUrl": "https://www.youtube.com/watch?v=AA-Q8WskYTo",
+          "duration": "03:49",
+          "pages": 4,
+          "cover": "./comme-game-lab/07-palworld-brain/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/07-palworld-brain/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/07-palworld-brain/video-notes.md",
+          "tags": [
+            "장르 융합",
+            "인지 전환 비용",
+            "목표 단일화",
+            "팰월드",
+            "UX 심리"
+          ],
+          "summary": "여러 장르를 섞으면 보통 뇌의 '전환 비용' 때문에 피로해져 실패한다. 팰월드는 각 장르의 리스크를 0에 가깝게 낮추고, 규칙은 달라도 '더 좋은 팰을 잡는다'는 하나의 목표로 묶어 목표 전환 비용을 없앴다."
+        },
+        {
+          "number": 8,
+          "slug": "08-character-silhouette",
+          "title": "오버워치의 캐릭터가 너무 멋진 이유",
+          "subtitle": "실루엣 이론·시각적 신호·포즈와 인사 모션 — 외형만으로 역할을 말하게 하라 (5화)",
+          "videoTitle": "오버워치의 캐릭터가 너무 멋진 이유",
+          "videoUrl": "https://www.youtube.com/watch?v=S5W5TuT5UfA",
+          "duration": "08:56",
+          "pages": 5,
+          "cover": "./comme-game-lab/08-character-silhouette/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/08-character-silhouette/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/08-character-silhouette/video-notes.md",
+          "tags": [
+            "캐릭터 디자인",
+            "실루엣 이론",
+            "시각적 신호",
+            "오버워치",
+            "포즈"
+          ],
+          "summary": "디즈니 실루엣 이론과 콘코드의 반면교사, 토르비욘 리디자인 피드백, 메이의 내향적 포즈와 인사 모션까지—외형·자세·미세한 동작만으로 역할과 성격을 즉시 전달하는 캐릭터 디자인의 정수를 분석한다."
+        },
+        {
+          "number": 9,
+          "slug": "09-champion-design",
+          "title": "디자인이 쓰레기인 챔피언 특징",
+          "subtitle": "루도내러티브와 한 줄 컨셉 — 스킬 메커니즘이 캐릭터의 이야기가 되어야 하는 이유",
+          "videoTitle": "디자인이 쓰레기인 챔피언 특징",
+          "videoUrl": "https://www.youtube.com/watch?v=XTZKSoH5zAU",
+          "duration": "04:30",
+          "pages": 4,
+          "cover": "./comme-game-lab/09-champion-design/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/09-champion-design/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/09-champion-design/video-notes.md",
+          "tags": [
+            "챔피언 디자인",
+            "루도내러티브",
+            "한 줄 컨셉",
+            "스킬 설계",
+            "롤"
+          ],
+          "summary": "재밌는 스킬을 잔뜩 모아놨는데 왜 '누더기'처럼 느껴질까? 클린트 호킹의 루도내러티브 원칙과 진·바이·피들스틱 사례를 통해 모든 스킬을 관통하는 '한 줄의 컨셉'과 기능-테마 간 줄타기의 정석을 배운다."
         }
       ]
     }
