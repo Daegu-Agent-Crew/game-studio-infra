@@ -362,6 +362,90 @@
             "롤"
           ],
           "summary": "같은 그랩도 기계·쇠사슬·젖은 채찍으로 완전히 다르게 들리는 이유! 사운드 팔레트와 무드보드 설계, 일상 소리의 조합과 폴리 녹음, 그리고 '눈에 띄지 않되 강약의 위계를 지키는' 효과음 철학을 알아본다."
+        },
+        {
+          "number": 18,
+          "slug": "18-lol-graphics-vfx",
+          "title": "롤 그래픽에 담긴 철학을 아시겠어요??",
+          "subtitle": "범위 표시·기본/보조 레이어·흑백 명도 서열 — 예쁨보다 0.1초 가독성이 먼저다 (4화)",
+          "videoTitle": "롤 그래픽에 담긴 철학을 아시겠어요??",
+          "videoUrl": "https://www.youtube.com/watch?v=7NIAEQ-8f2s",
+          "duration": "06:02",
+          "pages": 4,
+          "cover": "./comme-game-lab/18-lol-graphics-vfx/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/18-lol-graphics-vfx/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/18-lol-graphics-vfx/video-notes.md",
+          "tags": [
+            "VFX 디자인",
+            "시각적 위계",
+            "가독성",
+            "명도 테스트",
+            "롤"
+          ],
+          "summary": "2014년 소나 궁 시점 왜곡 사건 이후 정립된 라이엇의 이펙트 매뉴얼. 땅 위 범위 외곽선, 기본·보조 요소 분리, 흑백 명도 서열, 테마 색상 규칙이 예쁨을 넘어 직관적인 플레이를 지키는 원리를 파헤친다."
+        },
+        {
+          "number": 19,
+          "slug": "19-hiding-information",
+          "title": "이렇게 다 숨겨놓으면 게임을 어떻게 해요?",
+          "subtitle": "이스터 에그·메트로이드·튜닉·아우터 와일즈 — 정보를 숨겨야 남는 세 가지 재미 (4화)",
+          "videoTitle": "이렇게 다 숨겨놓으면 게임을 어떻게 해요?",
+          "videoUrl": "https://www.youtube.com/watch?v=oBdI4s2deTY",
+          "duration": "06:19",
+          "pages": 4,
+          "cover": "./comme-game-lab/19-hiding-information/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/19-hiding-information/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/19-hiding-information/video-notes.md",
+          "tags": [
+            "레벨 디자인",
+            "발견의 재미",
+            "반전",
+            "튜닉",
+            "아우터 와일즈"
+          ],
+          "summary": "왜 명작 게임들은 중요한 정보를 친절히 알려주지 않고 꽁꽁 숨길까? 메트로이드의 '찾는 재미', 튜닉의 '반전의 재미', 아우터 와일즈의 '이해의 재미'를 통해 숨김이 만드는 깊은 탐험 경험을 분석한다."
+        },
+        {
+          "number": 20,
+          "slug": "20-gameplay-vs-graphics",
+          "title": "'그래픽'도 없는 게임이 대박났다고?",
+          "subtitle": "스플래툰 두부 프로토타입·타격감·AAA 그래픽 전쟁 — 포장지 아래 핵심 시스템을 보라 (5화)",
+          "videoTitle": "'그래픽'도 없는 게임이 대박났다고?",
+          "videoUrl": "https://www.youtube.com/watch?v=8u1n0lRRFDc",
+          "duration": "07:38",
+          "pages": 5,
+          "cover": "./comme-game-lab/20-gameplay-vs-graphics/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/20-gameplay-vs-graphics/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/20-gameplay-vs-graphics/video-notes.md",
+          "tags": [
+            "핵심 시스템",
+            "그래픽",
+            "프로토타입",
+            "타격감",
+            "스플래툰"
+          ],
+          "summary": "3천만 장 팔린 스플래툰의 첫 모습은 하얀 두부 네모였다. 그래픽은 첫인상과 타격감을 만드는 중요한 포장지이지만, 결국 게임의 생명과 오래 기억되는 감동은 핵심 시스템과 상호작용에서 나온다."
+        },
+        {
+          "number": 21,
+          "slug": "21-florence-procedural-rhetoric",
+          "title": "'개노잼' 게임이 대박난 사연... ㄷㄷ",
+          "subtitle": "플로렌스·페이퍼 플리즈·9월 12일 — 규칙과 플레이로 감정과 삶을 전하는 예술 (6화 장편)",
+          "videoTitle": "'개노잼' 게임이 대박난 사연... ㄷㄷ",
+          "videoUrl": "https://www.youtube.com/watch?v=f4a2XxXOc7U",
+          "duration": "11:03",
+          "pages": 6,
+          "cover": "./comme-game-lab/21-florence-procedural-rhetoric/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/21-florence-procedural-rhetoric/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/21-florence-procedural-rhetoric/video-notes.md",
+          "tags": [
+            "절차적 수사학",
+            "감정 전달",
+            "플로렌스",
+            "페이퍼 플리즈",
+            "게임 예술"
+          ],
+          "summary": "액션도 전략도 없는 '플로렌스'가 어떻게 올해의 게임(GOTY) 후보가 됐을까? 퍼즐 난이도로 사랑과 이별을 체감하게 하는 설계부터 페이퍼 플리즈·9월 12일의 '규칙을 통한 설득(절차적 수사학)'까지 게임의 예술적 가능성을 파헤친다."
         }
       ]
     }

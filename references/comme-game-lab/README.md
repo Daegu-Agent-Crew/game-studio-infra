@@ -3,7 +3,7 @@
 - **YouTube 채널**: https://www.youtube.com/@%EC%BD%A4%EB%AF%80
 - **GitHub Pages 모아보기**: https://daegu-agent-crew.github.io/game-studio-infra/references/
 
-## 수록 에피소드 (17편)
+## 수록 에피소드 (21편 · 2년 이내 롱폼 전체)
 
 | # | 제목 | 영상 노트 | 만화책 뷰어 (GitHub Pages) | 원본 영상 |
 |---|---|---|---|---|
@@ -24,3 +24,7 @@
 | 15 | 실크송은 그냥 디테일이 다름;; (스포 X) | [video-notes.md](./15-silksong-details/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/15-silksong-details/) | [YouTube](https://www.youtube.com/watch?v=wqqpnLLITcU) |
 | 16 | 클릭만 하는 추리 게임 멈춰!! | [video-notes.md](./16-detective-game-design/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/16-detective-game-design/) | [YouTube](https://www.youtube.com/watch?v=nZ47LofCmBo) |
 | 17 | 롤 효과음에 담긴 철학을 아시겠어요?? | [video-notes.md](./17-lol-sound-design/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/17-lol-sound-design/) | [YouTube](https://www.youtube.com/watch?v=3CHNizNm-qQ) |
+| 18 | 롤 그래픽에 담긴 철학을 아시겠어요?? | [video-notes.md](./18-lol-graphics-vfx/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/18-lol-graphics-vfx/) | [YouTube](https://www.youtube.com/watch?v=7NIAEQ-8f2s) |
+| 19 | 이렇게 다 숨겨놓으면 게임을 어떻게 해요? | [video-notes.md](./19-hiding-information/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/19-hiding-information/) | [YouTube](https://www.youtube.com/watch?v=oBdI4s2deTY) |
+| 20 | '그래픽'도 없는 게임이 대박났다고? | [video-notes.md](./20-gameplay-vs-graphics/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/20-gameplay-vs-graphics/) | [YouTube](https://www.youtube.com/watch?v=8u1n0lRRFDc) |
+| 21 | '개노잼' 게임이 대박난 사연... ㄷㄷ | [video-notes.md](./21-florence-procedural-rhetoric/video-notes.md) | [학습만화 6화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/21-florence-procedural-rhetoric/) | [YouTube](https://www.youtube.com/watch?v=f4a2XxXOc7U) |
