@@ -1,0 +1,31 @@
+{
+  "title": "게임 스튜디오 참고자료 · 학습만화 아카이브",
+  "description": "게임 디자인·개발 인사이트 유튜브 영상을 정리하고 인터랙티브 만화책으로 아카이빙하는 참고자료 라이브러리",
+  "channels": [
+    {
+      "id": "comme-game-lab",
+      "name": "콤므의 게임연구소",
+      "handle": "@콤므",
+      "url": "https://www.youtube.com/@%EC%BD%A4%EB%AF%80",
+      "description": "인디·상용 게임의 조작감, 레벨 디자인, 시스템 설계 원리를 사례 중심으로 분석하는 게임 디자인 채널",
+      "episodes": [
+        {
+          "number": 1,
+          "slug": "01-why-games-fail",
+          "title": "무조건 실패하는 게임의 특징",
+          "subtitle": "정직한 시스템의 함정 — 산나비 사슬팔 & 아이폰 동적 터치 타겟",
+          "videoTitle": "'무조건' 실패하는 게임 특징 (개발자 필수 시청)",
+          "videoUrl": "https://www.youtube.com/watch?v=mu8WudcdqgY",
+          "duration": "04:00",
+          "pages": 4,
+          "cover": "./comme-game-lab/01-why-games-fail/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/01-why-games-fail/",
+          "edition16Url": "./comme-game-lab/01-why-games-fail/edition-16p.html",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/01-why-games-fail/video-notes.md",
+          "tags": ["조작감", "Gulf of Execution", "입력 보정", "산나비"],
+          "summary": "유저의 입력을 그대로 받아적는 '속기사' 시스템은 실패한다. 의도와 실행 사이의 틈을 메워 주는 '통역사' 보정 설계의 원리."
+        }
+      ]
+    }
+  ]
+}

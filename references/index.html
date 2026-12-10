@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<link rel="icon" href="data:," />
+<title>참고자료 · 게임 디자인 학습만화 아카이브</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060e18; --card:#0d1c2e; --card2:#10253c; --ink:#eef4f9; --muted:#95aec2;
+    --line:rgba(87,232,255,.26); --cyan:#57e8ff; --orange:#f2762e; --amber:#ffb347;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100dvh; font-family:"Noto Sans KR",system-ui,sans-serif;
+    background:radial-gradient(110% 70% at 50% 0%, #102a42 0%, #060e18 65%, #040910 100%);
+    color:var(--ink); padding:32px 18px 72px; display:flex; flex-direction:column; align-items:center;
+  }
+  .wrap{width:100%; max-width:980px}
+  .topnav{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap}
+  .back{
+    color:var(--cyan); text-decoration:none; font-size:13px; font-weight:700;
+    padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:rgba(87,232,255,.08);
+  }
+  header{margin-bottom:30px}
+  .kicker{font-size:11px; letter-spacing:.26em; color:var(--cyan); text-transform:uppercase; font-weight:800}
+  h1{margin:8px 0 8px; font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400; font-size:clamp(28px,5vw,44px); letter-spacing:-.01em}
+  .sub{margin:0; color:var(--muted); font-size:15px; line-height:1.55; max-width:680px}
+
+  .channel{margin-top:26px}
+  .channel-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    padding:14px 18px; border-radius:14px; background:rgba(13,28,46,.85); border:1px solid var(--line);
+    margin-bottom:16px;
+  }
+  .channel-head h2{margin:0; font-size:19px; display:flex; align-items:center; gap:8px}
+  .channel-head p{margin:4px 0 0; font-size:13px; color:var(--muted)}
+  .ch-link{
+    color:var(--amber); text-decoration:none; font-size:13px; font-weight:700;
+    padding:7px 13px; border-radius:10px; border:1px solid rgba(255,179,71,.4); background:rgba(255,179,71,.1);
+  }
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:18px}
+  .card{
+    display:flex; flex-direction:column; border-radius:16px; overflow:hidden;
+    background:linear-gradient(180deg, var(--card2), var(--card));
+    border:1px solid var(--line); box-shadow:0 14px 36px rgba(0,0,0,.35);
+  }
+  .cover{aspect-ratio:16/10; overflow:hidden; position:relative; background:#071220; display:block}
+  .cover img{width:100%; height:100%; object-fit:cover; object-position:center top; display:block; transition:transform .25s ease}
+  .card:hover .cover img{transform:scale(1.03)}
+  .ep-badge{
+    position:absolute; top:10px; left:10px; padding:4px 10px; border-radius:999px;
+    font-size:11px; font-weight:900; background:rgba(6,14,24,.85); color:var(--amber);
+    border:1px solid rgba(255,179,71,.5);
+  }
+  .body{padding:16px 18px 18px; display:flex; flex-direction:column; gap:9px; flex:1}
+  .body h3{margin:0; font-size:18px; line-height:1.3}
+  .body .subtitle{margin:0; font-size:12.5px; color:var(--cyan); font-weight:600}
+  .body .desc{margin:0; font-size:13.5px; color:var(--muted); line-height:1.55; flex:1}
+  .tags{display:flex; flex-wrap:wrap; gap:6px}
+  .tag{font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(87,232,255,.1); color:#bfefff; border:1px solid rgba(87,232,255,.22)}
+  .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+  .btn{
+    text-decoration:none; font-size:12.5px; font-weight:800; padding:8px 13px; border-radius:10px;
+    border:1px solid var(--line); background:rgba(87,232,255,.1); color:#c9f4ff;
+  }
+  .btn.primary{background:var(--orange); color:#fff; border-color:#a54715}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="topnav">
+      <a class="back" href="../">← 게임 스튜디오 포털</a>
+      <a class="back" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/tree/main/references" target="_blank" rel="noopener">GitHub 저장소 보기 ↗</a>
+    </nav>
+
+    <header>
+      <div class="kicker">DAEGU AGENT CREW · STUDIO REFERENCES</div>
+      <h1 id="siteTitle">참고자료 · 게임 디자인 만화책</h1>
+      <p class="sub" id="siteDesc">게임 디자인 유튜브 영상의 핵심 인사이트를 정리하고, 모바일·PC 어디서나 바로 넘겨 볼 수 있는 인터랙티브 만화책으로 아카이빙합니다.</p>
+    </header>
+
+    <main id="channelsRoot">불러오는 중...</main>
+  </div>
+
+<script>
+(async function(){
+  const root = document.getElementById('channelsRoot');
+  try {
+    const res = await fetch('./catalog.json');
+    const data = await res.json();
+    if (data.title) document.getElementById('siteTitle').textContent = data.title;
+    if (data.description) document.getElementById('siteDesc').textContent = data.description;
+
+    root.innerHTML = data.channels.map(ch => {
+      const cards = ch.episodes.map(ep => {
+        const num = String(ep.number).padStart(2, '0');
+        const tags = (ep.tags || []).map(t => `<span class="tag">#${t}</span>`).join('');
+        const ed16 = ep.edition16Url ? `<a class="btn" href="${ep.edition16Url}">📚 16p 에디션</a>` : '';
+        return `
+          <article class="card">
+            <a class="cover" href="${ep.viewerUrl}">
+              <img src="${ep.cover}" alt="${ep.title}" loading="lazy" />
+              <span class="ep-badge">EP.${num} · ${ep.duration || ''}</span>
+            </a>
+            <div class="body">
+              <h3>${ep.title}</h3>
+              <p class="subtitle">${ep.subtitle || ''}</p>
+              <p class="desc">${ep.summary || ''}</p>
+              <div class="tags">${tags}</div>
+              <div class="actions">
+                <a class="btn primary" href="${ep.viewerUrl}">📖 만화책 읽기</a>
+                ${ed16}
+                <a class="btn" href="${ep.notesUrl}" target="_blank" rel="noopener">📝 영상 노트</a>
+                <a class="btn" href="${ep.videoUrl}" target="_blank" rel="noopener">▶ 원본 영상</a>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      return `
+        <section class="channel">
+          <div class="channel-head">
+            <div>
+              <h2>🎬 ${ch.name} <span style="font-size:13px;color:var(--cyan);font-weight:700">(${ch.episodes.length}편 수록)</span></h2>
+              <p>${ch.description}</p>
+            </div>
+            <a class="ch-link" href="${ch.url}" target="_blank" rel="noopener">유튜브 채널 ${ch.handle} ↗</a>
+          </div>
+          <div class="grid">${cards}</div>
+        </section>`;
+    }).join('');
+  } catch (e) {
+    root.textContent = '카탈로그를 불러오지 못했습니다: ' + e.message;
+  }
+})();
+</script>
+</body>
+</html>

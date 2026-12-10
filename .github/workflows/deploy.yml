@@ -34,6 +34,9 @@ jobs:
               cp -r "${d}dist" "_site/${app}"
             fi
           done
+          if [ -d "references" ]; then
+            cp -r references "_site/references"
+          fi
           node .github/scripts/build-pages-index.mjs
       - name: Pages 아티팩트 업로드
         uses: actions/upload-pages-artifact@v3

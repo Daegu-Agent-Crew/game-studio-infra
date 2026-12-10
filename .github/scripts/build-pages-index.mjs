@@ -52,9 +52,39 @@ const STYLES = [
 ];
 
 const apps = fs.readdirSync(SITE_DIR).filter((name) => {
+  if (name === 'references') return false;
   const full = path.join(SITE_DIR, name);
   return fs.statSync(full).isDirectory() && fs.existsSync(path.join(full, 'index.html'));
 });
+
+let refSection = '';
+const refCatalogPath = path.join(SITE_DIR, 'references', 'catalog.json');
+if (fs.existsSync(refCatalogPath)) {
+  const catalog = JSON.parse(fs.readFileSync(refCatalogPath, 'utf-8'));
+  const refCards = (catalog.channels || [])
+    .flatMap((ch) =>
+      (ch.episodes || []).map((ep) => {
+        const viewerHref = './references/' + ep.viewerUrl.replace(/^\.\//, '');
+        const ed16Href = ep.edition16Url ? './references/' + ep.edition16Url.replace(/^\.\//, '') : '';
+        const ed16Btn = ed16Href ? `<a class="btn-preview" style="text-decoration:none" href="${ed16Href}">16p 판</a>` : '';
+        return `
+      <div class="card">
+        <span class="badge">${ch.name} · EP.${String(ep.number).padStart(2, '0')}</span>
+        <h2>${ep.title}</h2>
+        <p>${ep.summary || ep.subtitle || ''}</p>
+        <div class="card-actions">
+          <a class="cta" href="${viewerHref}">📖 만화책 읽기 →</a>
+          ${ed16Btn}
+        </div>
+      </div>`;
+      }),
+    )
+    .join('\n');
+  refSection = `
+  <div class="section-title">📚 참고자료 · 게임 디자인 학습만화 <a class="cta" style="margin-left:auto;font-size:13px" href="./references/">전체 아카이브 보기 →</a></div>
+  <section class="grid">${refCards}
+  </section>`;
+}
 
 apps.sort((a, b) => {
   const rank = (x) =>
@@ -162,6 +192,7 @@ const html = `<!doctype html>
   <div class="section-title">🕹️ 플레이 가능한 게임 (${apps.length}개)</div>
   <main class="grid">${cards}
   </main>
+${refSection}
 
   <div class="section-title">🛠️ 원스톱 게임 제작 콘솔 (Phase 2)</div>
   <section class="console">
