@@ -176,12 +176,23 @@ export const STYLE_TOKENS: StyleTokens = {
     if (!scene.includes('STYLE_TOKENS')) {
       scene = scene
         .replace(
-          "import type { ResourceTracker } from './resourceTracker';",
-          "import type { ResourceTracker } from './resourceTracker';\nimport { STYLE_TOKENS } from './styleTokens';",
+          "import type { CameraRig } from './cameraRig';",
+          "import type { CameraRig } from './cameraRig';\nimport { STYLE_TOKENS } from './styleTokens';",
         )
-        .replace('scene.background = new THREE.Color(0x101018);', 'scene.background = new THREE.Color(STYLE_TOKENS.sky);')
-        .replace('new THREE.MeshStandardMaterial({ color: 0x3a86ff })', 'new THREE.MeshStandardMaterial({ color: STYLE_TOKENS.accent })')
-        .replace('new THREE.MeshStandardMaterial({ color: 0x222233 })', 'new THREE.MeshStandardMaterial({ color: STYLE_TOKENS.terrain })');
+        .replace('scene.background = new THREE.Color(0x101a22);', 'scene.background = new THREE.Color(STYLE_TOKENS.sky);')
+        .replace('scene.fog = new THREE.Fog(0x101a22, 16, 34);', 'scene.fog = new THREE.Fog(STYLE_TOKENS.haze, 16, 34);')
+        .replace(
+          'new THREE.MeshToonMaterial({ color: 0x25394a, gradientMap: gradient })',
+          'new THREE.MeshToonMaterial({ color: STYLE_TOKENS.terrain, gradientMap: gradient })',
+        )
+        .replace(
+          'new THREE.MeshBasicMaterial({ color: 0x57e8ff, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })',
+          'new THREE.MeshBasicMaterial({ color: STYLE_TOKENS.accent, side: THREE.DoubleSide, transparent: true, opacity: 0.55 })',
+        )
+        .replace(
+          'new THREE.MeshToonMaterial({ color: 0x8ecbff, gradientMap: gradient })',
+          'new THREE.MeshToonMaterial({ color: STYLE_TOKENS.highlight, gradientMap: gradient })',
+        );
       fs.writeFileSync(scenePath, scene, 'utf8');
     }
   }
