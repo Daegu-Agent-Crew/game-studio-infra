@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>실크송은 그냥 디테일이 다름;; (스포 X) — 학습만화 (콤므의 게임연구소 #15)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9e2d4; --ink:#17202e; --muted:#5b6575; --bar:#f6f1e6; --line:#17202e;
+    --navy:#0d1b2e; --navy2:#12283f; --teal:#0e7c86; --cyan:#37d5e8; --orange:#f2762e;
+    --amber:#ffb347; --paper:#fff8ea; --red:#e23b3b; --green:#1f9d63;
+    --shadow:0 18px 50px rgba(10,20,35,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#070d18; --ink:#eef3f8; --muted:#9fb0c3; --bar:#0d1b2e; --line:#2b4258; --shadow:0 18px 50px rgba(0,0,0,.55); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    background-image:radial-gradient(rgba(20,40,60,.14) 1px, transparent 1.4px);
+    background-size:14px 14px;
+  }
+  button,a.btn{font-family:inherit; cursor:pointer; min-height:2.25rem; text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
+  .display{font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400}
+
+  .topbar{
+    width:min(780px,100%); display:flex; align-items:center; gap:.45rem;
+    padding:.55rem .8rem .35rem; flex-wrap:nowrap;
+  }
+  .topbar .chap{font-size:.82rem; font-weight:700; color:var(--muted); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .btn{
+    border:2px solid var(--line); background:var(--bar); color:var(--ink);
+    border-radius:999px; padding:.28rem .85rem; font-size:.84rem; font-weight:700;
+    box-shadow:2px 2px 0 var(--line); transition:transform .08s, box-shadow .08s; white-space:nowrap;
+  }
+  .btn:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--line)}
+  .btn.primary{background:var(--orange); color:#fff; border-color:#7a3410; box-shadow:2px 2px 0 #7a3410}
+  .btn:disabled{opacity:.35; cursor:default}
+  .progress{width:min(780px,100%); height:6px; padding:0 .8rem}
+  .progress .track{height:6px; border-radius:99px; background:rgba(90,110,135,.35); overflow:hidden}
+  .progress .fill{height:100%; width:14.3%; background:linear-gradient(90deg,var(--teal),var(--cyan),var(--orange)); border-radius:99px; transition:width .35s ease}
+
+  .stage{width:min(780px,100%); flex:1; display:flex; padding:.55rem .8rem .4rem; min-height:0}
+  .book{
+    position:relative; flex:1; border-radius:14px; overflow:hidden;
+    box-shadow:var(--shadow); border:3px solid #0a1626; background:var(--navy);
+    min-height:min(74dvh, 920px);
+  }
+  .page{
+    position:absolute; inset:0; display:none; flex-direction:column; gap:.7rem;
+    padding:1rem; overflow-y:auto; scrollbar-width:none;
+    background:
+      radial-gradient(rgba(55,213,232,.10) 1px, transparent 1.5px) 0 0/16px 16px,
+      linear-gradient(165deg,#10263f 0%, #0d1b2e 55%, #0a1524 100%);
+    color:#eef3f8;
+  }
+  .page::-webkit-scrollbar{display:none}
+  .page.active{display:flex; animation:pagein .32s ease}
+  @keyframes pagein{from{opacity:0; transform:translateX(var(--slide,26px))} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion: reduce){ .page.active{animation:none} .progress .fill{transition:none} }
+  .pageno{
+    position:absolute; right:.7rem; bottom:.45rem; z-index:5;
+    font-size:.75rem; font-weight:900; color:#cfe3f2;
+    background:rgba(6,14,24,.78); border:1.5px solid rgba(207,227,242,.5);
+    padding:.08rem .55rem; border-radius:999px; pointer-events:none;
+  }
+
+  .cover-wrap{
+    flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center; gap:1rem; padding:.6rem .4rem 1.4rem;
+  }
+  .kicker{
+    display:inline-flex; align-items:center; gap:.4rem;
+    padding:.28rem .8rem; border-radius:999px; font-size:.78rem; font-weight:800;
+    background:rgba(55,213,232,.14); color:var(--cyan); border:1.5px solid rgba(55,213,232,.45);
+  }
+  .cover-title{
+    margin:0; font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400;
+    font-size:clamp(1.85rem, 5.8vw, 2.9rem); line-height:1.15; letter-spacing:-.01em;
+    color:#fff; text-shadow:4px 4px 0 #060d18;
+  }
+  .cover-sub{margin:0; max-width:540px; font-size:.96rem; color:#c8d9e8; line-height:1.55}
+  .cover-thumb{
+    width:min(320px, 76vw); aspect-ratio:3/4; border-radius:12px; overflow:hidden;
+    border:3px solid #060d18; box-shadow:6px 6px 0 rgba(0,0,0,.5); cursor:pointer; background:#081220;
+  }
+  .cover-thumb img{width:100%; height:100%; object-fit:cover; display:block}
+  .cta-row{display:flex; flex-wrap:wrap; gap:.55rem; justify-content:center}
+
+  .ep-head{
+    display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+    padding:.38rem .75rem; border-radius:10px;
+    background:rgba(6,14,24,.65); border:1.5px solid rgba(55,213,232,.28);
+  }
+  .ep-head .tag{font-size:.76rem; font-weight:900; color:var(--amber); letter-spacing:.03em}
+  .ep-head .title{font-size:.94rem; font-weight:800; color:#fff; flex:1}
+  .ep-head .hint{font-size:.72rem; color:#93b4c9; white-space:nowrap}
+  .comic-frame{
+    flex:1; min-height:0; display:flex; align-items:center; justify-content:center;
+    background:#060e19; border:3px solid #060d18; border-radius:10px;
+    box-shadow:4px 4px 0 rgba(0,0,0,.45); overflow:hidden; cursor:zoom-in;
+  }
+  .comic-frame img{
+    display:block; width:100%; height:100%; max-height:calc(74dvh - 110px);
+    object-fit:contain; background:#060e19;
+  }
+  .narr{
+    background:var(--paper); color:#1c2735; border:3px solid #060d18; border-radius:8px;
+    padding:.55rem .85rem; font-size:.9rem; line-height:1.5; font-weight:500;
+    box-shadow:3px 3px 0 rgba(0,0,0,.4);
+  }
+  .narr b{color:#c24e12}
+
+  .summary-grid{display:grid; grid-template-columns:1fr; gap:.65rem; width:100%; max-width:640px; text-align:left}
+  .takeaway{
+    background:rgba(255,248,234,.96); color:#17202e; border:3px solid #060d18; border-radius:10px;
+    padding:.75rem .95rem; box-shadow:4px 4px 0 rgba(0,0,0,.45);
+  }
+  .takeaway strong{display:block; font-size:.95rem; color:#c24e12; margin-bottom:.2rem}
+  .takeaway p{margin:0; font-size:.88rem; line-height:1.5}
+  .source-box{
+    width:100%; max-width:640px; padding:.8rem 1rem; border-radius:10px;
+    background:rgba(6,14,24,.7); border:1.5px solid rgba(55,213,232,.3);
+    font-size:.84rem; color:#bfd6e6; line-height:1.6; text-align:left;
+  }
+  .source-box a{color:var(--cyan); font-weight:700}
+
+  .bottombar{
+    width:min(780px,100%); display:flex; align-items:center; justify-content:space-between;
+    gap:.6rem; padding:.45rem .8rem .75rem;
+  }
+  .page-indicator{font-size:.86rem; font-weight:800; color:var(--muted)}
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(5,10,18,.74); backdrop-filter:blur(4px);
+    display:none; align-items:center; justify-content:center; padding:1rem; z-index:40;
+  }
+  .overlay.open{display:flex}
+  .toc-card{
+    width:min(480px,100%); max-height:85dvh; overflow-y:auto;
+    background:var(--bar); color:var(--ink); border:3px solid var(--line);
+    border-radius:16px; padding:1.1rem; box-shadow:0 20px 60px rgba(0,0,0,.5);
+    display:flex; flex-direction:column; gap:.75rem;
+  }
+  .toc-card h2{margin:0; font-size:1.1rem}
+  .toc-list{display:flex; flex-direction:column; gap:.4rem}
+  .toc-list button{
+    display:flex; align-items:center; gap:.7rem; text-align:left; width:100%;
+    padding:.55rem .75rem; border-radius:10px; border:2px solid var(--line);
+    background:transparent; color:var(--ink); font-weight:700;
+  }
+  .toc-list button .num{
+    min-width:2.1rem; height:2.1rem; border-radius:8px; display:grid; place-items:center;
+    background:var(--navy); color:var(--amber); font-size:.8rem; font-weight:900;
+  }
+  .toc-list button .t{flex:1; font-size:.9rem; line-height:1.3}
+  .toc-list button .t small{display:block; font-size:.76rem; font-weight:500; color:var(--muted)}
+  .toc-list button .pg{font-size:.76rem; color:var(--muted)}
+  .grid{display:grid; grid-template-columns:repeat(6,1fr); gap:.35rem}
+  .grid button{
+    border:2px solid var(--line); background:transparent; color:var(--ink);
+    border-radius:8px; font-weight:800; padding:.35rem 0;
+  }
+  .grid button.now{background:var(--orange); color:#fff; border-color:#7a3410}
+
+  .lightbox{
+    position:fixed; inset:0; background:rgba(4,8,14,.92); z-index:60;
+    display:none; align-items:center; justify-content:center; padding:.8rem; cursor:zoom-out;
+  }
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%; max-height:94dvh; object-fit:contain; border-radius:8px; box-shadow:0 16px 60px rgba(0,0,0,.7)}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="btn" href="../../">← 참고자료</a>
+    <span class="chap" id="chapLabel">표지 · 콤므의 게임연구소 #15</span>
+    <button class="btn" id="tocBtn" type="button">목차</button>
+  </header>
+
+  <div class="progress" aria-hidden="true">
+    <div class="track"><div class="fill" id="progFill"></div></div>
+  </div>
+
+  <main class="stage">
+    <div class="book" id="book" role="region" aria-label="만화책 뷰어">
+
+      <section class="page active" data-chap="표지 · 콤므의 게임연구소 #15">
+        <div class="cover-wrap">
+          <span class="kicker">콤므의 게임연구소 · EP.15 학습만화 (전 5화)</span>
+          <h1 class="cover-title">실크송은 그냥 디테일이 다름;; (스포 X)</h1>
+          <p class="cover-sub">살아있는 배경·1~2프레임의 생명력·비효율의 감동 — 7년 개발이 만든 세계의 밀도 (5화)</p>
+          <div class="cover-thumb" data-go="2" title="1화 바로 읽기">
+            <img src="./images/page-01.webp" alt="1화 미리보기" />
+          </div>
+          <div class="cta-row">
+            <button class="btn primary" type="button" data-go="2">📖 1화부터 읽기 →</button>
+            <a class="btn" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/15-silksong-details/video-notes.md" target="_blank" rel="noopener">📝 영상 노트</a>
+            <a class="btn" href="https://www.youtube.com/watch?v=wqqpnLLITcU" target="_blank" rel="noopener">▶ 원본 영상</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-chap="1화 · 7년 개발의 비밀 — 배경이 아니라 &#x27;살아있는 세계&#x27;">
+        <div class="ep-head">
+          <span class="tag">EP.01</span>
+          <span class="title">7년 개발의 비밀 — 배경이 아니라 &#x27;살아있는 세계&#x27;</span>
+          <span class="hint">이미지 탭하여 확대</span>
+        </div>
+        <div class="comic-frame" data-zoom="./images/page-01.webp">
+          <img src="./images/page-01.webp" alt="1화. 7년 개발의 비밀 — 배경이 아니라 &#x27;살아있는 세계&#x27;" loading="eager" />
+        </div>
+        <div class="narr"><b>핵심:</b> 보통 2D 배경은 벽지 그림이지만, 칼에 터지는 수풀·종·표지판 덕분에 <b>내가 건드릴 수 있는 세계</b>가 된다.</div>
+      </section>
+      <section class="page" data-chap="2화 · 내가 없어도 돌아가는 생태계의 감각">
+        <div class="ep-head">
+          <span class="tag">EP.02</span>
+          <span class="title">내가 없어도 돌아가는 생태계의 감각</span>
+          <span class="hint">이미지 탭하여 확대</span>
+        </div>
+        <div class="comic-frame" data-zoom="./images/page-02.webp">
+          <img src="./images/page-02.webp" alt="2화. 내가 없어도 돌아가는 생태계의 감각" loading="lazy" />
+        </div>
+        <div class="narr"><b>핵심:</b> 배경 속 작은 개미들이 전투 흔적을 치우고, 흙·수풀·물마다 입자와 폭발이 다르다. <b>걷는 시간조차 즐거운 공간</b>이 된다.</div>
+      </section>
+      <section class="page" data-chap="3화 · 대사 없는 주인공을 살아있게 만드는 1~2프레임">
+        <div class="ep-head">
+          <span class="tag">EP.03</span>
+          <span class="title">대사 없는 주인공을 살아있게 만드는 1~2프레임</span>
+          <span class="hint">이미지 탭하여 확대</span>
+        </div>
+        <div class="comic-frame" data-zoom="./images/page-03.webp">
+          <img src="./images/page-03.webp" alt="3화. 대사 없는 주인공을 살아있게 만드는 1~2프레임" loading="lazy" />
+        </div>
+        <div class="narr"><b>핵심:</b> 달리기 준비동작, 옷깃 흔들림, 벤치에서 졸다 깨기, 지도 꺼내 보기—기능상 불필요한 <b>1~2프레임</b>이 생명을 불어넣는다.</div>
+      </section>
+      <section class="page" data-chap="4화 · &#x27;빠름&#x27;을 말로 하지 않고 움직임으로 전달하다">
+        <div class="ep-head">
+          <span class="tag">EP.04</span>
+          <span class="title">&#x27;빠름&#x27;을 말로 하지 않고 움직임으로 전달하다</span>
+          <span class="hint">이미지 탭하여 확대</span>
+        </div>
+        <div class="comic-frame" data-zoom="./images/page-04.webp">
+          <img src="./images/page-04.webp" alt="4화. &#x27;빠름&#x27;을 말로 하지 않고 움직임으로 전달하다" loading="lazy" />
+        </div>
+        <div class="narr"><b>핵심:</b> 출발 전 살짝 백스텝, 몸을 낮춘 저자세, 상황마다 바뀌는 하단 공격 모션! 속도 수치 없이도 <b>날렵한 정체성</b>을 완성한다.</div>
+      </section>
+      <section class="page" data-chap="5화 · 아무도 몰라도 뇌는 느낀다 — 비효율의 감동">
+        <div class="ep-head">
+          <span class="tag">EP.05</span>
+          <span class="title">아무도 몰라도 뇌는 느낀다 — 비효율의 감동</span>
+          <span class="hint">이미지 탭하여 확대</span>
+        </div>
+        <div class="comic-frame" data-zoom="./images/page-05.webp">
+          <img src="./images/page-05.webp" alt="5화. 아무도 몰라도 뇌는 느낀다 — 비효율의 감동" loading="lazy" />
+        </div>
+        <div class="narr"><b>핵심:</b> 맵 끝 자연스러운 암전, 주인공만의 고채도 흰색과 후광. 전부를 챙긴 <b>비효율의 끝</b>에서 플레이어는 감동을 받는다.</div>
+      </section>
+
+      <section class="page" data-chap="뒷표지 · 핵심 정리 &amp; 출처">
+        <div class="cover-wrap">
+          <span class="kicker">SUMMARY &amp; REFERENCES</span>
+          <h2 class="display" style="margin:0;font-size:clamp(1.5rem,4.8vw,2.2rem);color:#fff">한두 개는 티가 안 나지만<br><span style='color:var(--amber)'>전부를 챙긴 비효율의 끝에서 감동이 온다</span></h2>
+          <div class="summary-grid">
+            <div class="takeaway"><strong>1. 배경이 반응하는 순간 &#x27;그림&#x27;이 &#x27;살아있는 세계&#x27;가 된다</strong><p>수풀·종·표지판이 칼에 터지고, 배경 속 작은 개미들이 쓰러진 전사 개미를 치우며, 지형마다 점프 입자가 달라 걷기만 해도 즐겁다.</p></div>
+            <div class="takeaway"><strong>2. 기능과 무관한 1~2프레임이 캐릭터에 생명을 준다</strong><p>달리기 준비동작, 멈출 때 옷깃 흔들림, 벤치에서 졸다 깨기, 지도 꺼내 보기, 호넷의 백스텝과 다양한 하단 공격이 캐릭터 성격을 말한다.</p></div>
+            <div class="takeaway"><strong>3. 아무도 못 알아보는 비효율을 끝까지 챙기면 명작이 된다</strong><p>맵 끝 자연스러운 암전과 주인공만의 고채도 흰색·은은한 후광처럼, 하나씩은 사소하지만 모두 모이면 &#x27;뭔가 다른 게임&#x27;의 감동을 만든다.</p></div>
+          </div>
+          <div class="source-box">
+            <div><b>원본 영상</b>: <a href="https://www.youtube.com/watch?v=wqqpnLLITcU" target="_blank" rel="noopener">콤므의 게임연구소 — 실크송은 그냥 디테일이 다름;; (스포 X) (08:02)</a></div>
+            <div><b>영상 정리 &amp; 자막 노트</b>: <a href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/15-silksong-details/video-notes.md" target="_blank" rel="noopener">video-notes.md 열기</a></div>
+          </div>
+          <div class="cta-row">
+            <button class="btn" type="button" data-go="1">↺ 처음으로</button>
+            <a class="btn primary" href="../../">← 참고자료 전체 목록</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="bottombar" aria-label="페이지 이동">
+    <button class="btn" id="prevBtn" type="button">← 이전</button>
+    <span class="page-indicator"><span id="curPage">1</span> / <span id="totPage">7</span></span>
+    <button class="btn primary" id="nextBtn" type="button">다음 →</button>
+  </nav>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="목차">
+    <div class="toc-card">
+      <h2>목차 · 페이지 이동</h2>
+      <div class="toc-list">
+        <button type="button" data-go="1"><span class="num">표지</span><span class="t">실크송은 그냥 디테일이 다름;; (스포 X)<small>콤므의 게임연구소 #15</small></span><span class="pg">p.1</span></button>
+        <button type="button" data-go="2"><span class="num">1화</span><span class="t">7년 개발의 비밀 — 배경이 아니라 &#x27;살아있는 세계&#x27;</span><span class="pg">p.2</span></button>
+        <button type="button" data-go="3"><span class="num">2화</span><span class="t">내가 없어도 돌아가는 생태계의 감각</span><span class="pg">p.3</span></button>
+        <button type="button" data-go="4"><span class="num">3화</span><span class="t">대사 없는 주인공을 살아있게 만드는 1~2프레임</span><span class="pg">p.4</span></button>
+        <button type="button" data-go="5"><span class="num">4화</span><span class="t">&#x27;빠름&#x27;을 말로 하지 않고 움직임으로 전달하다</span><span class="pg">p.5</span></button>
+        <button type="button" data-go="6"><span class="num">5화</span><span class="t">아무도 몰라도 뇌는 느낀다 — 비효율의 감동</span><span class="pg">p.6</span></button>
+        <button type="button" data-go="7"><span class="num">뒤</span><span class="t">핵심 정리 · 출처<small>영상 노트 &amp; 원본 링크</small></span><span class="pg">p.7</span></button>
+      </div>
+      <div class="grid" id="pageGrid" aria-label="페이지 번호로 이동"></div>
+      <button class="btn" id="closeToc" type="button">닫기</button>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="이미지 확대 보기">
+    <img id="lightboxImg" src="" alt="만화 확대 보기" />
+  </div>
+
+<script>
+(function(){
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var total = pages.length;
+  var cur = 0;
+  var book = document.getElementById('book');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var curPage = document.getElementById('curPage');
+  var totPage = document.getElementById('totPage');
+  var chapLabel = document.getElementById('chapLabel');
+  var progFill = document.getElementById('progFill');
+  var overlay = document.getElementById('overlay');
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  totPage.textContent = total;
+
+  pages.forEach(function(p, i){
+    var badge = document.createElement('span');
+    badge.className = 'pageno';
+    badge.textContent = (i+1) + ' / ' + total;
+    p.appendChild(badge);
+  });
+
+  var grid = document.getElementById('pageGrid');
+  pages.forEach(function(p, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = i+1;
+    b.setAttribute('aria-label', (i+1) + '페이지로 이동');
+    b.addEventListener('click', function(){ go(i); closeOverlay(); });
+    grid.appendChild(b);
+  });
+  var gridBtns = Array.prototype.slice.call(grid.children);
+
+  function render(dir){
+    pages.forEach(function(p, i){
+      var on = i === cur;
+      if (on) p.style.setProperty('--slide', (dir < 0 ? '-26px' : '26px'));
+      p.classList.toggle('active', on);
+      if (on) p.scrollTop = 0;
+    });
+    curPage.textContent = cur + 1;
+    chapLabel.textContent = pages[cur].getAttribute('data-chap') || '';
+    progFill.style.width = ((cur+1)/total*100) + '%';
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === total - 1;
+    nextBtn.textContent = cur === total - 2 ? '마지막 →' : '다음 →';
+    gridBtns.forEach(function(b, i){ b.classList.toggle('now', i === cur); });
+  }
+  function go(i){
+    var next = Math.max(0, Math.min(total-1, i));
+    if (next === cur) { render(1); return; }
+    var dir = next > cur ? 1 : -1;
+    cur = next;
+    render(dir);
+  }
+  prevBtn.addEventListener('click', function(){ go(cur-1); });
+  nextBtn.addEventListener('click', function(){ go(cur+1); });
+
+  document.querySelectorAll('[data-go]').forEach(function(el){
+    el.addEventListener('click', function(){
+      go(parseInt(el.getAttribute('data-go'), 10) - 1);
+      closeOverlay();
+    });
+  });
+
+  document.querySelectorAll('[data-zoom]').forEach(function(el){
+    el.addEventListener('click', function(){
+      lightboxImg.src = el.getAttribute('data-zoom');
+      lightbox.classList.add('open');
+    });
+  });
+  lightbox.addEventListener('click', function(){ lightbox.classList.remove('open'); });
+
+  function openOverlay(){ overlay.classList.add('open'); }
+  function closeOverlay(){ overlay.classList.remove('open'); }
+  document.getElementById('tocBtn').addEventListener('click', openOverlay);
+  document.getElementById('closeToc').addEventListener('click', closeOverlay);
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) closeOverlay(); });
+
+  document.addEventListener('keydown', function(e){
+    if (lightbox.classList.contains('open')){
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+      return;
+    }
+    if (overlay.classList.contains('open')){
+      if (e.key === 'Escape') closeOverlay();
+      return;
+    }
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur+1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur-1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(total-1);
+  });
+
+  var startX = null, startY = null;
+  book.addEventListener('touchstart', function(e){
+    var t = e.changedTouches[0];
+    startX = t.clientX; startY = t.clientY;
+  }, {passive:true});
+  book.addEventListener('touchend', function(e){
+    if (startX === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - startX, dy = t.clientY - startY;
+    startX = startY = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      go(dx < 0 ? cur+1 : cur-1);
+    }
+  }, {passive:true});
+
+  render(1);
+})();
+</script>
+</body>
+</html>

@@ -278,6 +278,90 @@
             "플랫포머"
           ],
           "summary": "심하게 미끄러지는 슈퍼 미트 보이와 관성이 0인 아이 워너 비 더 보시는 정반대인데 왜 둘 다 극찬받을까? 조작감은 현실 복사가 아니라 재미의 '종류'이며, 핵심 조건은 배신하지 않는 '예측 가능성'이다."
+        },
+        {
+          "number": 14,
+          "slug": "14-silksong-difficulty",
+          "title": "실크송의 '난이도'에 담긴 철학을 아시겠어요?",
+          "subtitle": "귀인 이론·노력-보상 밸런스·해소의 쾌감 — 재밌는 어려움과 불쾌한 어려움의 경계 (5화)",
+          "videoTitle": "실크송의 '난이도'에 담긴 철학을 아시겠어요?",
+          "videoUrl": "https://www.youtube.com/watch?v=Ck3EQzN_Cfk",
+          "duration": "08:11",
+          "pages": 5,
+          "cover": "./comme-game-lab/14-silksong-difficulty/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/14-silksong-difficulty/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/14-silksong-difficulty/video-notes.md",
+          "tags": [
+            "난이도 설계",
+            "귀인 이론",
+            "노력-보상 밸런스",
+            "런백",
+            "실크송"
+          ],
+          "summary": "왜 어떤 어려움은 재밌고 어떤 어려움은 짜증날까? 귀인 이론의 3가지 기준(사전 암시·반응 시간·피드백 명확성)과 노력-보상 밸런스로 의자 함정과 런백을 해부하고, 약간의 고통이 만드는 '해소의 쾌감'을 탐구한다."
+        },
+        {
+          "number": 15,
+          "slug": "15-silksong-details",
+          "title": "실크송은 그냥 디테일이 다름;; (스포 X)",
+          "subtitle": "살아있는 배경·1~2프레임의 생명력·비효율의 감동 — 7년 개발이 만든 세계의 밀도 (5화)",
+          "videoTitle": "실크송은 그냥 디테일이 다름;; (스포 X)",
+          "videoUrl": "https://www.youtube.com/watch?v=wqqpnLLITcU",
+          "duration": "08:02",
+          "pages": 5,
+          "cover": "./comme-game-lab/15-silksong-details/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/15-silksong-details/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/15-silksong-details/video-notes.md",
+          "tags": [
+            "게임 디테일",
+            "환경 상호작용",
+            "애니메이션",
+            "폴리싱",
+            "실크송"
+          ],
+          "summary": "왜 개발에 7년이나 걸렸을까? 칼에 반응하는 2D 배경, 시체를 치우는 배경 개미, 기능과 무관한 1~2프레임 준비·졸음·백스텝 모션까지—아무도 몰라도 뇌는 느끼는 '비효율의 감동'을 파헤친다."
+        },
+        {
+          "number": 16,
+          "slug": "16-detective-game-design",
+          "title": "클릭만 하는 추리 게임 멈춰!!",
+          "subtitle": "발견의 재미와 판단의 재미 — 오브라 딘호의 귀환 & Her Story가 바꾼 추리 공식 (5화)",
+          "videoTitle": "클릭만 하는 추리 게임 멈춰!!",
+          "videoUrl": "https://www.youtube.com/watch?v=nZ47LofCmBo",
+          "duration": "08:01",
+          "pages": 5,
+          "cover": "./comme-game-lab/16-detective-game-design/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/16-detective-game-design/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/16-detective-game-design/video-notes.md",
+          "tags": [
+            "추리 게임",
+            "발견의 재미",
+            "판단의 재미",
+            "오브라 딘",
+            "Her Story"
+          ],
+          "summary": "추리 게임은 퍼즐 조각 자체를 직접 찾아야 하는 '불공평한 퍼즐 게임'이다. 클릭 힌트 노동을 없앤 오브라 딘과 채점 없이 검색만으로 판단하게 한 Her Story를 통해 진짜 탐정이 되는 설계 원리를 배운다."
+        },
+        {
+          "number": 17,
+          "slug": "17-lol-sound-design",
+          "title": "롤 효과음에 담긴 철학을 아시겠어요??",
+          "subtitle": "사운드 팔레트·폴리 녹음·보이지 않는 박자와 위계 — 게임을 방해하지 않는 명품 효과음 (4화)",
+          "videoTitle": "롤 효과음에 담긴 철학을 아시겠어요??",
+          "videoUrl": "https://www.youtube.com/watch?v=3CHNizNm-qQ",
+          "duration": "06:35",
+          "pages": 4,
+          "cover": "./comme-game-lab/17-lol-sound-design/images/page-01.webp",
+          "viewerUrl": "./comme-game-lab/17-lol-sound-design/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/comme-game-lab/17-lol-sound-design/video-notes.md",
+          "tags": [
+            "사운드 디자인",
+            "효과음",
+            "폴리 녹음",
+            "오디오 위계",
+            "롤"
+          ],
+          "summary": "같은 그랩도 기계·쇠사슬·젖은 채찍으로 완전히 다르게 들리는 이유! 사운드 팔레트와 무드보드 설계, 일상 소리의 조합과 폴리 녹음, 그리고 '눈에 띄지 않되 강약의 위계를 지키는' 효과음 철학을 알아본다."
         }
       ]
     }

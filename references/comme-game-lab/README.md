@@ -3,7 +3,7 @@
 - **YouTube 채널**: https://www.youtube.com/@%EC%BD%A4%EB%AF%80
 - **GitHub Pages 모아보기**: https://daegu-agent-crew.github.io/game-studio-infra/references/
 
-## 수록 에피소드 (13편)
+## 수록 에피소드 (17편)
 
 | # | 제목 | 영상 노트 | 만화책 뷰어 (GitHub Pages) | 원본 영상 |
 |---|---|---|---|---|
@@ -20,3 +20,7 @@
 | 11 | 여러분들이 우울한 이유 ('다크소울'을 안 해서) | [video-notes.md](./11-dark-souls-depression/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/11-dark-souls-depression/) | [YouTube](https://www.youtube.com/watch?v=Eh2iy9vE7Fw) |
 | 12 | AI가 페이커를 '절대' 이길 수 없는 이유 | [video-notes.md](./12-ai-vs-faker/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/12-ai-vs-faker/) | [YouTube](https://www.youtube.com/watch?v=sApHNmY6RS8) |
 | 13 | 게임이 우리를 '가스라이팅'하는 방법 | [video-notes.md](./13-game-feel-gaslighting/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/13-game-feel-gaslighting/) | [YouTube](https://www.youtube.com/watch?v=_irhAymABHM) |
+| 14 | 실크송의 '난이도'에 담긴 철학을 아시겠어요? | [video-notes.md](./14-silksong-difficulty/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/14-silksong-difficulty/) | [YouTube](https://www.youtube.com/watch?v=Ck3EQzN_Cfk) |
+| 15 | 실크송은 그냥 디테일이 다름;; (스포 X) | [video-notes.md](./15-silksong-details/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/15-silksong-details/) | [YouTube](https://www.youtube.com/watch?v=wqqpnLLITcU) |
+| 16 | 클릭만 하는 추리 게임 멈춰!! | [video-notes.md](./16-detective-game-design/video-notes.md) | [학습만화 5화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/16-detective-game-design/) | [YouTube](https://www.youtube.com/watch?v=nZ47LofCmBo) |
+| 17 | 롤 효과음에 담긴 철학을 아시겠어요?? | [video-notes.md](./17-lol-sound-design/video-notes.md) | [학습만화 4화](https://daegu-agent-crew.github.io/game-studio-infra/references/comme-game-lab/17-lol-sound-design/) | [YouTube](https://www.youtube.com/watch?v=3CHNizNm-qQ) |
