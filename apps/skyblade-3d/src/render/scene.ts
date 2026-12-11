@@ -2,9 +2,10 @@
  *  render 계층: core만 임포트. 리소스는 전부 tracker 경유(헌법 3조). */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { ARENA_RADIUS, type Player, type Projectile } from '../core/game';
+import { ARENA_RADIUS, type Enemy, type Player, type Projectile } from '../core/game';
 import type { Rng } from '../core/rng';
 import type { CameraRig } from './cameraRig';
+import { createDuelistView } from './duelist';
 import { createBillboards, type BillboardSystem, type EnemyView, type SpriteKind } from './billboard';
 import type { ResourceTracker } from './resourceTracker';
 import { STYLE_TOKENS } from './styleTokens';
@@ -15,7 +16,7 @@ export interface SkyScene {
   billboards: BillboardSystem;
   sync(opts: {
     player: Player;
-    enemies: EnemyView[];
+    enemies: Enemy[];
     projectiles: Projectile[];
     tick: number;
     time: number;
@@ -26,6 +27,9 @@ export interface SkyScene {
 }
 
 const KNIGHT_URL = 'assets/cc0-3d/kaykit-knight.glb';
+
+/** HD-2D 시트가 있는 적만 빌보드로 그린다(잿빛 검무사는 3D 모델) */
+const isSprite = (e: Enemy): e is Enemy & EnemyView => e.kind !== 'duelist';
 
 function toonGradient(tracker: ResourceTracker, bands: number): THREE.DataTexture {
   const data = new Uint8Array(bands * 2);
@@ -304,6 +308,11 @@ export function createSkyScene(tracker: ResourceTracker, rig: CameraRig, rng: Rn
 
   const billboards = createBillboards(tracker, baseUrl);
   scene.add(billboards.group);
+  const spriteEnemies: EnemyView[] = [];
+
+  // 잿빛 검무사 — 결투 때만 보인다
+  const duelist = createDuelistView(tracker, baseUrl, gradient);
+  scene.add(duelist.group);
 
   // 발밑 그림자 — InstancedMesh 1개(드로우콜 1). 캐릭터가 땅에 붙어 보이게.
   const shadowCap = 26;
@@ -414,7 +423,14 @@ export function createSkyScene(tracker: ResourceTracker, rig: CameraRig, rng: Rn
       projPosAttr.needsUpdate = true;
       projColAttr.needsUpdate = true;
 
-      billboards.sync(enemies, rig.camera, time);
+      spriteEnemies.length = 0;
+      let duelEnemy: Enemy | undefined;
+      for (const e of enemies) {
+        if (isSprite(e)) spriteEnemies.push(e);
+        else if (e.kind === 'duelist') duelEnemy = e;
+      }
+      billboards.sync(spriteEnemies, rig.camera, time);
+      duelist.sync(duelEnemy, time, dt);
 
       // 그림자 — 플레이어 + 적
       setShadow(0, player.x, player.z, showPlayer ? 1.5 : 0);
@@ -424,7 +440,7 @@ export function createSkyScene(tracker: ResourceTracker, rig: CameraRig, rng: Rn
           setShadow(i + 1, 0, 0, 0);
           continue;
         }
-        const size = e.kind === 'boss' ? 5.2 : e.kind === 'elite' ? 2.6 : 2.0;
+        const size = e.kind === 'boss' ? 5.2 : e.kind === 'elite' || e.kind === 'duelist' ? 2.6 : 2.0;
         setShadow(i + 1, e.x, e.z, size);
       }
       shadows.instanceMatrix.needsUpdate = true;

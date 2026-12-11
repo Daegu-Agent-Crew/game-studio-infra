@@ -1,6 +1,6 @@
 /** Web Audio 합성 트랜지언트 — 외부 오디오 파일 없음.
  *  Math.random() 금지(헌법 2조) → 노이즈는 LCG로 만든다. 전 길이 120ms 이하. */
-export type SfxKind = 'tick' | 'hit' | 'crit' | 'ui' | 'charge' | 'win' | 'lose' | 'hurt' | 'card';
+export type SfxKind = 'tick' | 'hit' | 'crit' | 'ui' | 'charge' | 'win' | 'lose' | 'hurt' | 'card' | 'warn';
 
 export interface SoundPlayer {
   readonly enabled: boolean;
@@ -122,6 +122,11 @@ export function createAudio(): SoundPlayer {
         case 'hurt':
           noise(0.1, { freq: 320, gain: 0.16, type: 'lowpass' });
           tone(140, 0.12, { type: 'square', gain: 0.09, to: 90 });
+          break;
+        case 'warn':
+          // 적 기술 예고 — 짧게 올라가는 두 음(바닥 예고와 함께 울린다)
+          tone(520, 0.05, { type: 'square', gain: 0.06, to: 700 });
+          tone(780, 0.09, { type: 'square', gain: 0.06, to: 1040 });
           break;
         case 'card':
           tone(660, 0.08, { type: 'triangle', gain: 0.12 });

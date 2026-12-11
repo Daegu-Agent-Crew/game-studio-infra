@@ -16,7 +16,8 @@ export interface Hud {
   hideResult(): void;
   update(state: RunState): void;
   spawnDamage(x: number, y: number, amount: number, crit: boolean): void;
-  setBossVisible(on: boolean): void;
+  /** 보스 체력바 — name을 주면 이름표도 바꾼다(잿빛 검무사·심연의 드래곤) */
+  setBossVisible(on: boolean, name?: string): void;
   setMuted(muted: boolean): void;
   dvh(): number;
 }
@@ -46,7 +47,7 @@ export function createHud(root: HTMLElement): Hud {
     </div>
 
     <div class="boss-wrap" id="boss-wrap">
-      <div class="boss-name">심연의 드래곤</div>
+      <div class="boss-name" id="boss-name">심연의 드래곤</div>
       <div class="boss-bar"><div class="boss-fill" id="boss-fill"></div></div>
     </div>
 
@@ -66,7 +67,7 @@ export function createHud(root: HTMLElement): Hud {
       <p class="game-sub">젤다 화풍 세로 아레나 · 한 손가락 회전 베기</p>
       <button type="button" class="btn-primary" id="btn-start" aria-label="게임 시작">탭하여 시작</button>
       <p class="title-hint">드래그로 이동 · 손가락을 대고 있으면 차지 · 놓으면 회전 베기</p>
-      <p class="title-goal">3웨이브를 넘고 심연의 드래곤을 베어라</p>
+      <p class="title-goal">3웨이브와 잿빛 검무사를 넘어 심연의 드래곤을 베어라</p>
     </div>
 
     <div class="overlay" id="levelup-overlay">
@@ -98,6 +99,7 @@ export function createHud(root: HTMLElement): Hud {
   const waveTime = el('wave-time');
   const bossWrap = el('boss-wrap');
   const bossFill = el('boss-fill');
+  const bossName = el('boss-name');
   const banner = el('banner');
   const bannerMain = el('banner-main');
   const bannerSub = el('banner-sub');
@@ -209,7 +211,8 @@ export function createHud(root: HTMLElement): Hud {
     hideResult(): void {
       resultOverlay.classList.remove('open');
     },
-    setBossVisible(on: boolean): void {
+    setBossVisible(on: boolean, name?: string): void {
+      if (name) bossName.textContent = name;
       bossWrap.classList.toggle('show', on);
     },
     setMuted(muted: boolean): void {
@@ -236,7 +239,7 @@ export function createHud(root: HTMLElement): Hud {
         lastTime = t;
         waveTime.textContent = t;
       }
-      const boss = state.enemies.find((e) => e.kind === 'boss');
+      const boss = state.enemies.find((e) => e.kind === 'boss' || e.kind === 'duelist');
       if (boss) {
         const pct = Math.max(0, boss.hp / boss.maxHp);
         if (pct !== lastBoss) {
