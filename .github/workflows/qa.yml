@@ -42,6 +42,7 @@ jobs:
         if: hashFiles('apps/*/tests/*.test.ts') != ''
         run: |
           node --test apps/lanebound-3d/tests/state.test.ts
+          node --test apps/skyblade-3d/tests/game.test.ts
       - name: 스타일 팩 계약 검증 — node --test (결정적·오프라인)
         run: node --test scripts/tests/style-pipeline.test.mjs
       - name: 스모크 — Playwright SwiftShader (apps 존재 시)

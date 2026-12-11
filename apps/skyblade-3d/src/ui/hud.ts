@@ -12,12 +12,24 @@ export interface Hud {
   showCardHint(step: number): void;
   showLevelup(cards: CardDef[], owned: number): void;
   hideLevelup(): void;
-  showResult(won: boolean, stats: { time: number; kills: number; cards: number; wave: string }): void;
+  showResult(won: boolean, stats: ResultStats): void;
   hideResult(): void;
   update(state: RunState): void;
   spawnDamage(x: number, y: number, amount: number, crit: boolean): void;
   setBossVisible(on: boolean): void;
+  setMuted(muted: boolean): void;
   dvh(): number;
+}
+
+export interface ResultStats {
+  time: number;
+  kills: number;
+  cards: number;
+  wave: string;
+  /** 최고 클리어 기록(초). 없으면 표시하지 않는다. */
+  best?: number | null;
+  /** 이번 판이 최고 기록을 새로 썼는지 */
+  newBest?: boolean;
 }
 
 export function createHud(root: HTMLElement): Hud {
@@ -61,6 +73,7 @@ export function createHud(root: HTMLElement): Hud {
       <div class="levelup-head">
         <div class="title-kicker">LEVEL UP</div>
         <h2>문장을 하나 골라라</h2>
+        <p class="levelup-owned" id="levelup-owned"></p>
       </div>
       <div class="cards" id="cards"></div>
     </div>
@@ -73,6 +86,7 @@ export function createHud(root: HTMLElement): Hud {
     </div>
 
     <button type="button" class="btn-restart" id="btn-restart" aria-label="재시작">↻</button>
+    <button type="button" class="btn-restart btn-mute" id="btn-mute" aria-label="소리 끄기" aria-pressed="false">🔊</button>
     <div class="vignette" id="vignette"></div>
     <div class="flash" id="flash"></div>
   `;
@@ -99,6 +113,7 @@ export function createHud(root: HTMLElement): Hud {
   const resultStats = el('result-stats');
   const flashEl = el('flash');
   const vignette = el('vignette');
+  const muteBtn = el('btn-mute');
 
   let flashValue = 0;
   let hurtValue = 0;
@@ -107,6 +122,7 @@ export function createHud(root: HTMLElement): Hud {
   let lastBoss = -1;
   let lastCharge = -1;
   let lastTime = '';
+  let lastWave = '';
 
   const stepText: Record<number, string> = {
     0: '① 화면을 드래그해 기사를 움직여요',
@@ -171,7 +187,7 @@ export function createHud(root: HTMLElement): Hud {
       banner.classList.remove('show');
       bannerTimer = 0;
     },
-    showResult(won: boolean, stats): void {
+    showResult(won: boolean, stats: ResultStats): void {
       banner.classList.remove('show');
       bannerTimer = 0;
       bossWrap.classList.remove('show');
@@ -183,7 +199,11 @@ export function createHud(root: HTMLElement): Hud {
         <div><span>생존 시간</span><strong>${stats.time.toFixed(1)}초</strong></div>
         <div><span>처치</span><strong>${stats.kills}</strong></div>
         <div><span>도달</span><strong>${stats.wave}</strong></div>
-        <div><span>문장</span><strong>${stats.cards}</strong></div>`;
+        <div><span>문장</span><strong>${stats.cards}</strong></div>${
+          stats.best != null
+            ? `<div class="result-best"><span>${stats.newBest ? '새 최고 기록!' : '최고 기록'}</span><strong>${stats.best.toFixed(1)}초</strong></div>`
+            : ''
+        }`;
       resultOverlay.classList.add('open');
     },
     hideResult(): void {
@@ -191,6 +211,11 @@ export function createHud(root: HTMLElement): Hud {
     },
     setBossVisible(on: boolean): void {
       bossWrap.classList.toggle('show', on);
+    },
+    setMuted(muted: boolean): void {
+      muteBtn.textContent = muted ? '🔇' : '🔊';
+      muteBtn.setAttribute('aria-pressed', String(muted));
+      muteBtn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
     },
     update(state: RunState): void {
       const p = state.player;
@@ -201,7 +226,11 @@ export function createHud(root: HTMLElement): Hud {
         hpFill.dataset.low = pct < 0.34 ? 'true' : 'false';
         hpText.textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
       }
-      waveLabel.textContent = state.waveLabel || `웨이브 ${state.wave}`;
+      const wave = state.waveLabel || `웨이브 ${state.wave}`;
+      if (wave !== lastWave) {
+        lastWave = wave;
+        waveLabel.textContent = wave;
+      }
       const t = state.time.toFixed(1) + 's';
       if (t !== lastTime) {
         lastTime = t;

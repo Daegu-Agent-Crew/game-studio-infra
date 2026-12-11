@@ -26,6 +26,28 @@ import { createHud } from './ui/hud';
 import { createAudio } from './ui/audio';
 
 const SEED = 20261211;
+/** 레벨업 카드가 뜬 직후 이 시간 동안은 카드 터치를 받지 않는다 — 전투 중 연타가 카드를 잘못 고르지 않게 */
+const LEVELUP_INPUT_GUARD_MS = 400;
+const STORE_MUTED = 'skyblade.muted';
+const STORE_BEST = 'skyblade.bestClear';
+
+// localStorage는 사파리 비공개 모드 등에서 예외를 던진다 — 저장 실패는 조용히 무시한다
+const store = {
+  get(key: string): string | null {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key: string, value: string): void {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      /* 저장 불가 — 이번 세션에서만 유지 */
+    }
+  },
+};
 
 const app = document.getElementById('app')!;
 const hudRoot = document.getElementById('hud')!;
@@ -45,10 +67,25 @@ const softGL = (() => {
     return false;
   }
 })();
-const renderer = new THREE.WebGLRenderer({ antialias: !softGL });
+// WebGL을 못 쓰는 브라우저(오래된 기기·일부 인앱 브라우저·GPU 차단)에서는 생성자가 예외를 던져
+// 스크립트 전체가 멈추고 하늘색 빈 화면만 남았다 — 이유를 화면에 알린다.
+const renderer = ((): THREE.WebGLRenderer | null => {
+  try {
+    return new THREE.WebGLRenderer({ antialias: !softGL });
+  } catch {
+    return null;
+  }
+})();
+if (!renderer) {
+  ctxlost.textContent = '이 브라우저에서는 3D 그래픽(WebGL)을 쓸 수 없어요. 크롬·사파리 최신 버전이나 다른 기기로 열어 주세요.';
+  ctxlost.style.display = 'flex';
+  throw new Error('WebGL을 사용할 수 없습니다');
+}
 renderer.setPixelRatio(softGL ? 1 : Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 app.appendChild(renderer.domElement);
+// 홀드 차지 중 길게 누르기로 컨텍스트 메뉴가 뜨지 않게(docs/mobile-ux-checklist.md §1)
+renderer.domElement.addEventListener('contextmenu', (e: MouseEvent) => e.preventDefault());
 
 const rig = createCameraRig(window.innerWidth / Math.max(1, window.innerHeight));
 const scene = createSkyScene(tracker, rig, createRng(SEED + 7), import.meta.env.BASE_URL);
@@ -65,6 +102,28 @@ let rng: Rng = createRng(SEED);
 const keys = new Set<string>();
 let tutorialStep = 0;
 let tutorialActive = false;
+// 튜토리얼은 한 번 마치면 재시작 때 다시 띄우지 않는다(docs/mobile-ux-checklist.md §4)
+let tutorialDone = false;
+let levelupShownAt = -Infinity;
+
+let muted = store.get(STORE_MUTED) === '1';
+audio.setEnabled(!muted);
+hud.setMuted(muted);
+const toggleMute = (): void => {
+  muted = !muted;
+  audio.setEnabled(!muted);
+  hud.setMuted(muted);
+  store.set(STORE_MUTED, muted ? '1' : '0');
+  if (!muted) {
+    audio.resume();
+    audio.play('ui');
+  }
+};
+
+const readBest = (): number | null => {
+  const v = Number(store.get(STORE_BEST));
+  return Number.isFinite(v) && v > 0 ? v : null;
+};
 
 const restart = (): void => {
   hud.hideResult();
@@ -73,9 +132,10 @@ const restart = (): void => {
   rig.setShakeEnabled(true);
   rng = createRng(SEED);
   startRun(state, rng);
+  controls.reset();
   tutorialStep = 0;
-  tutorialActive = true;
-  hud.showCardHint(0);
+  tutorialActive = !tutorialDone;
+  hud.showCardHint(tutorialActive ? 0 : -1);
   feedback.drain(feel.drain());
   audio.play('ui');
 };
@@ -102,12 +162,14 @@ const handleEvents = (events: GameEvent[]): void => {
         audio.play('hurt');
         break;
       case 'kill':
-        audio.play(ev.kind === 'boss' ? 'win' : 'hit');
+        // 보스 처치는 Critical 손맛(강타음)과 'phase: won'의 승리음이 이미 울린다 — 승리음이 두 번 나지 않게 여기선 생략
+        if (ev.kind !== 'boss') audio.play('hit');
         break;
       case 'wave':
         hud.showBanner(ev.label, `웨이브 ${ev.index} / 3`);
         break;
       case 'levelup':
+        levelupShownAt = performance.now();
         rig.setShakeEnabled(false);
         hud.showLevelup(ev.cards, state.ownedCards.length);
         audio.play('card');
@@ -124,11 +186,16 @@ const handleEvents = (events: GameEvent[]): void => {
         break;
       case 'phase':
         if (ev.phase === 'won') {
+          const prev = readBest();
+          const newBest = prev === null || state.time < prev;
+          if (newBest) store.set(STORE_BEST, state.time.toFixed(2));
           hud.showResult(true, {
             time: state.time,
             kills: state.kills,
             cards: state.ownedCards.length,
             wave: state.waveLabel,
+            best: newBest ? state.time : prev,
+            newBest,
           });
           audio.play('win');
         } else if (ev.phase === 'lost') {
@@ -137,6 +204,7 @@ const handleEvents = (events: GameEvent[]): void => {
             kills: state.kills,
             cards: state.ownedCards.length,
             wave: state.waveLabel,
+            best: readBest(),
           });
           audio.play('lose');
         }
@@ -172,11 +240,17 @@ document.getElementById('btn-restart')?.addEventListener('pointerdown', (e) => {
   e.preventDefault();
   restart();
 });
+document.getElementById('btn-mute')?.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  toggleMute();
+});
 hudRoot.addEventListener('pointerdown', (e) => {
   const target = e.target as HTMLElement;
   const card = target.closest<HTMLElement>('.card');
   if (!card) return;
   e.preventDefault();
+  if (performance.now() - levelupShownAt < LEVELUP_INPUT_GUARD_MS) return;
   const index = Number(card.dataset.index ?? -1);
   if (index >= 0) chooseCard(state, index, rng);
 });
@@ -190,6 +264,7 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
     hud.setInGameVisible(true);
   }
   if (e.code === 'KeyR') restart();
+  if (e.code === 'KeyM' && !e.repeat) toggleMute();
   if (state.phase === 'levelup') {
     if (e.code === 'Digit1') chooseCard(state, 0, rng);
     if (e.code === 'Digit2') chooseCard(state, 1, rng);
@@ -223,6 +298,13 @@ const resize = (): void => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   rig.resize(window.innerWidth, window.innerHeight);
 };
+// 창이 포커스를 잃으면 눌린 키·손가락 입력을 비운다 — 다시 돌아왔을 때 기사가 혼자 걷지 않게
+const clearInput = (): void => {
+  keys.clear();
+  controls.reset();
+};
+window.addEventListener('blur', clearInput);
+
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => window.setTimeout(resize, 120));
 resize();
@@ -250,6 +332,7 @@ const loop = createFixedStepLoop({
       } else if (tutorialStep === 2 && state.player.swing > 0) {
         tutorialStep = 3;
         tutorialActive = false;
+        tutorialDone = true;
         hud.showCardHint(-1);
       }
     }
@@ -272,8 +355,10 @@ const loop = createFixedStepLoop({
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) loop.stop();
-  else {
+  if (document.hidden) {
+    loop.stop();
+    clearInput();
+  } else {
     audio.resume();
     loop.start();
   }
