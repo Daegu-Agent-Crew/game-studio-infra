@@ -32,6 +32,37 @@
       ]
     },
     {
+      "id": "game-design-archives",
+      "kind": "guide",
+      "icon": "📐",
+      "name": "명작 게임 초기 기획 문서 아카이브",
+      "handle": "GitHub 폴더 보기",
+      "url": "https://github.com/Daegu-Agent-Crew/game-studio-infra/tree/main/references/game-design-archives",
+      "description": "트윙클☆포포(별의 커비)·캡슐 몬스터즈·슈퍼 마리오 브라더스·젤다의 전설·스타듀 밸리까지, 명작 5종의 실제 초기 기획서·모눈종이·연습장 스케치 원자료를 모은 아카이브",
+      "episodes": [
+        {
+          "number": 1,
+          "slug": "01-classic-game-design-docs",
+          "title": "모눈종이 한 장에서 시작된 전설들",
+          "subtitle": "명작 게임 초기 기획서 심층 분석 — 실제 원자료 이미지 아카이브",
+          "duration": "명작 5종",
+          "pages": 4,
+          "cover": "./game-design-archives/01-classic-game-design-docs/images/cover.webp",
+          "viewerUrl": "./game-design-archives/01-classic-game-design-docs/",
+          "viewerLabel": "📄 문서 읽기",
+          "tags": [
+            "초기 기획서",
+            "모눈종이 레벨 디자인",
+            "원자료 스캔",
+            "별의 커비",
+            "젤다의 전설",
+            "스타듀 밸리"
+          ],
+          "summary": "19세 사쿠라이의 손그림 기획서부터 미야모토·테즈카의 모눈종이 레벨 시트, 타지리의 캡슐 몬스터즈 제안서, 에릭 바론의 연습장 스케치까지 — 생성 이미지가 아닌 실제 원자료 16장으로 읽는 명작 초기 기획의 공통 핵심 4가지."
+        }
+      ]
+    },
+    {
       "id": "wonnugget",
       "name": "원너겟의 게임 인문학",
       "handle": "@wonnugget",
