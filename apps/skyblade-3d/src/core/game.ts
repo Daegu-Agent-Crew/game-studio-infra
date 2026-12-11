@@ -1,11 +1,23 @@
 /** 스카이블레이드(Skyblade) — 한 손가락 세로 아레나 액션 (1단계 플레이어블 1방)
  *  core 계층: three·DOM 없음. 고정 1/60s, 주입 rng, 판 규칙만.
- *  루프: 타이틀 → 3웨이브(+레벨업 카드) → 심연의 드래곤 보스 → 승리/패배 → 재시작 */
+ *  루프: 타이틀 → 3웨이브(+레벨업 카드) → 잿빛 검무사 결투(+카드) → 심연의 드래곤 보스 → 승리/패배 → 재시작 */
 import type { Rng } from './rng';
 import type { FeelTier } from './gameFeel';
+import {
+  createDuelState,
+  duelDamageScale,
+  duelKnockScale,
+  duelOnHit,
+  stepDuelist,
+  DUELIST,
+  type DuelCue,
+  type DuelHost,
+  type DuelState,
+  type HitSource,
+} from './duelist.ts';
 
 export type Phase = 'title' | 'playing' | 'levelup' | 'won' | 'lost';
-export type EnemyKind = 'melee' | 'ranged' | 'elite' | 'ranger' | 'boss';
+export type EnemyKind = 'melee' | 'ranged' | 'elite' | 'ranger' | 'duelist' | 'boss';
 
 export const ARENA_RADIUS = 8.6;
 export const PLAYER_RADIUS = 0.45;
@@ -13,6 +25,8 @@ export const PLAYER_RADIUS = 0.45;
 export const TAP_COOLDOWN_RATIO = 0.6;
 /** 보스가 불러낸 졸개가 이만큼 살아 있으면 더 부르지 않는다(화면·드로우 상한 보호) */
 export const BOSS_SUMMON_CAP = 6;
+export const DUEL_LABEL = '결투 · 잿빛 검무사';
+export const BOSS_LABEL = '최종 · 심연의 드래곤';
 
 export interface Player {
   x: number;
@@ -59,6 +73,8 @@ export interface Enemy {
   spawn: number;
   phase: number;
   summonTimer: number;
+  /** 잿빛 검무사 전용 행동 상태(core/duelist.ts) */
+  duel?: DuelState;
 }
 
 export interface Projectile {
@@ -91,7 +107,8 @@ export type GameEvent =
   | { type: 'levelup'; cards: CardDef[] }
   | { type: 'phase'; phase: Phase }
   | { type: 'card'; id: string; title: string }
-  | { type: 'boss'; active: boolean };
+  | { type: 'boss'; active: boolean }
+  | { type: 'duel'; cue: DuelCue };
 
 export interface RunState {
   phase: Phase;
@@ -99,7 +116,7 @@ export interface RunState {
   time: number;
   wave: number;
   waveLabel: string;
-  stage: 'waves' | 'boss' | 'done';
+  stage: 'waves' | 'duel' | 'boss' | 'done';
   queue: EnemyKind[];
   spawnTimer: number;
   spawnInterval: number;
@@ -129,6 +146,7 @@ const ENEMY_STATS: Record<EnemyKind, EnemyStat> = {
   ranged: { hp: 20, speed: 1.6, radius: 0.45, dmg: 5, atkInterval: 2.0, keep: 5.6 },
   elite: { hp: 95, speed: 1.7, radius: 0.78, dmg: 11, atkInterval: 1.5 },
   ranger: { hp: 45, speed: 2.0, radius: 0.5, dmg: 7, atkInterval: 2.6, keep: 7.2 },
+  duelist: { hp: DUELIST.hp, speed: DUELIST.stalkSpeed, radius: DUELIST.radius, dmg: DUELIST.lungeDmg, atkInterval: 1 },
   boss: { hp: 560, speed: 1.15, radius: 1.55, dmg: 12, atkInterval: 1.9 },
 };
 
@@ -250,7 +268,7 @@ export function startRun(s: RunState, rng: Rng): void {
 
 function spawnEnemy(s: RunState, kind: EnemyKind, rng: Rng, at?: { x: number; z: number }): void {
   const stat = ENEMY_STATS[kind];
-  const scale = kind === 'boss' ? 1 : 1 + (s.wave - 1) * 0.12;
+  const scale = kind === 'boss' || kind === 'duelist' ? 1 : 1 + (s.wave - 1) * 0.12;
   let x = at?.x ?? 0;
   let z = at?.z ?? 0;
   if (!at) {
@@ -279,6 +297,7 @@ function spawnEnemy(s: RunState, kind: EnemyKind, rng: Rng, at?: { x: number; z:
     spawn: 0,
     phase: rng.next() * Math.PI * 2,
     summonTimer: 9,
+    duel: kind === 'duelist' ? createDuelState() : undefined,
   });
 }
 
@@ -286,7 +305,11 @@ function addHit(s: RunState, tier: FeelTier, x: number, z: number, y = 1.2): voi
   s.events.push({ type: 'hit', tier, x, z, y });
 }
 
-function damageEnemy(s: RunState, e: Enemy, dmg: number, crit: boolean): void {
+function damageEnemy(s: RunState, e: Enemy, rawDmg: number, crit: boolean, source: HitSource): void {
+  // 잿빛 검무사 — 등장·각성 중 무적, 바람 방패는 평타를 막고 차지 베기에 깨진다, 빈틈엔 더 아프다
+  const scale = e.duel ? duelDamageScale(e.duel, source) : 1;
+  if (scale <= 0) return;
+  const dmg = rawDmg * scale;
   e.hp -= dmg;
   e.hitFlash = 0.16;
   s.hits += 1;
@@ -297,7 +320,9 @@ function damageEnemy(s: RunState, e: Enemy, dmg: number, crit: boolean): void {
   if (e.hp <= 0) {
     s.kills += 1;
     s.events.push({ type: 'kill', kind: e.kind });
-    if (e.kind === 'boss') addHit(s, 'critical', e.x, e.z, 2.0);
+    if (e.kind === 'boss' || e.kind === 'duelist') addHit(s, 'critical', e.x, e.z, 2.0);
+  } else if (e.duel) {
+    duelOnHit(e.duel, source, { cue: (cue) => s.events.push({ type: 'duel', cue }) });
   }
 }
 
@@ -312,11 +337,11 @@ function playerSlash(s: RunState, mode: 'auto' | 'tap' | 'medium' | 'critical', 
     if (dist > radius + e.radius) continue;
     const crit = rng.next() < 0.12 || mode === 'critical';
     const dmg = p.atkDmg * mult * (crit ? 1.6 : 1);
-    damageEnemy(s, e, dmg, crit);
+    damageEnemy(s, e, dmg, crit, mode);
     hitCount += 1;
     const nx = (e.x - p.x) / Math.max(0.2, dist);
     const nz = (e.z - p.z) / Math.max(0.2, dist);
-    const push = mode === 'critical' ? 5.2 : mode === 'medium' ? 3.0 : 1.8;
+    const push = (mode === 'critical' ? 5.2 : mode === 'medium' ? 3.0 : 1.8) * (e.duel ? duelKnockScale(e.duel) : 1);
     e.knockX += nx * push;
     e.knockZ += nz * push;
   }
@@ -385,11 +410,11 @@ function hurtPlayer(s: RunState, dmg: number): void {
   }
 }
 
-function fireEnemyShot(s: RunState, e: Enemy, speed: number, spread = 0, dmgScale = 1): void {
+function fireEnemyShot(s: RunState, e: Enemy, speed: number, spread = 0, dmgScale = 1, angle?: number): void {
   const p = s.player;
   const dx = p.x - e.x;
   const dz = p.z - e.z;
-  const base = Math.atan2(dx, dz) + spread;
+  const base = (angle ?? Math.atan2(dx, dz)) + spread;
   const sp = speed;
   s.projectiles.push({
     id: s.nextId++,
@@ -406,6 +431,28 @@ function fireEnemyShot(s: RunState, e: Enemy, speed: number, spread = 0, dmgScal
   });
 }
 
+function duelHost(s: RunState, e: Enemy): DuelHost {
+  return {
+    px: s.player.x,
+    pz: s.player.z,
+    playerRadius: PLAYER_RADIUS,
+    arenaRadius: ARENA_RADIUS,
+    hurt: (dmg) => hurtPlayer(s, dmg),
+    shot: (angle, speed, dmgScale) => fireEnemyShot(s, e, speed, 0, dmgScale, angle),
+    hit: (tier, x, z, y) => addHit(s, tier, x, z, y),
+    cue: (cue) => s.events.push({ type: 'duel', cue }),
+  };
+}
+
+function clampToArena(e: Enemy): void {
+  const distFromCenter = Math.hypot(e.x, e.z);
+  const limit = ARENA_RADIUS - e.radius;
+  if (distFromCenter > limit) {
+    e.x = (e.x / distFromCenter) * limit;
+    e.z = (e.z / distFromCenter) * limit;
+  }
+}
+
 function updateEnemies(s: RunState, dt: number, rng: Rng): void {
   const p = s.player;
 
@@ -415,6 +462,16 @@ function updateEnemies(s: RunState, dt: number, rng: Rng): void {
     if (e.atkAnim > 0) e.atkAnim = Math.max(0, e.atkAnim - dt);
     if (e.spawn < 1) e.spawn = Math.min(1, e.spawn + dt * 3);
     e.atkTimer -= dt;
+
+    if (e.duel) {
+      stepDuelist(e, e.duel, dt, rng, duelHost(s, e));
+      e.x += e.knockX * dt;
+      e.z += e.knockZ * dt;
+      e.knockX *= 1 - Math.min(1, dt * 8);
+      e.knockZ *= 1 - Math.min(1, dt * 8);
+      clampToArena(e);
+      continue;
+    }
 
     const dx = p.x - e.x;
     const dz = p.z - e.z;
@@ -506,12 +563,7 @@ function updateEnemies(s: RunState, dt: number, rng: Rng): void {
       }
     }
 
-    const distFromCenter = Math.hypot(e.x, e.z);
-    const limit = ARENA_RADIUS - e.radius;
-    if (distFromCenter > limit) {
-      e.x = (e.x / distFromCenter) * limit;
-      e.z = (e.z / distFromCenter) * limit;
-    }
+    clampToArena(e);
   }
 
   s.enemies = s.enemies.filter((e) => e.hp > 0);
@@ -536,7 +588,7 @@ function updateProjectiles(s: RunState, dt: number): void {
       for (const e of s.enemies) {
         if (e.hp <= 0) continue;
         if (Math.hypot(pr.x - e.x, pr.z - e.z) < pr.radius + e.radius) {
-          damageEnemy(s, e, pr.dmg, false);
+          damageEnemy(s, e, pr.dmg, false, 'bolt');
           pr.pierce -= 1;
           if (pr.pierce <= 0) {
             pr.active = false;
@@ -605,17 +657,18 @@ export function stepRun(s: RunState, input: PlayerInput, dt: number, rng: Rng): 
       }
     } else if (s.enemies.length === 0) {
       if (s.wave < WAVES.length) {
-        s.phase = 'levelup';
-        s.pendingCards = drawCards(s, rng, 3);
-        s.events.push({ type: 'levelup', cards: s.pendingCards });
+        openLevelup(s, rng);
       } else {
-        s.stage = 'boss';
-        s.bossActive = true;
-        s.waveLabel = '최종 · 심연의 드래곤';
-        spawnEnemy(s, 'boss', rng, { x: 0, z: -ARENA_RADIUS * 0.55 });
-        s.events.push({ type: 'boss', active: true });
+        startDuel(s, rng);
       }
     }
+  } else if (s.stage === 'duel' && s.phase === 'playing' && !s.enemies.some((e) => e.kind === 'duelist')) {
+    // 결투 승리 — 남은 칼바람을 치우고, 숨을 고른 뒤(체력 회복) 보상 문장 1장을 골라 드래곤으로 간다
+    s.enemies = [];
+    s.projectiles = [];
+    p.hp = Math.min(p.maxHp, p.hp + p.maxHp * DUELIST.winHeal);
+    s.events.push({ type: 'duel', cue: 'down' });
+    openLevelup(s, rng);
   } else if (s.stage === 'boss' && s.bossActive && !s.enemies.some((e) => e.kind === 'boss')) {
     // 보스가 쓰러지면 남은 졸개·탄도 함께 사라진다 — 승리 직후 졸개 사냥을 강요하지 않는다
     s.enemies = [];
@@ -626,6 +679,28 @@ export function stepRun(s: RunState, input: PlayerInput, dt: number, rng: Rng): 
     s.events.push({ type: 'boss', active: false });
     s.events.push({ type: 'phase', phase: 'won' });
   }
+}
+
+function openLevelup(s: RunState, rng: Rng): void {
+  s.phase = 'levelup';
+  s.pendingCards = drawCards(s, rng, 3);
+  s.events.push({ type: 'levelup', cards: s.pendingCards });
+}
+
+function startDuel(s: RunState, rng: Rng): void {
+  s.stage = 'duel';
+  s.waveLabel = DUEL_LABEL;
+  s.queue = [];
+  spawnEnemy(s, 'duelist', rng, { x: 0, z: -ARENA_RADIUS * 0.5 });
+  s.events.push({ type: 'duel', cue: 'enter' });
+}
+
+function startBoss(s: RunState, rng: Rng): void {
+  s.stage = 'boss';
+  s.bossActive = true;
+  s.waveLabel = BOSS_LABEL;
+  spawnEnemy(s, 'boss', rng, { x: 0, z: -ARENA_RADIUS * 0.55 });
+  s.events.push({ type: 'boss', active: true });
 }
 
 function drawCards(s: RunState, rng: Rng, count: number): CardDef[] {
@@ -649,9 +724,14 @@ export function chooseCard(s: RunState, index: number, rng: Rng): void {
   s.ownedCards.push(card);
   s.pendingCards = [];
   s.events.push({ type: 'card', id: card.id, title: card.title });
-  s.wave += 1;
   s.phase = 'playing';
-  beginWave(s, rng);
+  if (s.stage === 'duel') {
+    // 결투 보상 문장 → 최종 보스
+    startBoss(s, rng);
+  } else {
+    s.wave += 1;
+    beginWave(s, rng);
+  }
   s.events.push({ type: 'phase', phase: 'playing' });
 }
 
@@ -695,14 +775,25 @@ export function debugJumpToBoss(s: RunState, rng: Rng): void {
   s.phase = 'playing';
   s.pendingCards = [];
   s.wave = WAVES.length;
-  s.waveLabel = '최종 · 심연의 드래곤';
-  s.stage = 'boss';
   s.queue = [];
   s.enemies = [];
-  s.bossActive = true;
+  s.projectiles = [];
   s.time = Math.max(s.time, 40);
-  spawnEnemy(s, 'boss', rng, { x: 0, z: -ARENA_RADIUS * 0.55 });
-  s.events.push({ type: 'boss', active: true });
+  startBoss(s, rng);
+  s.events.push({ type: 'phase', phase: 'playing' });
+}
+
+/** QA 전용 — ci/DEV 빌드에서만 노출(main). 잿빛 검무사 결투를 바로 확인하기 위한 점프. */
+export function debugJumpToDuel(s: RunState, rng: Rng): void {
+  if (s.phase !== 'playing' && s.phase !== 'levelup') return;
+  s.phase = 'playing';
+  s.pendingCards = [];
+  s.wave = WAVES.length;
+  s.queue = [];
+  s.enemies = [];
+  s.projectiles = [];
+  s.time = Math.max(s.time, 30);
+  startDuel(s, rng);
   s.events.push({ type: 'phase', phase: 'playing' });
 }
 

@@ -8,6 +8,7 @@ import {
   createRun,
   chooseCard,
   debugJumpToBoss,
+  debugJumpToDuel,
   drainEvents,
   releaseCharge,
   startRun,
@@ -105,6 +106,8 @@ let tutorialActive = false;
 // 튜토리얼은 한 번 마치면 재시작 때 다시 띄우지 않는다(docs/mobile-ux-checklist.md §4)
 let tutorialDone = false;
 let levelupShownAt = -Infinity;
+// 바람 방패 안내 배너는 한 판에 한 번만 — 매번 띄우면 화면이 시끄럽다
+let guardHintShown = false;
 
 let muted = store.get(STORE_MUTED) === '1';
 audio.setEnabled(!muted);
@@ -134,6 +137,7 @@ const restart = (): void => {
   startRun(state, rng);
   controls.reset();
   tutorialStep = 0;
+  guardHintShown = false;
   tutorialActive = !tutorialDone;
   hud.showCardHint(tutorialActive ? 0 : -1);
   feedback.drain(feel.drain());
@@ -181,8 +185,39 @@ const handleEvents = (events: GameEvent[]): void => {
         audio.play('ui');
         break;
       case 'boss':
-        hud.setBossVisible(ev.active);
+        hud.setBossVisible(ev.active, '심연의 드래곤');
         if (ev.active) hud.showBanner('심연의 드래곤', '최종 보스');
+        break;
+      case 'duel':
+        switch (ev.cue) {
+          case 'enter':
+            hud.setBossVisible(true, '잿빛 검무사');
+            hud.showBanner('잿빛 검무사', '결투 · 붉은 예고를 피하고 빈틈을 베라');
+            audio.play('warn');
+            break;
+          case 'lungeWind':
+          case 'cycloneWind':
+          case 'counter':
+            audio.play('warn');
+            break;
+          case 'guard':
+            if (!guardHintShown) {
+              guardHintShown = true;
+              hud.showBanner('바람 방패', '평타는 막힌다 · 차지 베기로 깨라');
+            }
+            break;
+          case 'guardBreak':
+            hud.showBanner('방패 파괴', '지금 베라!');
+            break;
+          case 'awaken':
+            hud.showBanner('폭풍 각성', '돌진이 이어지고 칼바람이 퍼진다');
+            audio.play('warn');
+            break;
+          case 'down':
+            hud.setBossVisible(false);
+            hud.showBanner('결투 승리', '숨을 고르고 체력 회복');
+            break;
+        }
         break;
       case 'phase':
         if (ev.phase === 'won') {
@@ -385,6 +420,15 @@ if (import.meta.env.DEV || import.meta.env.MODE === 'ci') {
     cards: state.ownedCards.length,
     enemies: state.enemies.map((e) => ({ kind: e.kind, x: e.x, z: e.z, hp: e.hp })),
   });
+  if (new URLSearchParams(window.location.search).has('duel')) {
+    // ?duel=1 — 잿빛 검무사 결투를 바로 확인(ci/DEV 전용)
+    window.setTimeout(() => {
+      restart();
+      hud.hideTitle();
+      hud.setInGameVisible(true);
+      debugJumpToDuel(state, rng);
+    }, 300);
+  }
   if (new URLSearchParams(window.location.search).has('boss')) {
     // ?boss=1 — 보스전을 바로 확인(ci/DEV 전용)
     window.setTimeout(() => {
