@@ -12,42 +12,117 @@
 <style>
   :root{
     --bg:#060e18; --card:#0d1c2e; --card2:#10253c; --ink:#eef4f9; --muted:#95aec2;
-    --line:rgba(87,232,255,.26); --cyan:#57e8ff; --orange:#f2762e; --amber:#ffb347;
+    --line:rgba(87,232,255,.26); --line-soft:rgba(87,232,255,.15);
+    --cyan:#57e8ff; --orange:#f2762e; --amber:#ffb347;
   }
   *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
   body{
     margin:0; min-height:100dvh; font-family:"Noto Sans KR",system-ui,sans-serif;
     background:radial-gradient(110% 70% at 50% 0%, #102a42 0%, #060e18 65%, #040910 100%);
-    color:var(--ink); padding:32px 18px 72px; display:flex; flex-direction:column; align-items:center;
+    color:var(--ink); padding:28px 18px 80px; display:flex; flex-direction:column; align-items:center;
   }
-  .wrap{width:100%; max-width:980px}
-  .topnav{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap}
+  .wrap{width:100%; max-width:1040px}
+  .topnav{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; flex-wrap:wrap}
   .back{
     color:var(--cyan); text-decoration:none; font-size:13px; font-weight:700;
     padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:rgba(87,232,255,.08);
+    transition:background .15s, border-color .15s;
   }
-  header{margin-bottom:30px}
-  .kicker{font-size:11px; letter-spacing:.26em; color:var(--cyan); text-transform:uppercase; font-weight:800}
-  h1{margin:8px 0 8px; font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400; font-size:clamp(28px,5vw,44px); letter-spacing:-.01em}
-  .sub{margin:0; color:var(--muted); font-size:15px; line-height:1.55; max-width:680px}
+  .back:hover{background:rgba(87,232,255,.16); border-color:rgba(87,232,255,.45)}
 
-  .channel{margin-top:28px}
+  header{margin-bottom:20px}
+  .kicker{font-size:11px; letter-spacing:.26em; color:var(--cyan); text-transform:uppercase; font-weight:800}
+  h1{margin:8px 0 8px; font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400; font-size:clamp(26px,4.8vw,42px); letter-spacing:-.01em}
+  .sub{margin:0; color:var(--muted); font-size:14.5px; line-height:1.55; max-width:720px}
+
+  /* Sticky section tabs + search bar */
+  .nav-dock{
+    position:sticky; top:10px; z-index:40;
+    background:rgba(6,14,24,.88); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line); border-radius:16px;
+    padding:12px; margin-bottom:18px;
+    box-shadow:0 12px 32px rgba(0,0,0,.45);
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .tab-bar{
+    display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;
+  }
+  .tab-btn{
+    cursor:pointer; font-family:inherit; text-align:left;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:11px 14px; border-radius:12px;
+    border:1px solid rgba(87,232,255,.22); background:rgba(13,28,46,.72); color:#d8eefc;
+    transition:all .16s ease;
+  }
+  .tab-btn:hover{border-color:rgba(87,232,255,.5); background:rgba(16,37,60,.95)}
+  .tab-btn.active{
+    background:linear-gradient(135deg, rgba(242,118,46,.95), rgba(217,92,26,.95));
+    border-color:#ff9e64; color:#fff; box-shadow:0 6px 18px rgba(242,118,46,.28);
+  }
+  .tab-label{display:flex; align-items:center; gap:7px; font-size:14px; font-weight:800; min-width:0}
+  .tab-label span.txt{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .tab-count{
+    flex-shrink:0; font-size:11.5px; font-weight:900; padding:2px 8px; border-radius:999px;
+    background:rgba(6,14,24,.45); color:var(--cyan); border:1px solid rgba(87,232,255,.3);
+  }
+  .tab-btn.active .tab-count{background:rgba(6,14,24,.32); color:#fff; border-color:rgba(255,255,255,.4)}
+
+  .search-row{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  .search-box{
+    position:relative; flex:1 1 260px; display:flex; align-items:center;
+  }
+  .search-icon{
+    position:absolute; left:12px; font-size:14px; opacity:.7; pointer-events:none;
+  }
+  .search-input{
+    width:100%; font-family:inherit; font-size:13.5px; color:var(--ink);
+    padding:9px 34px 9px 36px; border-radius:10px;
+    border:1px solid rgba(87,232,255,.25); background:rgba(13,28,46,.85);
+    outline:none; transition:border-color .15s, background .15s;
+  }
+  .search-input::placeholder{color:#7895ad}
+  .search-input:focus{border-color:var(--cyan); background:#0d2035}
+  .search-clear{
+    position:absolute; right:8px; width:22px; height:22px; border-radius:50%;
+    border:none; background:rgba(255,255,255,.12); color:#eef4f9; cursor:pointer;
+    font-size:13px; line-height:1; display:none; align-items:center; justify-content:center;
+  }
+  .search-clear.show{display:flex}
+
+  .view-toggle{
+    display:inline-flex; padding:3px; border-radius:10px;
+    background:rgba(13,28,46,.85); border:1px solid rgba(87,232,255,.22); gap:2px;
+  }
+  .view-btn{
+    cursor:pointer; font-family:inherit; font-size:12px; font-weight:700;
+    padding:6px 11px; border-radius:7px; border:none;
+    background:transparent; color:var(--muted); transition:all .15s;
+  }
+  .view-btn.active{background:rgba(87,232,255,.18); color:var(--cyan)}
+
+  .channel{margin-top:8px}
+  .channel + .channel{margin-top:26px}
   .channel-head{
     display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
     padding:14px 18px; border-radius:14px; background:rgba(13,28,46,.85); border:1px solid var(--line);
     margin-bottom:12px;
   }
-  .channel-head h2{margin:0; font-size:19px; display:flex; align-items:center; gap:8px}
+  .channel-head h2{margin:0; font-size:18px; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
   .channel-head p{margin:4px 0 0; font-size:13px; color:var(--muted)}
   .ch-link{
-    color:var(--amber); text-decoration:none; font-size:13px; font-weight:700;
+    color:var(--amber); text-decoration:none; font-size:12.5px; font-weight:700;
     padding:7px 13px; border-radius:10px; border:1px solid rgba(255,179,71,.4); background:rgba(255,179,71,.1);
+    white-space:nowrap;
   }
+  .ch-link:hover{background:rgba(255,179,71,.2)}
 
   .toolbar{
     display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
     margin-bottom:14px; padding:10px 14px; border-radius:12px;
-    background:rgba(13,28,46,.55); border:1px solid rgba(87,232,255,.16);
+    background:rgba(13,28,46,.55); border:1px solid var(--line-soft);
   }
   .filter-group,.sort-group{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
   .pill-btn{
@@ -55,15 +130,21 @@
     padding:5px 11px; border-radius:999px; border:1px solid rgba(87,232,255,.28);
     background:rgba(87,232,255,.07); color:#c9f4ff; transition:all .15s;
   }
+  .pill-btn:hover{border-color:rgba(87,232,255,.55)}
   .pill-btn.active{background:var(--orange); border-color:#a54715; color:#fff}
   .sort-label{font-size:11.5px; color:var(--muted); font-weight:700; margin-right:2px}
+  .result-meta{font-size:12.5px; color:var(--muted); margin:0 0 12px 2px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px}
+  .result-meta strong{color:var(--cyan)}
 
-  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:18px}
+  /* Card Grid View */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(295px, 1fr)); gap:18px}
   .card{
     display:flex; flex-direction:column; border-radius:16px; overflow:hidden;
     background:linear-gradient(180deg, var(--card2), var(--card));
     border:1px solid var(--line); box-shadow:0 14px 36px rgba(0,0,0,.35);
+    transition:transform .18s ease, border-color .18s ease;
   }
+  .card:hover{transform:translateY(-2px); border-color:rgba(87,232,255,.48)}
   .cover{aspect-ratio:16/10; overflow:hidden; position:relative; background:#071220; display:block}
   .cover img{width:100%; height:100%; object-fit:cover; object-position:center top; display:block; transition:transform .25s ease}
   .card:hover .cover img{transform:scale(1.03)}
@@ -77,8 +158,8 @@
     font-size:11px; font-weight:800; background:rgba(14,124,134,.9); color:#eefcff;
     border:1px solid rgba(87,232,255,.5);
   }
-  .body{padding:16px 18px 18px; display:flex; flex-direction:column; gap:8px; flex:1}
-  .body h3{margin:0; font-size:18px; line-height:1.3}
+  .body{padding:15px 17px 17px; display:flex; flex-direction:column; gap:8px; flex:1}
+  .body h3{margin:0; font-size:17.5px; line-height:1.32}
   .body .subtitle{margin:0; font-size:12.5px; color:var(--cyan); font-weight:600}
   .stats{display:flex; flex-wrap:wrap; gap:6px; font-size:11.5px; color:#d7e9f7; font-weight:700}
   .stat-chip{padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12)}
@@ -86,12 +167,77 @@
   .body .desc{margin:0; font-size:13.5px; color:var(--muted); line-height:1.55; flex:1}
   .tags{display:flex; flex-wrap:wrap; gap:6px}
   .tag{font-size:11px; padding:2px 8px; border-radius:999px; background:rgba(87,232,255,.1); color:#bfefff; border:1px solid rgba(87,232,255,.22)}
-  .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+  .actions{display:flex; flex-wrap:wrap; gap:7px; margin-top:6px}
   .btn{
-    text-decoration:none; font-size:12.5px; font-weight:800; padding:8px 13px; border-radius:10px;
+    text-decoration:none; font-size:12px; font-weight:800; padding:7px 12px; border-radius:9px;
     border:1px solid var(--line); background:rgba(87,232,255,.1); color:#c9f4ff;
+    transition:background .15s;
   }
+  .btn:hover{background:rgba(87,232,255,.2)}
   .btn.primary{background:var(--orange); color:#fff; border-color:#a54715}
+  .btn.primary:hover{background:#ff833d}
+
+  /* Compact List View */
+  .list-view{display:flex; flex-direction:column; gap:10px}
+  .row-card{
+    display:grid; grid-template-columns:124px minmax(0, 1fr) auto; gap:14px; align-items:center;
+    padding:10px 14px 10px 10px; border-radius:14px;
+    background:linear-gradient(180deg, var(--card2), var(--card));
+    border:1px solid var(--line-soft); transition:border-color .15s, background .15s;
+  }
+  .row-card:hover{border-color:rgba(87,232,255,.48); background:#122942}
+  .row-thumb{
+    display:block; aspect-ratio:16/10; border-radius:9px; overflow:hidden; position:relative; background:#071220;
+  }
+  .row-thumb img{width:100%; height:100%; object-fit:cover; object-position:center top; display:block}
+  .row-info{min-width:0; display:flex; flex-direction:column; gap:5px}
+  .row-top{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11px; font-weight:800}
+  .row-ep{padding:2px 8px; border-radius:999px; background:rgba(6,14,24,.75); color:var(--amber); border:1px solid rgba(255,179,71,.45)}
+  .row-cat{padding:2px 8px; border-radius:999px; background:rgba(14,124,134,.75); color:#eefcff; border:1px solid rgba(87,232,255,.4)}
+  .row-title{margin:0; font-size:15.5px; line-height:1.35; color:var(--ink)}
+  .row-title a{color:inherit; text-decoration:none}
+  .row-title a:hover{color:var(--cyan)}
+  .row-sub{margin:0; font-size:12.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .row-actions{display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end}
+
+  /* Pagination */
+  .pager{
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px;
+    margin-top:20px; padding-top:14px; border-top:1px solid var(--line-soft);
+  }
+  .page-btn{
+    cursor:pointer; font-family:inherit; font-size:12.5px; font-weight:800;
+    min-width:34px; padding:7px 11px; border-radius:9px;
+    border:1px solid rgba(87,232,255,.26); background:rgba(13,28,46,.8); color:#c9f4ff;
+    transition:all .15s;
+  }
+  .page-btn:hover:not(:disabled){border-color:var(--cyan); background:rgba(87,232,255,.16)}
+  .page-btn.active{background:var(--orange); border-color:#a54715; color:#fff}
+  .page-btn:disabled{opacity:.4; cursor:not-allowed}
+
+  .empty{
+    padding:36px 20px; text-align:center; border-radius:14px;
+    background:rgba(13,28,46,.6); border:1px dashed var(--line); color:var(--muted);
+    font-size:14px; line-height:1.6;
+  }
+  .empty strong{color:var(--ink)}
+
+  .to-top{
+    position:fixed; right:18px; bottom:18px; z-index:50;
+    cursor:pointer; font-family:inherit; font-size:12.5px; font-weight:800;
+    padding:10px 14px; border-radius:999px;
+    border:1px solid var(--line); background:rgba(6,14,24,.92); color:var(--cyan);
+    box-shadow:0 8px 24px rgba(0,0,0,.45);
+    opacity:0; pointer-events:none; transform:translateY(8px); transition:all .18s ease;
+  }
+  .to-top.show{opacity:1; pointer-events:auto; transform:translateY(0)}
+
+  @media (max-width: 760px){
+    .tab-bar{grid-template-columns:1fr}
+    .row-card{grid-template-columns:96px minmax(0, 1fr); gap:10px}
+    .row-actions{grid-column:1 / -1; justify-content:flex-start}
+    .nav-dock{position:static}
+  }
 </style>
 </head>
 <body>
@@ -107,63 +253,131 @@
       <p class="sub" id="siteDesc">게임 디자인 유튜브 영상과 IP·법률 리서치 자료를 정리하고, 모바일·PC 어디서나 바로 넘겨 볼 수 있는 인터랙티브 그림책·만화책으로 아카이빙합니다.</p>
     </header>
 
+    <section class="nav-dock" aria-label="참고자료 섹션 및 검색">
+      <div class="tab-bar" id="tabBar" role="tablist"></div>
+      <div class="search-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" class="search-input" type="search" placeholder="제목, 부제, 태그, 요약 검색 (모든 탭 건수 실시간 표시)..." autocomplete="off" />
+          <button id="searchClear" class="search-clear" type="button" aria-label="검색어 지우기">×</button>
+        </div>
+        <div class="view-toggle" role="group" aria-label="보기 방식">
+          <button class="view-btn active" type="button" data-view="grid">카드 보기</button>
+          <button class="view-btn" type="button" data-view="list">목록 보기</button>
+        </div>
+      </div>
+    </section>
+
     <main id="channelsRoot">불러오는 중...</main>
   </div>
+
+  <button id="toTopBtn" class="to-top" type="button" aria-label="맨 위로 이동">↑ 맨 위로</button>
 
 <script>
 (async function(){
   const root = document.getElementById('channelsRoot');
+  const tabBar = document.getElementById('tabBar');
+  const searchInput = document.getElementById('searchInput');
+  const searchClear = document.getElementById('searchClear');
+  const toTopBtn = document.getElementById('toTopBtn');
+
+  const PAGE_SIZE = 24;
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
   function fmtViews(v){
     if (v >= 10000) return (v / 10000).toFixed(1) + '만';
     if (v >= 1000) return (v / 1000).toFixed(1) + '천';
     return String(v);
   }
+
+  function matchesQuery(ep, q){
+    if (!q) return true;
+    const hay = [
+      ep.title, ep.subtitle, ep.summary, ep.category,
+      `ep.${ep.number}`, `ep${ep.number}`, String(ep.number),
+      ...(ep.tags || [])
+    ].filter(Boolean).join(' ').toLowerCase();
+    return q.split(/\s+/).every(tok => hay.includes(tok));
+  }
+
+  function buildActions(ep, isGuide, compact){
+    if (isGuide) {
+      const sumBtn = ep.summaryUrl ? `<a class="btn" href="${esc(ep.summaryUrl)}" target="_blank" rel="noopener">📄 요약본</a>` : '';
+      const fullBtn = ep.fullReportUrl ? `<a class="btn" href="${esc(ep.fullReportUrl)}" target="_blank" rel="noopener">📚 원본 보고서</a>` : '';
+      return `<a class="btn primary" href="${esc(ep.viewerUrl)}">${esc(ep.viewerLabel || '📖 그림책 읽기')}</a>${sumBtn}${fullBtn}`;
+    }
+    const ed16 = ep.edition16Url ? `<a class="btn" href="${esc(ep.edition16Url)}">📚 16p</a>` : '';
+    const notesLabel = compact ? '📝 노트' : '📝 영상 노트';
+    const videoLabel = compact ? '▶ 영상' : '▶ 원본 영상';
+    const readLabel = compact ? '📖 읽기' : '📖 만화책 읽기';
+    return `
+      <a class="btn primary" href="${esc(ep.viewerUrl)}">${readLabel}</a>
+      ${ed16}
+      <a class="btn" href="${esc(ep.notesUrl)}" target="_blank" rel="noopener">${notesLabel}</a>
+      <a class="btn" href="${esc(ep.videoUrl)}" target="_blank" rel="noopener">${videoLabel}</a>`;
+  }
+
   function renderCard(ep, isGuide){
     const num = String(ep.number).padStart(2, '0');
     const badgePrefix = isGuide ? `GUIDE.${num}` : `EP.${num}`;
     const badgeMeta = [ep.duration, ep.pages ? `${ep.pages}p` : ''].filter(Boolean).join(' · ');
-    const catBadge = ep.category ? `<span class="cat-badge">${ep.category}</span>` : '';
-    const tags = (ep.tags || []).map(t => `<span class="tag">#${t}</span>`).join('');
+    const catBadge = ep.category ? `<span class="cat-badge">${esc(ep.category)}</span>` : '';
+    const tags = (ep.tags || []).map(t => `<span class="tag">#${esc(t)}</span>`).join('');
 
     let statsHtml = '';
     if (typeof ep.views === 'number' || ep.publishDate){
       const chips = [];
-      if (ep.publishDate) chips.push(`<span class="stat-chip">📅 ${ep.publishDate}</span>`);
+      if (ep.publishDate) chips.push(`<span class="stat-chip">📅 ${esc(ep.publishDate)}</span>`);
       if (typeof ep.views === 'number') chips.push(`<span class="stat-chip">👁 ${fmtViews(ep.views)}</span>`);
       if (typeof ep.likes === 'number') chips.push(`<span class="stat-chip">👍 ${ep.likes}</span>`);
-      if (ep.popularTier) chips.push(`<span class="stat-chip hot">${ep.popularTier}</span>`);
+      if (ep.popularTier) chips.push(`<span class="stat-chip hot">${esc(ep.popularTier)}</span>`);
       statsHtml = `<div class="stats">${chips.join('')}</div>`;
-    }
-
-    let actionsHtml = '';
-    if (isGuide) {
-      const sumBtn = ep.summaryUrl ? `<a class="btn" href="${ep.summaryUrl}" target="_blank" rel="noopener">📄 요약본</a>` : '';
-      const fullBtn = ep.fullReportUrl ? `<a class="btn" href="${ep.fullReportUrl}" target="_blank" rel="noopener">📚 원본 보고서</a>` : '';
-      actionsHtml = `<a class="btn primary" href="${ep.viewerUrl}">${ep.viewerLabel || '📖 그림책 읽기'}</a>${sumBtn}${fullBtn}`;
-    } else {
-      const ed16 = ep.edition16Url ? `<a class="btn" href="${ep.edition16Url}">📚 16p 에디션</a>` : '';
-      actionsHtml = `
-        <a class="btn primary" href="${ep.viewerUrl}">📖 만화책 읽기</a>
-        ${ed16}
-        <a class="btn" href="${ep.notesUrl}" target="_blank" rel="noopener">📝 영상 노트</a>
-        <a class="btn" href="${ep.videoUrl}" target="_blank" rel="noopener">▶ 원본 영상</a>`;
     }
 
     return `
       <article class="card">
-        <a class="cover" href="${ep.viewerUrl}">
-          <img src="${ep.cover}" alt="${ep.title}" loading="lazy" />
-          <span class="ep-badge">${badgePrefix}${badgeMeta ? ' · ' + badgeMeta : ''}</span>
+        <a class="cover" href="${esc(ep.viewerUrl)}">
+          <img src="${esc(ep.cover)}" alt="${esc(ep.title)}" loading="lazy" />
+          <span class="ep-badge">${badgePrefix}${badgeMeta ? ' · ' + esc(badgeMeta) : ''}</span>
           ${catBadge}
         </a>
         <div class="body">
-          <h3>${ep.title}</h3>
-          <p class="subtitle">${ep.subtitle || ''}</p>
+          <h3>${esc(ep.title)}</h3>
+          ${ep.subtitle ? `<p class="subtitle">${esc(ep.subtitle)}</p>` : ''}
           ${statsHtml}
-          <p class="desc">${ep.summary || ''}</p>
+          <p class="desc">${esc(ep.summary || '')}</p>
           <div class="tags">${tags}</div>
-          <div class="actions">${actionsHtml}</div>
+          <div class="actions">${buildActions(ep, isGuide, false)}</div>
         </div>
+      </article>`;
+  }
+
+  function renderRow(ep, isGuide){
+    const num = String(ep.number).padStart(2, '0');
+    const badgePrefix = isGuide ? `GUIDE.${num}` : `EP.${num}`;
+    const meta = [ep.duration, ep.pages ? `${ep.pages}p` : ''].filter(Boolean).join(' · ');
+    const chips = [];
+    if (ep.publishDate) chips.push(`<span class="stat-chip">📅 ${esc(ep.publishDate)}</span>`);
+    if (typeof ep.views === 'number') chips.push(`<span class="stat-chip">👁 ${fmtViews(ep.views)}</span>`);
+    if (typeof ep.likes === 'number') chips.push(`<span class="stat-chip">👍 ${ep.likes}</span>`);
+    if (ep.popularTier) chips.push(`<span class="stat-chip hot">${esc(ep.popularTier)}</span>`);
+
+    return `
+      <article class="row-card">
+        <a class="row-thumb" href="${esc(ep.viewerUrl)}">
+          <img src="${esc(ep.cover)}" alt="${esc(ep.title)}" loading="lazy" />
+        </a>
+        <div class="row-info">
+          <div class="row-top">
+            <span class="row-ep">${badgePrefix}${meta ? ' · ' + esc(meta) : ''}</span>
+            ${ep.category ? `<span class="row-cat">${esc(ep.category)}</span>` : ''}
+            ${chips.join('')}
+          </div>
+          <h3 class="row-title"><a href="${esc(ep.viewerUrl)}">${esc(ep.title)}</a></h3>
+          <p class="row-sub">${esc(ep.subtitle || ep.summary || '')}</p>
+        </div>
+        <div class="row-actions">${buildActions(ep, isGuide, true)}</div>
       </article>`;
   }
 
@@ -173,76 +387,248 @@
     if (data.title) document.getElementById('siteTitle').textContent = data.title;
     if (data.description) document.getElementById('siteDesc').textContent = data.description;
 
-    root.innerHTML = '';
-    data.channels.forEach(ch => {
-      const isGuide = ch.kind === 'guide';
-      const icon = ch.icon || (isGuide ? '⚖️' : '🎬');
-      const linkLabel = isGuide ? `${ch.handle || '디렉토리 보기'} ↗` : `유튜브 채널 ${ch.handle} ↗`;
-      const categories = Array.from(new Set(ch.episodes.map(e => e.category).filter(Boolean)));
-      const hasViews = ch.episodes.some(e => typeof e.views === 'number');
+    const wonnuggetCh = data.channels.find(c => c.id === 'wonnugget');
+    const commeCh = data.channels.find(c => c.id === 'comme-game-lab');
+    const otherChannels = data.channels.filter(c => c.id !== 'wonnugget' && c.id !== 'comme-game-lab');
 
-      const sec = document.createElement('section');
-      sec.className = 'channel';
-      sec.innerHTML = `
-        <div class="channel-head">
-          <div>
-            <h2>${icon} ${ch.name} <span style="font-size:13px;color:var(--cyan);font-weight:700">(${ch.episodes.length}편 수록)</span></h2>
-            <p>${ch.description}</p>
-          </div>
-          <a class="ch-link" href="${ch.url}" target="_blank" rel="noopener">${linkLabel}</a>
-        </div>`;
+    const tabs = [
+      { id: 'other', icon: '📚', label: '기타글', channels: otherChannels },
+      { id: 'wonnugget', icon: '🎬', label: '원너겟의 게임 인문학', channels: wonnuggetCh ? [wonnuggetCh] : [] },
+      { id: 'comme-game-lab', icon: '🧪', label: '콤므의 게임연구소', channels: commeCh ? [commeCh] : [] },
+    ];
 
-      const state = { cat: '전체', sort: 'latest' };
-      let toolbar = null;
-      if (categories.length > 0 || hasViews) {
-        toolbar = document.createElement('div');
-        toolbar.className = 'toolbar';
-        const catBtns = ['전체'].concat(categories).map(c =>
-          `<button class="pill-btn${c === '전체' ? ' active' : ''}" type="button" data-cat="${c}">${c}</button>`
-        ).join('');
-        const sortBtns = hasViews ? `
-          <div class="sort-group">
-            <span class="sort-label">정렬:</span>
-            <button class="pill-btn active" type="button" data-sort="latest">최신순</button>
-            <button class="pill-btn" type="button" data-sort="views">인기순(조회수)</button>
-            <button class="pill-btn" type="button" data-sort="likes">좋아요순</button>
-          </div>` : '';
-        toolbar.innerHTML = `<div class="filter-group">${catBtns}</div>${sortBtns}`;
-        sec.appendChild(toolbar);
+    function parseTabFromHash(){
+      const raw = (location.hash || '').replace(/^#/, '');
+      const id = raw.startsWith('tab=') ? raw.slice(4) : raw;
+      return tabs.some(t => t.id === id) ? id : 'other';
+    }
+
+    const appState = {
+      activeTab: parseTabFromHash(),
+      query: '',
+      view: 'grid',
+      perTab: {
+        other: { cat: '전체', sort: 'latest', page: 1, showAll: false },
+        wonnugget: { cat: '전체', sort: 'latest', page: 1, showAll: false },
+        'comme-game-lab': { cat: '전체', sort: 'latest', page: 1, showAll: false },
+      }
+    };
+
+    function countTabMatches(tab, q){
+      return tab.channels.reduce((sum, ch) => sum + ch.episodes.filter(ep => matchesQuery(ep, q)).length, 0);
+    }
+
+    function renderTabs(){
+      const q = appState.query.trim().toLowerCase();
+      tabBar.innerHTML = tabs.map(t => {
+        const count = countTabMatches(t, q);
+        const total = countTabMatches(t, '');
+        const badgeText = q ? `${count}/${total}` : `${total}편`;
+        const active = t.id === appState.activeTab;
+        return `
+          <button class="tab-btn${active ? ' active' : ''}" type="button" role="tab" aria-selected="${active}" data-tab="${t.id}">
+            <span class="tab-label"><span>${t.icon}</span><span class="txt">${esc(t.label)}</span></span>
+            <span class="tab-count">${badgeText}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function renderActiveTab(){
+      const tab = tabs.find(t => t.id === appState.activeTab) || tabs[0];
+      const tState = appState.perTab[tab.id];
+      const q = appState.query.trim().toLowerCase();
+      root.innerHTML = '';
+
+      if (!tab.channels.length) {
+        root.innerHTML = '<div class="empty">등록된 자료가 없습니다.</div>';
+        return;
       }
 
-      const grid = document.createElement('div');
-      grid.className = 'grid';
-      sec.appendChild(grid);
+      let totalRendered = 0;
 
-      function paint(){
-        let list = ch.episodes.slice();
-        if (state.cat !== '전체') list = list.filter(e => e.category === state.cat);
-        if (state.sort === 'views') list.sort((a, b) => (b.views || 0) - (a.views || 0));
-        else if (state.sort === 'likes') list.sort((a, b) => (b.likes || 0) - (a.likes || 0));
-        else list.sort((a, b) => a.number - b.number);
-        grid.innerHTML = list.map(ep => renderCard(ep, isGuide)).join('');
-      }
+      tab.channels.forEach(ch => {
+        const isGuide = ch.kind === 'guide';
+        const icon = ch.icon || (isGuide ? '⚖️' : '🎬');
+        const linkLabel = isGuide ? `${ch.handle || '디렉토리 보기'} ↗` : `유튜브 채널 ${ch.handle} ↗`;
+        const categories = Array.from(new Set(ch.episodes.map(e => e.category).filter(Boolean)));
+        const hasViews = ch.episodes.some(e => typeof e.views === 'number');
 
-      if (toolbar) {
-        toolbar.addEventListener('click', e => {
-          const btn = e.target.closest('button.pill-btn');
-          if (!btn) return;
-          if (btn.dataset.cat) {
-            state.cat = btn.dataset.cat;
-            toolbar.querySelectorAll('[data-cat]').forEach(b => b.classList.toggle('active', b === btn));
-            paint();
-          } else if (btn.dataset.sort) {
-            state.sort = btn.dataset.sort;
-            toolbar.querySelectorAll('[data-sort]').forEach(b => b.classList.toggle('active', b === btn));
-            paint();
+        let filtered = ch.episodes.filter(ep => matchesQuery(ep, q));
+        if (q && filtered.length === 0 && tab.channels.length > 1) return;
+
+        if (categories.length > 0 && tState.cat !== '전체') {
+          filtered = filtered.filter(e => e.category === tState.cat);
+        }
+
+        if (tState.sort === 'views') filtered.sort((a, b) => (b.views || 0) - (a.views || 0));
+        else if (tState.sort === 'likes') filtered.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+        else filtered.sort((a, b) => a.number - b.number);
+
+        totalRendered += filtered.length;
+
+        const sec = document.createElement('section');
+        sec.className = 'channel';
+        sec.innerHTML = `
+          <div class="channel-head">
+            <div>
+              <h2>${icon} ${esc(ch.name)} <span style="font-size:13px;color:var(--cyan);font-weight:700">(${ch.episodes.length}편 수록)</span></h2>
+              <p>${esc(ch.description)}</p>
+            </div>
+            <a class="ch-link" href="${esc(ch.url)}" target="_blank" rel="noopener">${esc(linkLabel)}</a>
+          </div>`;
+
+        if (categories.length > 0 || hasViews) {
+          const toolbar = document.createElement('div');
+          toolbar.className = 'toolbar';
+          const catBtns = categories.length > 0
+            ? ['전체'].concat(categories).map(c =>
+                `<button class="pill-btn${c === tState.cat ? ' active' : ''}" type="button" data-cat="${esc(c)}">${esc(c)}</button>`
+              ).join('')
+            : '';
+          const sortBtns = hasViews ? `
+            <div class="sort-group">
+              <span class="sort-label">정렬:</span>
+              <button class="pill-btn${tState.sort === 'latest' ? ' active' : ''}" type="button" data-sort="latest">최신순</button>
+              <button class="pill-btn${tState.sort === 'views' ? ' active' : ''}" type="button" data-sort="views">인기순(조회수)</button>
+              <button class="pill-btn${tState.sort === 'likes' ? ' active' : ''}" type="button" data-sort="likes">좋아요순</button>
+            </div>` : '';
+          toolbar.innerHTML = `<div class="filter-group">${catBtns}</div>${sortBtns}`;
+          toolbar.addEventListener('click', e => {
+            const btn = e.target.closest('button.pill-btn');
+            if (!btn) return;
+            if (btn.dataset.cat) {
+              tState.cat = btn.dataset.cat;
+              tState.page = 1;
+              renderActiveTab();
+            } else if (btn.dataset.sort) {
+              tState.sort = btn.dataset.sort;
+              tState.page = 1;
+              renderActiveTab();
+            }
+          });
+          sec.appendChild(toolbar);
+        }
+
+        const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+        if (tState.page > totalPages) tState.page = 1;
+        const usePaging = filtered.length > PAGE_SIZE && !tState.showAll;
+        const startIdx = usePaging ? (tState.page - 1) * PAGE_SIZE : 0;
+        const visible = usePaging ? filtered.slice(startIdx, startIdx + PAGE_SIZE) : filtered;
+
+        if (filtered.length > 0 && (q || categories.length > 0 || filtered.length > PAGE_SIZE)) {
+          const meta = document.createElement('div');
+          meta.className = 'result-meta';
+          const rangeTxt = usePaging
+            ? `${startIdx + 1}–${startIdx + visible.length}번째 표시`
+            : `전체 ${filtered.length}편 표시`;
+          meta.innerHTML = `<span>검색·필터 결과 <strong>${filtered.length}편</strong> · ${rangeTxt}</span>`;
+          sec.appendChild(meta);
+        }
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.innerHTML = `현재 탭에서 조건에 맞는 글이 없습니다.${q ? `<br>상단 탭 숫자를 확인해 다른 섹션의 검색 결과를 바로 열어보세요.` : ''}`;
+          sec.appendChild(empty);
+        } else {
+          const container = document.createElement('div');
+          container.className = appState.view === 'list' ? 'list-view' : 'grid';
+          container.innerHTML = visible.map(ep =>
+            appState.view === 'list' ? renderRow(ep, isGuide) : renderCard(ep, isGuide)
+          ).join('');
+          sec.appendChild(container);
+        }
+
+        if (filtered.length > PAGE_SIZE) {
+          const pager = document.createElement('div');
+          pager.className = 'pager';
+          let html = '';
+          if (!tState.showAll) {
+            html += `<button class="page-btn" type="button" data-page="${tState.page - 1}" ${tState.page <= 1 ? 'disabled' : ''}>← 이전</button>`;
+            for (let p = 1; p <= totalPages; p++) {
+              html += `<button class="page-btn${p === tState.page ? ' active' : ''}" type="button" data-page="${p}">${p}</button>`;
+            }
+            html += `<button class="page-btn" type="button" data-page="${tState.page + 1}" ${tState.page >= totalPages ? 'disabled' : ''}>다음 →</button>`;
+            html += `<button class="page-btn" type="button" data-showall="1">전체 ${filtered.length}편 한 번에 보기</button>`;
+          } else {
+            html += `<button class="page-btn active" type="button" data-showall="0">${PAGE_SIZE}편씩 나눠 보기</button>`;
           }
-        });
-      }
+          pager.innerHTML = html;
+          pager.addEventListener('click', e => {
+            const btn = e.target.closest('button.page-btn');
+            if (!btn || btn.disabled) return;
+            if (btn.dataset.showall !== undefined) {
+              tState.showAll = btn.dataset.showall === '1';
+              tState.page = 1;
+            } else if (btn.dataset.page) {
+              tState.page = Number(btn.dataset.page);
+            }
+            renderActiveTab();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          sec.appendChild(pager);
+        }
 
-      paint();
-      root.appendChild(sec);
+        root.appendChild(sec);
+      });
+
+      if (totalRendered === 0 && !root.querySelector('.empty')) {
+        root.innerHTML = `<div class="empty"><strong>"${esc(appState.query)}"</strong>에 해당하는 글이 현재 탭에 없습니다.<br>상단 탭의 건수를 눌러 다른 섹션 결과를 확인해 보세요.</div>`;
+      }
+    }
+
+    tabBar.addEventListener('click', e => {
+      const btn = e.target.closest('button.tab-btn');
+      if (!btn) return;
+      const nextTab = btn.dataset.tab;
+      if (nextTab === appState.activeTab) return;
+      appState.activeTab = nextTab;
+      history.replaceState(null, '', `#tab=${nextTab}`);
+      renderTabs();
+      renderActiveTab();
     });
+
+    window.addEventListener('hashchange', () => {
+      const next = parseTabFromHash();
+      if (next !== appState.activeTab) {
+        appState.activeTab = next;
+        renderTabs();
+        renderActiveTab();
+      }
+    });
+
+    searchInput.addEventListener('input', () => {
+      appState.query = searchInput.value;
+      searchClear.classList.toggle('show', appState.query.length > 0);
+      Object.values(appState.perTab).forEach(s => { s.page = 1; });
+      renderTabs();
+      renderActiveTab();
+    });
+
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      appState.query = '';
+      searchClear.classList.remove('show');
+      renderTabs();
+      renderActiveTab();
+      searchInput.focus();
+    });
+
+    document.querySelector('.view-toggle').addEventListener('click', e => {
+      const btn = e.target.closest('button.view-btn');
+      if (!btn) return;
+      appState.view = btn.dataset.view;
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderActiveTab();
+    });
+
+    window.addEventListener('scroll', () => {
+      toTopBtn.classList.toggle('show', window.scrollY > 360);
+    }, { passive: true });
+    toTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    renderTabs();
+    renderActiveTab();
   } catch (e) {
     root.textContent = '카탈로그를 불러오지 못했습니다: ' + e.message;
   }
