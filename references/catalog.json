@@ -32,37 +32,6 @@
       ]
     },
     {
-      "id": "game-design-archives",
-      "kind": "guide",
-      "icon": "📐",
-      "name": "명작 게임 초기 기획 문서 아카이브",
-      "handle": "GitHub 폴더 보기",
-      "url": "https://github.com/Daegu-Agent-Crew/game-studio-infra/tree/main/references/game-design-archives",
-      "description": "트윙클☆포포(별의 커비)·캡슐 몬스터즈·슈퍼 마리오 브라더스·젤다의 전설·스타듀 밸리까지, 명작 5종의 실제 초기 기획서·모눈종이·연습장 스케치 원자료를 모은 아카이브",
-      "episodes": [
-        {
-          "number": 1,
-          "slug": "01-classic-game-design-docs",
-          "title": "모눈종이 한 장에서 시작된 전설들",
-          "subtitle": "명작 게임 초기 기획서 심층 분석 — 실제 원자료 이미지 아카이브",
-          "duration": "명작 5종",
-          "pages": 4,
-          "cover": "./game-design-archives/01-classic-game-design-docs/images/cover.webp",
-          "viewerUrl": "./game-design-archives/01-classic-game-design-docs/",
-          "viewerLabel": "📄 문서 읽기",
-          "tags": [
-            "초기 기획서",
-            "모눈종이 레벨 디자인",
-            "원자료 스캔",
-            "별의 커비",
-            "젤다의 전설",
-            "스타듀 밸리"
-          ],
-          "summary": "19세 사쿠라이의 손그림 기획서부터 미야모토·테즈카의 모눈종이 레벨 시트, 타지리의 캡슐 몬스터즈 제안서, 에릭 바론의 연습장 스케치까지 — 생성 이미지가 아닌 실제 원자료 16장으로 읽는 명작 초기 기획의 공통 핵심 4가지."
-        }
-      ]
-    },
-    {
       "id": "wonnugget",
       "name": "원너겟의 게임 인문학",
       "handle": "@wonnugget",
@@ -193,6 +162,136 @@
             "바하4 리메이크"
           ],
           "summary": "게임이 플레이어를 단계별로 성장시키는 이유는 \"성취감이 재밌기 때문\"이다. 마리오의 난이도 곡선과 바하4의 탄약 드랍이 가르쳐 주는 변화와 다양성의 힘."
+        },
+        {
+          "number": 6,
+          "slug": "06-zelda-fujibayashi",
+          "title": "젤다와 어린시절을 보낸 남자, 새로운 젤다를 만들다",
+          "subtitle": "feat. 젤다의 전설 왕국의 눈물 — 후지바야시 히데마로 디렉터와 '정답 없는 게임'",
+          "videoTitle": "젤다와 어린시절을 보낸남자, 새로운 젤다를 만들어내다 (feat. 젤다의 전설 왕국의 눈물)",
+          "videoUrl": "https://www.youtube.com/watch?v=s_zSDZjwb1U",
+          "publishDate": "2023-07-04",
+          "duration": "12:21",
+          "views": 5486,
+          "likes": 158,
+          "category": "개발 비화·인물",
+          "popularTier": "",
+          "pages": 5,
+          "cover": "./wonnugget/06-zelda-fujibayashi/images/page-01.webp",
+          "viewerUrl": "./wonnugget/06-zelda-fujibayashi/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/06-zelda-fujibayashi/video-notes.md",
+          "tags": [
+            "젤다의 전설",
+            "후지바야시 히데마로",
+            "오픈월드",
+            "야생의 숨결",
+            "왕국의 눈물"
+          ],
+          "summary": "문학 전공 비전공자였던 후지바야시 히데마로가 캡콤을 거쳐 닌텐도에 스카우트되고, 《시간의 오카리나》의 그림자를 깨며 '정답이 존재하지 않는 게임' 《야생의 숨결》·《왕국의 눈물》을 탄생시킨 여정."
+        },
+        {
+          "number": 7,
+          "slug": "07-re4-remake-courage",
+          "title": "전설적인 게임을 훌륭하게 리메이크한 용기",
+          "subtitle": "feat. 바이오하자드 4 리메이크 제작 비화 — 중압감을 넘어 본질로",
+          "videoTitle": "전설적인 게임을 훌륭하게 리메이크 할 수 있었던 이유 (feat. 바이오하자드4 리메이크 제작 비화)",
+          "videoUrl": "https://www.youtube.com/watch?v=cXGSxClYuAc",
+          "publishDate": "2023-04-15",
+          "duration": "09:45",
+          "views": 11368,
+          "likes": 248,
+          "category": "개발 비화·인물",
+          "popularTier": "🔥 1만+",
+          "pages": 5,
+          "cover": "./wonnugget/07-re4-remake-courage/images/page-01.webp",
+          "viewerUrl": "./wonnugget/07-re4-remake-courage/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/07-re4-remake-courage/video-notes.md",
+          "tags": [
+            "바이오하자드 4",
+            "리메이크",
+            "안보 야스히로",
+            "카도이 카즈노리",
+            "게임 디자인"
+          ],
+          "summary": "발매 2주 만에 400만 장을 돌파한 《바이오하자드 RE:4》. 처음엔 전설을 망칠까 두려워 맡기 싫어했던 안보 야스히로 디렉터와 개발진이 원작의 본질('플레이의 다양성')과 나이프 패링으로 걸작을 다시 써낸 비화."
+        },
+        {
+          "number": 8,
+          "slug": "08-sons-of-the-forest-outsider",
+          "title": "영화인이 숲속 생존 게임을 만들기까지",
+          "subtitle": "feat. 선즈 오브 더 포레스트 — 비전문가의 한계를 독창성으로 바꾼 전략",
+          "videoTitle": "미숙했던 개발사가 숲속에서 힐링하는 게임을 만들기까지(feat. 선즈 오브 더 포레스트)",
+          "videoUrl": "https://www.youtube.com/watch?v=EhKCGWx0EFA",
+          "publishDate": "2023-03-20",
+          "duration": "09:52",
+          "views": 2156,
+          "likes": 86,
+          "category": "개발 비화·인물",
+          "popularTier": "",
+          "pages": 4,
+          "cover": "./wonnugget/08-sons-of-the-forest-outsider/images/page-01.webp",
+          "viewerUrl": "./wonnugget/08-sons-of-the-forest-outsider/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/08-sons-of-the-forest-outsider/video-notes.md",
+          "tags": [
+            "선즈 오브 더 포레스트",
+            "더 포레스트",
+            "벤 팔콘",
+            "인디 게임",
+            "크로스오버"
+          ],
+          "summary": "영화 《300》 VFX 아티스트 출신 벤 팔콘이 소수 인원의 한계를 '불규칙함이 자연스러운 숲'과 '낮의 힐링·밤의 공포' 기획으로 돌파해 《더 포레스트》·《선즈 오브 더 포레스트》 대성공을 이룬 이야기."
+        },
+        {
+          "number": 9,
+          "slug": "09-endgame-content-meaning",
+          "title": "게임에서 엔드컨텐츠는 꼭 필요한가?",
+          "subtitle": "feat. 와일드스타·원신·반지의 제왕 온라인 — 소수의 열정과 다수의 재미 사이",
+          "videoTitle": "게임에서 엔드컨텐츠 의미, 꼭 필요한가? (feat. 레이드와 원신)",
+          "videoUrl": "https://www.youtube.com/watch?v=jVJywYNx-n4",
+          "publishDate": "2022-12-07",
+          "duration": "10:12",
+          "views": 4562,
+          "likes": 139,
+          "category": "게임 디자인",
+          "popularTier": "",
+          "pages": 5,
+          "cover": "./wonnugget/09-endgame-content-meaning/images/page-01.webp",
+          "viewerUrl": "./wonnugget/09-endgame-content-meaning/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/09-endgame-content-meaning/video-notes.md",
+          "tags": [
+            "엔드컨텐츠",
+            "레이드",
+            "와일드스타",
+            "원신",
+            "라이브 서비스"
+          ],
+          "summary": "너무 쉬워도, 너무 어려워도 흔들리는 엔드컨텐츠의 딜레마. 극악 레이드로 무너진 《와일드스타》, 과감히 고난도 추가를 포기한 《원신》, 그리고 '10% 미만 유저가 커뮤니티 글의 절반을 쓴다'는 《반지의 제왕 온라인》 개발진의 경고."
+        },
+        {
+          "number": 10,
+          "slug": "10-game-design-choice",
+          "title": "게임은 '선택'을 어떻게 이용하는가?",
+          "subtitle": "feat. 슬레이 더 스파이어·엘든링·디비니티2·디트로이트 — 흥미로운 선택의 설계",
+          "videoTitle": "게임은 '선택'을 어떻게 이용하는가? (feat. 선택을 이용한 게임디자인)",
+          "videoUrl": "https://www.youtube.com/watch?v=8F1WcC-Npcs",
+          "publishDate": "2022-11-28",
+          "duration": "08:44",
+          "views": 5128,
+          "likes": 164,
+          "category": "게임 디자인",
+          "popularTier": "",
+          "pages": 4,
+          "cover": "./wonnugget/10-game-design-choice/images/page-01.webp",
+          "viewerUrl": "./wonnugget/10-game-design-choice/",
+          "notesUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/10-game-design-choice/video-notes.md",
+          "tags": [
+            "선택과 트레이드오프",
+            "덱빌딩",
+            "슬레이 더 스파이어",
+            "엘든링",
+            "디비니티2"
+          ],
+          "summary": "시드 마이어의 명언 '게임은 흥미로운 선택의 연속이다'를 바탕으로, 《슬레이 더 스파이어》의 덱 구축, 《엘든링》의 스태미나 관리, 《디비니티: 오리지널 신 2》의 종족 트레이드오프, 《디트로이트: 비컴 휴먼》의 비선형 서사까지 선택의 미학을 분석한다."
         }
       ]
     },

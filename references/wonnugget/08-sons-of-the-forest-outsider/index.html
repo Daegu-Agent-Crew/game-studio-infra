@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>영화인이 숲속 생존 게임을 만들기까지 — 학습만화 (원너겟의 게임 인문학 #08)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9e2d4; --ink:#17202e; --muted:#5b6575; --bar:#f6f1e6; --line:#17202e;
+    --navy:#0d1b2e; --teal:#0e7c86; --cyan:#37d5e8; --orange:#f2762e; --amber:#ffb347;
+    --shadow:0 18px 50px rgba(10,20,35,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#070d18; --ink:#eef3f8; --muted:#9fb0c3; --bar:#0d1b2e; --line:#2b4258; --shadow:0 18px 50px rgba(0,0,0,.55); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    background-image:radial-gradient(rgba(20,40,60,.14) 1px, transparent 1.4px);
+    background-size:14px 14px;
+  }
+  button,a.btn{font-family:inherit; cursor:pointer; min-height:2.25rem; text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
+  .display{font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400}
+  .topbar{width:min(780px,100%); display:flex; align-items:center; gap:.45rem; padding:.55rem .8rem .35rem}
+  .topbar .chap{font-size:.82rem; font-weight:700; color:var(--muted); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .btn{
+    border:2px solid var(--line); background:var(--bar); color:var(--ink);
+    border-radius:999px; padding:.28rem .85rem; font-size:.84rem; font-weight:700;
+    box-shadow:2px 2px 0 var(--line); transition:transform .08s, box-shadow .08s; white-space:nowrap;
+  }
+  .btn:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--line)}
+  .btn.primary{background:var(--orange); color:#fff; border-color:#7a3410; box-shadow:2px 2px 0 #7a3410}
+  .btn:disabled{opacity:.35; cursor:default}
+  .progress{width:min(780px,100%); height:6px; padding:0 .8rem}
+  .progress .track{height:6px; border-radius:99px; background:rgba(90,110,135,.35); overflow:hidden}
+  .progress .fill{height:100%; width:14%; background:linear-gradient(90deg,var(--teal),var(--cyan),var(--orange)); border-radius:99px; transition:width .35s ease}
+  .stage{width:min(780px,100%); flex:1; display:flex; padding:.55rem .8rem .4rem; min-height:0}
+  .book{position:relative; flex:1; border-radius:14px; overflow:hidden; box-shadow:var(--shadow); border:3px solid #0a1626; background:var(--navy); min-height:min(74dvh, 920px)}
+  .page{
+    position:absolute; inset:0; display:none; flex-direction:column; gap:.75rem;
+    padding:1rem; overflow-y:auto; scrollbar-width:none;
+    background:linear-gradient(180deg, #10243a 0%, #0a1626 100%); color:#eef4f9;
+    animation:pageIn .24s ease;
+  }
+  .page::-webkit-scrollbar{display:none}
+  .page.active{display:flex}
+  @keyframes pageIn{from{opacity:0; transform:translateX(var(--slide,24px))} to{opacity:1; transform:none}}
+  .cover-box{margin:auto; width:100%; max-width:560px; text-align:center; display:flex; flex-direction:column; gap:.8rem; align-items:center; padding:.5rem .3rem}
+  .kicker{font-size:.74rem; letter-spacing:.2em; color:var(--cyan); font-weight:800; text-transform:uppercase}
+  .cover-title{margin:0; font-size:clamp(26px,5.6vw,40px); line-height:1.18; color:#fff}
+  .cover-sub{margin:0; font-size:.92rem; color:#bfd3e6; line-height:1.58}
+  .meta-row{display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center}
+  .meta-pill{font-size:.76rem; font-weight:800; padding:.22rem .65rem; border-radius:999px; background:rgba(55,213,232,.14); color:#d8f5ff; border:1px solid rgba(55,213,232,.35)}
+  .meta-pill.hot{background:rgba(242,118,46,.22); color:#ffd2b3; border-color:rgba(242,118,46,.55)}
+  .cover-thumb{width:min(280px,70%); border-radius:14px; border:3px solid var(--amber); box-shadow:0 16px 36px rgba(0,0,0,.45); cursor:pointer}
+  .doc-links{display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center}
+  .doc-link{color:#d8f5ff; text-decoration:none; font-size:.82rem; font-weight:700; padding:.42rem .9rem; border-radius:999px; border:1px solid rgba(55,213,232,.4); background:rgba(55,213,232,.12)}
+  .art-head{display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap}
+  .art-badge{font-size:.76rem; font-weight:800; color:var(--amber); padding:.2rem .65rem; border-radius:999px; background:rgba(255,179,71,.14); border:1px solid rgba(255,179,71,.4)}
+  .art-title{margin:0; font-size:1.03rem; font-weight:800; color:#fff}
+  .art-frame{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#07111e; border-radius:12px; border:2px solid rgba(55,213,232,.25); padding:.35rem; cursor:zoom-in}
+  .art-frame img{max-width:100%; max-height:min(66dvh, 740px); width:auto; height:auto; border-radius:8px; display:block}
+  .art-note{margin:0; font-size:.88rem; line-height:1.58; color:#d4e4f2; padding:.65rem .85rem; border-radius:10px; background:rgba(255,255,255,.06); border-left:3px solid var(--cyan)}
+  .end-card{margin:auto; width:100%; max-width:580px; background:rgba(255,255,255,.05); border:1px solid rgba(55,213,232,.3); border-radius:16px; padding:1.25rem; display:flex; flex-direction:column; gap:.85rem}
+  .end-card h2{margin:0; font-size:1.4rem; color:var(--amber)}
+  .end-card ul{margin:0; padding-left:1.2rem; display:flex; flex-direction:column; gap:.45rem; font-size:.9rem; line-height:1.55; color:#d9e8f5}
+  .navbar{width:min(780px,100%); display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.35rem .8rem .65rem}
+  .pager{font-size:.86rem; font-weight:800; color:var(--muted)}
+  .overlay{position:fixed; inset:0; background:rgba(4,10,18,.78); display:none; align-items:center; justify-content:center; padding:1rem; z-index:40}
+  .overlay.open{display:flex}
+  .toc-box{width:min(520px,100%); background:#0e1e33; color:#eef4f9; border:2px solid var(--cyan); border-radius:16px; padding:1rem; display:flex; flex-direction:column; gap:.75rem}
+  .toc-head{display:flex; justify-content:space-between; align-items:center}
+  .toc-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.5rem}
+  .toc-item{text-align:left; border:1px solid rgba(55,213,232,.3); background:rgba(255,255,255,.05); color:#eef4f9; border-radius:10px; padding:.55rem .7rem; font-size:.82rem; font-weight:700; cursor:pointer}
+  .toc-item.now{background:rgba(242,118,46,.22); border-color:var(--orange); color:#fff}
+  .lightbox{position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; padding:.8rem; z-index:50; cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="btn" href="../../">← 참고자료</a>
+    <div class="chap" id="chapLabel">표지 · 원너겟의 게임 인문학 #08</div>
+    <button class="btn" id="tocBtn" type="button">목차</button>
+  </header>
+  <div class="progress"><div class="track"><div class="fill" id="progFill"></div></div></div>
+
+  <main class="stage">
+    <section class="book" id="book">
+      <article class="page active" data-chap="표지 · 원너겟의 게임 인문학 #08">
+        <div class="cover-box">
+          <div class="kicker">WONNUGGET GAME HUMANITIES · EP.08</div>
+          <h1 class="display cover-title">영화인이 숲속 생존 게임을 만들기까지</h1>
+          <p class="cover-sub">feat. 선즈 오브 더 포레스트 — 비전문가의 한계를 독창성으로 바꾼 전략</p>
+          <div class="meta-row">
+            <span class="meta-pill">📂 개발 비화·인물</span>
+            <span class="meta-pill">👁 조회수 2.2천</span>
+            <span class="meta-pill">👍 86</span>
+            <span class="meta-pill">📅 2023-03-20 · 09:52</span>
+            
+          </div>
+          <img class="cover-thumb" src="./images/page-01.webp" alt="영화인이 숲속 생존 게임을 만들기까지 표지" data-go="2" />
+          <div class="doc-links">
+            <button class="btn primary" type="button" data-go="2">📖 만화책 읽기 (4p)</button>
+            <a class="doc-link" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/08-sons-of-the-forest-outsider/video-notes.md" target="_blank" rel="noopener">📝 영상 노트</a>
+            <a class="doc-link" href="https://www.youtube.com/watch?v=EhKCGWx0EFA" target="_blank" rel="noopener">▶ 원본 영상</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="page" data-chap="1/4 · 도입 · 첫날 200만 장 신화의 주역은 영화인">
+        <div class="art-head">
+          <span class="art-badge">PAGE 01</span>
+          <h2 class="art-title">도입 · 첫날 200만 장 신화의 주역은 영화인</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-01.webp">
+          <img src="./images/page-01.webp" alt="도입 · 첫날 200만 장 신화의 주역은 영화인" />
+        </div>
+        <p class="art-note">《선즈 오브 더 포레스트》로 얼리액세스 첫날 200만 장을 기록한 벤 팔콘. 그는 원래 영화 《300》과 《월드 트레이드 센터》에 참여한 VFX 아티스트였다.</p>
+      </article>
+      <article class="page" data-chap="2/4 · 전략 · 건물은 티가 나지만 숲은 자연스럽다">
+        <div class="art-head">
+          <span class="art-badge">PAGE 02</span>
+          <h2 class="art-title">전략 · 건물은 티가 나지만 숲은 자연스럽다</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-02.webp">
+          <img src="./images/page-02.webp" alt="전략 · 건물은 티가 나지만 숲은 자연스럽다" loading="lazy" />
+        </div>
+        <p class="art-note">모바일 《엔드나이트》로 자신감을 얻은 소규모 팀은 리소스 한계를 영리하게 돌파하고자, 불규칙하게 배치할수록 오히려 사실적인 &#x27;숲&#x27;을 오픈월드 무대로 택했다.</p>
+      </article>
+      <article class="page" data-chap="3/4 · 완성 · 프로토타입으로 동료를 설득하다">
+        <div class="art-head">
+          <span class="art-badge">PAGE 03</span>
+          <h2 class="art-title">완성 · 프로토타입으로 동료를 설득하다</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-03.webp">
+          <img src="./images/page-03.webp" alt="완성 · 프로토타입으로 동료를 설득하다" loading="lazy" />
+        </div>
+        <p class="art-note">낮의 동화 같은 숲과 밤의 극한 생존 공포가 공존하는 프로토타입으로 영화계 동료들을 영입했고, 4년 얼리액세스 끝에 《더 포레스트》 500만 장을 이뤄냈다.</p>
+      </article>
+      <article class="page" data-chap="4/4 · 인문학 포인트 · 낯선 경력은 가장 강력한 자산">
+        <div class="art-head">
+          <span class="art-badge">PAGE 04</span>
+          <h2 class="art-title">인문학 포인트 · 낯선 경력은 가장 강력한 자산</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-04.webp">
+          <img src="./images/page-04.webp" alt="인문학 포인트 · 낯선 경력은 가장 강력한 자산" loading="lazy" />
+        </div>
+        <p class="art-note">토비 폭스(음악), 미야모토 시게루(산업디자인), 켄 레빈(각본)처럼 다른 분야에서 쌓은 시선과 경험이 오히려 게임사를 바꾸는 독창적 강점이 된다.</p>
+      </article>
+
+      <article class="page" data-chap="마무리 · 핵심 정리">
+        <div class="end-card">
+          <h2 class="display">핵심 인사이트 정리</h2>
+          <ul>
+            <li>《선즈 오브 더 포레스트》 얼리액세스 첫날 200만 장을 기록한 엔드나이트 게임즈 창업자 벤 팔콘은 원래 영화 《300》·《월드 트레이드 센터》 VFX 아티스트 출신이었다.</li>
+            <li>2010년 영화계 동료와 창업해 모바일 게임 《엔드나이트》로 자신감을 얻은 뒤, 소수 인원으로 오픈월드를 구현하기 위해 정교한 건물 대신 불규칙 배치가 자연스러운 &#x27;숲&#x27;을 무대로 선택했다.</li>
+            <li>낮에는 디즈니 애니메이션처럼 평화롭고 밤에는 식인종·돌연변이의 공포가 덮치는 극적인 대비를 프로토타입으로 증명해 영화계 동료들을 영입했고, 4년 얼리액세스 끝에 《더 포레스트》 500만 장을 달성했다.</li>
+            <li>인문학 포인트: 음악가 토비 폭스(언더테일), 산업디자인 미야모토 시게루, 각본가 켄 레빈(바이오쇼크)처럼 타 분야 경험은 약점이 아니라 독창적 강점이 된다.</li>
+          </ul>
+          <div class="doc-links" style="justify-content:flex-start">
+            <a class="btn primary" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/08-sons-of-the-forest-outsider/video-notes.md" target="_blank" rel="noopener">📝 전체 영상 노트 보기</a>
+            <a class="doc-link" href="https://www.youtube.com/watch?v=EhKCGWx0EFA" target="_blank" rel="noopener">▶ 유튜브 원본 영상</a>
+            <button class="btn" type="button" data-go="1">↺ 처음으로</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <nav class="navbar">
+    <button class="btn" id="prevBtn" type="button">← 이전</button>
+    <div class="pager"><span id="curPage">1</span> / <span id="totPage">6</span></div>
+    <button class="btn primary" id="nextBtn" type="button">다음 →</button>
+  </nav>
+
+  <div class="overlay" id="overlay">
+    <div class="toc-box">
+      <div class="toc-head">
+        <strong>📖 목차 (클릭하여 이동)</strong>
+        <button class="btn" id="closeToc" type="button">닫기</button>
+      </div>
+      <div class="toc-grid" id="tocGrid">
+        <button class="toc-item" type="button" data-go="1">표지 · 시작하기</button>
+        <button class="toc-item" type="button" data-go="2">P1 · 영화 VFX 아티스트의 뜻밖의 도전</button>
+        <button class="toc-item" type="button" data-go="3">P2 · 소수 인원의 한계를 돌파한 &#x27;숲&#x27;</button>
+        <button class="toc-item" type="button" data-go="4">P3 · 낮의 힐링과 밤의 공포, 500만 장 신화</button>
+        <button class="toc-item" type="button" data-go="5">P4 · 타 분야 경험이 만드는 독창적 무기</button>
+        <button class="toc-item" type="button" data-go="6">마무리 · 핵심 정리</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="확대 보기" /></div>
+
+<script>
+(function(){
+  var book = document.getElementById('book');
+  var pages = Array.prototype.slice.call(book.querySelectorAll('.page'));
+  var total = pages.length;
+  var cur = 0;
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var curPage = document.getElementById('curPage');
+  var totPage = document.getElementById('totPage');
+  var chapLabel = document.getElementById('chapLabel');
+  var progFill = document.getElementById('progFill');
+  var overlay = document.getElementById('overlay');
+  var gridBtns = Array.prototype.slice.call(document.querySelectorAll('#tocGrid .toc-item'));
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  totPage.textContent = total;
+
+  function render(dir){
+    pages.forEach(function(p, i){
+      var on = i === cur;
+      if (on) p.style.setProperty('--slide', (dir < 0 ? '-26px' : '26px'));
+      p.classList.toggle('active', on);
+      if (on) p.scrollTop = 0;
+    });
+    curPage.textContent = cur + 1;
+    chapLabel.textContent = pages[cur].getAttribute('data-chap') || '';
+    progFill.style.width = ((cur + 1) / total * 100) + '%';
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === total - 1;
+    nextBtn.textContent = cur === total - 2 ? '마지막 →' : '다음 →';
+    gridBtns.forEach(function(b, i){ b.classList.toggle('now', i === cur); });
+  }
+  function go(i){
+    var next = Math.max(0, Math.min(total - 1, i));
+    if (next === cur) { render(1); return; }
+    var dir = next > cur ? 1 : -1;
+    cur = next;
+    render(dir);
+  }
+  prevBtn.addEventListener('click', function(){ go(cur - 1); });
+  nextBtn.addEventListener('click', function(){ go(cur + 1); });
+  document.querySelectorAll('[data-go]').forEach(function(el){
+    el.addEventListener('click', function(){
+      go(parseInt(el.getAttribute('data-go'), 10) - 1);
+      overlay.classList.remove('open');
+    });
+  });
+  document.querySelectorAll('[data-zoom]').forEach(function(el){
+    el.addEventListener('click', function(){
+      lightboxImg.src = el.getAttribute('data-zoom');
+      lightbox.classList.add('open');
+    });
+  });
+  lightbox.addEventListener('click', function(){ lightbox.classList.remove('open'); });
+  document.getElementById('tocBtn').addEventListener('click', function(){ overlay.classList.add('open'); });
+  document.getElementById('closeToc').addEventListener('click', function(){ overlay.classList.remove('open'); });
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.classList.remove('open'); });
+  document.addEventListener('keydown', function(e){
+    if (lightbox.classList.contains('open')){ if (e.key === 'Escape') lightbox.classList.remove('open'); return; }
+    if (overlay.classList.contains('open')){ if (e.key === 'Escape') overlay.classList.remove('open'); return; }
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(total - 1);
+  });
+  var startX = null, startY = null;
+  book.addEventListener('touchstart', function(e){ var t = e.changedTouches[0]; startX = t.clientX; startY = t.clientY; }, {passive:true});
+  book.addEventListener('touchend', function(e){
+    if (startX === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - startX, dy = t.clientY - startY;
+    startX = startY = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4){ go(dx < 0 ? cur + 1 : cur - 1); }
+  }, {passive:true});
+  render(1);
+})();
+</script>
+</body>
+</html>
