@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>게임 밸런스를 맞추기 어려운 이유 — 학습만화 (원너겟의 게임 인문학 #25)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9e2d4; --ink:#17202e; --muted:#5b6575; --bar:#f6f1e6; --line:#17202e;
+    --navy:#0d1b2e; --teal:#0e7c86; --cyan:#37d5e8; --orange:#f2762e; --amber:#ffb347;
+    --shadow:0 18px 50px rgba(10,20,35,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#070d18; --ink:#eef3f8; --muted:#9fb0c3; --bar:#0d1b2e; --line:#2b4258; --shadow:0 18px 50px rgba(0,0,0,.55); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    background-image:radial-gradient(rgba(20,40,60,.14) 1px, transparent 1.4px);
+    background-size:14px 14px;
+  }
+  button,a.btn{font-family:inherit; cursor:pointer; min-height:2.25rem; text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
+  .display{font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400}
+  .topbar{width:min(780px,100%); display:flex; align-items:center; gap:.45rem; padding:.55rem .8rem .35rem}
+  .topbar .chap{font-size:.82rem; font-weight:700; color:var(--muted); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .btn{
+    border:2px solid var(--line); background:var(--bar); color:var(--ink);
+    border-radius:999px; padding:.28rem .85rem; font-size:.84rem; font-weight:700;
+    box-shadow:2px 2px 0 var(--line); transition:transform .08s, box-shadow .08s; white-space:nowrap;
+  }
+  .btn:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--line)}
+  .btn.primary{background:var(--orange); color:#fff; border-color:#7a3410; box-shadow:2px 2px 0 #7a3410}
+  .btn:disabled{opacity:.35; cursor:default}
+  .progress{width:min(780px,100%); height:6px; padding:0 .8rem}
+  .progress .track{height:6px; border-radius:99px; background:rgba(90,110,135,.35); overflow:hidden}
+  .progress .fill{height:100%; width:14%; background:linear-gradient(90deg,var(--teal),var(--cyan),var(--orange)); border-radius:99px; transition:width .35s ease}
+  .stage{width:min(780px,100%); flex:1; display:flex; padding:.55rem .8rem .4rem; min-height:0}
+  .book{position:relative; flex:1; border-radius:14px; overflow:hidden; box-shadow:var(--shadow); border:3px solid #0a1626; background:var(--navy); min-height:min(74dvh, 920px)}
+  .page{
+    position:absolute; inset:0; display:none; flex-direction:column; gap:.75rem;
+    padding:1rem; overflow-y:auto; scrollbar-width:none;
+    background:linear-gradient(180deg, #10243a 0%, #0a1626 100%); color:#eef4f9;
+    animation:pageIn .24s ease;
+  }
+  .page::-webkit-scrollbar{display:none}
+  .page.active{display:flex}
+  @keyframes pageIn{from{opacity:0; transform:translateX(var(--slide,24px))} to{opacity:1; transform:none}}
+  .cover-box{margin:auto; width:100%; max-width:560px; text-align:center; display:flex; flex-direction:column; gap:.8rem; align-items:center; padding:.5rem .3rem}
+  .kicker{font-size:.74rem; letter-spacing:.2em; color:var(--cyan); font-weight:800; text-transform:uppercase}
+  .cover-title{margin:0; font-size:clamp(26px,5.6vw,40px); line-height:1.18; color:#fff}
+  .cover-sub{margin:0; font-size:.92rem; color:#bfd3e6; line-height:1.58}
+  .meta-row{display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center}
+  .meta-pill{font-size:.76rem; font-weight:800; padding:.22rem .65rem; border-radius:999px; background:rgba(55,213,232,.14); color:#d8f5ff; border:1px solid rgba(55,213,232,.35)}
+  .meta-pill.hot{background:rgba(242,118,46,.22); color:#ffd2b3; border-color:rgba(242,118,46,.55)}
+  .cover-thumb{width:min(280px,70%); border-radius:14px; border:3px solid var(--amber); box-shadow:0 16px 36px rgba(0,0,0,.45); cursor:pointer}
+  .doc-links{display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center}
+  .doc-link{color:#d8f5ff; text-decoration:none; font-size:.82rem; font-weight:700; padding:.42rem .9rem; border-radius:999px; border:1px solid rgba(55,213,232,.4); background:rgba(55,213,232,.12)}
+  .art-head{display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap}
+  .art-badge{font-size:.76rem; font-weight:800; color:var(--amber); padding:.2rem .65rem; border-radius:999px; background:rgba(255,179,71,.14); border:1px solid rgba(255,179,71,.4)}
+  .art-title{margin:0; font-size:1.03rem; font-weight:800; color:#fff}
+  .art-frame{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#07111e; border-radius:12px; border:2px solid rgba(55,213,232,.25); padding:.35rem; cursor:zoom-in}
+  .art-frame img{max-width:100%; max-height:min(66dvh, 740px); width:auto; height:auto; border-radius:8px; display:block}
+  .art-note{margin:0; font-size:.88rem; line-height:1.58; color:#d4e4f2; padding:.65rem .85rem; border-radius:10px; background:rgba(255,255,255,.06); border-left:3px solid var(--cyan)}
+  .end-card{margin:auto; width:100%; max-width:580px; background:rgba(255,255,255,.05); border:1px solid rgba(55,213,232,.3); border-radius:16px; padding:1.25rem; display:flex; flex-direction:column; gap:.85rem}
+  .end-card h2{margin:0; font-size:1.4rem; color:var(--amber)}
+  .end-card ul{margin:0; padding-left:1.2rem; display:flex; flex-direction:column; gap:.45rem; font-size:.9rem; line-height:1.55; color:#d9e8f5}
+  .navbar{width:min(780px,100%); display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.35rem .8rem .65rem}
+  .pager{font-size:.86rem; font-weight:800; color:var(--muted)}
+  .overlay{position:fixed; inset:0; background:rgba(4,10,18,.78); display:none; align-items:center; justify-content:center; padding:1rem; z-index:40}
+  .overlay.open{display:flex}
+  .toc-box{width:min(520px,100%); background:#0e1e33; color:#eef4f9; border:2px solid var(--cyan); border-radius:16px; padding:1rem; display:flex; flex-direction:column; gap:.75rem}
+  .toc-head{display:flex; justify-content:space-between; align-items:center}
+  .toc-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.5rem}
+  .toc-item{text-align:left; border:1px solid rgba(55,213,232,.3); background:rgba(255,255,255,.05); color:#eef4f9; border-radius:10px; padding:.55rem .7rem; font-size:.82rem; font-weight:700; cursor:pointer}
+  .toc-item.now{background:rgba(242,118,46,.22); border-color:var(--orange); color:#fff}
+  .lightbox{position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; padding:.8rem; z-index:50; cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="btn" href="../../">← 참고자료</a>
+    <div class="chap" id="chapLabel">표지 · 원너겟의 게임 인문학 #25</div>
+    <button class="btn" id="tocBtn" type="button">목차</button>
+  </header>
+  <div class="progress"><div class="track"><div class="fill" id="progFill"></div></div></div>
+
+  <main class="stage">
+    <section class="book" id="book">
+      <article class="page active" data-chap="표지 · 원너겟의 게임 인문학 #25">
+        <div class="cover-box">
+          <div class="kicker">WONNUGGET GAME HUMANITIES · EP.25</div>
+          <h1 class="display cover-title">게임 밸런스를 맞추기 어려운 이유</h1>
+          <p class="cover-sub">feat. 밸런스망겜 — 기니피그 vs 인간, 맵·시간·상성 변수, 그리고 완벽을 향한 노력</p>
+          <div class="meta-row">
+            <span class="meta-pill">📂 게임 디자인</span>
+            <span class="meta-pill">👁 조회수 7.7천</span>
+            <span class="meta-pill">👍 191</span>
+            <span class="meta-pill">📅 2022-03-26 · 10:58</span>
+            
+          </div>
+          <img class="cover-thumb" src="./images/page-01.webp" alt="게임 밸런스를 맞추기 어려운 이유 표지" data-go="2" />
+          <div class="doc-links">
+            <button class="btn primary" type="button" data-go="2">📖 만화책 읽기 (5p)</button>
+            <a class="doc-link" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/25-why-game-balance-hard/video-notes.md" target="_blank" rel="noopener">📝 영상 노트</a>
+            <a class="doc-link" href="https://www.youtube.com/watch?v=wsUtDufJxlc" target="_blank" rel="noopener">▶ 원본 영상</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="page" data-chap="1/5 · 도입 · &#x27;이게 여기서 왜 져?!&#x27; 밸런스 망겜의 분노">
+        <div class="art-head">
+          <span class="art-badge">PAGE 01</span>
+          <h2 class="art-title">도입 · &#x27;이게 여기서 왜 져?!&#x27; 밸런스 망겜의 분노</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-01.webp">
+          <img src="./images/page-01.webp" alt="도입 · &#x27;이게 여기서 왜 져?!&#x27; 밸런스 망겜의 분노" />
+        </div>
+        <p class="art-note">스킬·능력치·장비·맵 등 수많은 구성 요소가 가치를 잃지 않도록 균형을 잡는 것이 밸런스다. 균형이 무너지면 유저들은 불합리함을 느끼고 게임을 떠나게 된다.</p>
+      </article>
+      <article class="page" data-chap="2/5 · 기니피그 vs 인간 · 변수 4개만 넣어도 뒤집히는 승부">
+        <div class="art-head">
+          <span class="art-badge">PAGE 02</span>
+          <h2 class="art-title">기니피그 vs 인간 · 변수 4개만 넣어도 뒤집히는 승부</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-02.webp">
+          <img src="./images/page-02.webp" alt="기니피그 vs 인간 · 변수 4개만 넣어도 뒤집히는 승부" loading="lazy" />
+        </div>
+        <p class="art-note">DPS가 똑같이 1인 기니피그와 인간도 체력 15를 넣으면 인간이 15초 만에 이기고, 시작 즉시 발동하는 쿨타임 스킬을 적용하면 기니피그가 11초 만에 역전승하며 결과가 완전히 뒤집힌다.</p>
+      </article>
+      <article class="page" data-chap="3/5 · 숫자 너머의 변수 · 맵 구조·스킬·그리고 &#x27;시간&#x27;">
+        <div class="art-head">
+          <span class="art-badge">PAGE 03</span>
+          <h2 class="art-title">숫자 너머의 변수 · 맵 구조·스킬·그리고 &#x27;시간&#x27;</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-03.webp">
+          <img src="./images/page-03.webp" alt="숫자 너머의 변수 · 맵 구조·스킬·그리고 &#x27;시간&#x27;" loading="lazy" />
+        </div>
+        <p class="art-note">거점 진입로가 좁은 맵 구조, 벽을 넘는 이동기, 골드 획득·유닛 생산·파밍 속도 같은 &#x27;시간&#x27; 변수까지 얽혀 있어 수치 단 1만 바꿔도 게임 전체가 크게 요동친다.</p>
+      </article>
+      <article class="page" data-chap="4/5 · 상성과 대전 구조 · 100:0 가위바위보는 왜 안 될까?">
+        <div class="art-head">
+          <span class="art-badge">PAGE 04</span>
+          <h2 class="art-title">상성과 대전 구조 · 100:0 가위바위보는 왜 안 될까?</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-04.webp">
+          <img src="./images/page-04.webp" alt="상성과 대전 구조 · 100:0 가위바위보는 왜 안 될까?" loading="lazy" />
+        </div>
+        <p class="art-note">카운터 설계는 다양성을 주지만, 가위바위보처럼 이길 확률이 0인 절대 상성은 금물이다. 1:1 대전은 상성에 취약하지만 팀전은 탱·딜·CC 서포팅 조합으로 약점을 보완한다.</p>
+      </article>
+      <article class="page" data-chap="5/5 · 인문학 포인트 · 완벽할 수 없기에 계속되는 위대한 노력">
+        <div class="art-head">
+          <span class="art-badge">PAGE 05</span>
+          <h2 class="art-title">인문학 포인트 · 완벽할 수 없기에 계속되는 위대한 노력</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-05.webp">
+          <img src="./images/page-05.webp" alt="인문학 포인트 · 완벽할 수 없기에 계속되는 위대한 노력" loading="lazy" />
+        </div>
+        <p class="art-note">현실적으로 완벽한 게임 밸런스는 불가능하다. 그럼에도 오늘도 욕을 먹어가며 너프·버프와 시스템 개편을 이어가는 개발자들의 끝없는 노력이 게임을 살아 움직이게 한다.</p>
+      </article>
+
+      <article class="page" data-chap="마무리 · 핵심 정리">
+        <div class="end-card">
+          <h2 class="display">핵심 인사이트 정리</h2>
+          <ul>
+            <li>기니피그 vs 인간 실험: 초당 데미지(DPS)가 1로 같아도 체력 15를 넣으면 인간이 15초 만에 이기고(기니피그 20초), 시작 즉시 스킬 발동 쿨타임을 넣으면 기니피그가 11초 만에 역전한다. 변수 4개만으로 결과가 완전히 뒤집힌다.</li>
+            <li>숫자 너머의 결정적 변수들: 오버워치 하나무라·아이헨발데 같은 좁은 진입로 맵 구조, 벽 넘기·비행·CC기 같은 스킬 구조, 그리고 롤 골드·스타 유닛·이터널 리턴 파밍 속도 같은 &#x27;시간&#x27; 변수가 승패를 크게 좌우한다.</li>
+            <li>상성과 대전 구조의 함정: 100:0으로 확정 패배하는 가위바위보식 절대 상성은 게임의 다양성과 노력의 가치를 망가뜨린다. 1:1 대전은 상성에 취약하지만, 팀 단위 전투는 역할 보완과 수많은 경우의 수로 이를 완화한다.</li>
+            <li>인문학 포인트: 수많은 변수가 얽힌 게임의 완벽한 밸런스는 현실적으로 불가능하다. 그럼에도 욕을 먹으면서까지 패치와 조정을 멈추지 않는 &#x27;완벽을 향한 끝없는 노력&#x27; 자체가 게임 디자인의 매력이다.</li>
+          </ul>
+          <div class="doc-links" style="justify-content:flex-start">
+            <a class="btn primary" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/25-why-game-balance-hard/video-notes.md" target="_blank" rel="noopener">📝 전체 영상 노트 보기</a>
+            <a class="doc-link" href="https://www.youtube.com/watch?v=wsUtDufJxlc" target="_blank" rel="noopener">▶ 유튜브 원본 영상</a>
+            <button class="btn" type="button" data-go="1">↺ 처음으로</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <nav class="navbar">
+    <button class="btn" id="prevBtn" type="button">← 이전</button>
+    <div class="pager"><span id="curPage">1</span> / <span id="totPage">7</span></div>
+    <button class="btn primary" id="nextBtn" type="button">다음 →</button>
+  </nav>
+
+  <div class="overlay" id="overlay">
+    <div class="toc-box">
+      <div class="toc-head">
+        <strong>📖 목차 (클릭하여 이동)</strong>
+        <button class="btn" id="closeToc" type="button">닫기</button>
+      </div>
+      <div class="toc-grid" id="tocGrid">
+        <button class="toc-item" type="button" data-go="1">표지 · 시작하기</button>
+        <button class="toc-item" type="button" data-go="2">P1 · 밸런스의 중요성과 무너질 때의 분노</button>
+        <button class="toc-item" type="button" data-go="3">P2 · 기니피그 vs 인간: 4개 변수의 나비효과</button>
+        <button class="toc-item" type="button" data-go="4">P3 · 맵 구조·스킬·시간이라는 거대한 변수</button>
+        <button class="toc-item" type="button" data-go="5">P4 · 100:0 상성의 함정과 1:1 vs 팀전</button>
+        <button class="toc-item" type="button" data-go="6">P5 · 완벽할 수 없기에 빛나는 밸런싱 노력</button>
+        <button class="toc-item" type="button" data-go="7">마무리 · 핵심 정리</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="확대 보기" /></div>
+
+<script>
+(function(){
+  var book = document.getElementById('book');
+  var pages = Array.prototype.slice.call(book.querySelectorAll('.page'));
+  var total = pages.length;
+  var cur = 0;
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var curPage = document.getElementById('curPage');
+  var totPage = document.getElementById('totPage');
+  var chapLabel = document.getElementById('chapLabel');
+  var progFill = document.getElementById('progFill');
+  var overlay = document.getElementById('overlay');
+  var gridBtns = Array.prototype.slice.call(document.querySelectorAll('#tocGrid .toc-item'));
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  totPage.textContent = total;
+
+  function render(dir){
+    pages.forEach(function(p, i){
+      var on = i === cur;
+      if (on) p.style.setProperty('--slide', (dir < 0 ? '-26px' : '26px'));
+      p.classList.toggle('active', on);
+      if (on) p.scrollTop = 0;
+    });
+    curPage.textContent = cur + 1;
+    chapLabel.textContent = pages[cur].getAttribute('data-chap') || '';
+    progFill.style.width = ((cur + 1) / total * 100) + '%';
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === total - 1;
+    nextBtn.textContent = cur === total - 2 ? '마지막 →' : '다음 →';
+    gridBtns.forEach(function(b, i){ b.classList.toggle('now', i === cur); });
+  }
+  function go(i){
+    var next = Math.max(0, Math.min(total - 1, i));
+    if (next === cur) { render(1); return; }
+    var dir = next > cur ? 1 : -1;
+    cur = next;
+    render(dir);
+  }
+  prevBtn.addEventListener('click', function(){ go(cur - 1); });
+  nextBtn.addEventListener('click', function(){ go(cur + 1); });
+  document.querySelectorAll('[data-go]').forEach(function(el){
+    el.addEventListener('click', function(){
+      go(parseInt(el.getAttribute('data-go'), 10) - 1);
+      overlay.classList.remove('open');
+    });
+  });
+  document.querySelectorAll('[data-zoom]').forEach(function(el){
+    el.addEventListener('click', function(){
+      lightboxImg.src = el.getAttribute('data-zoom');
+      lightbox.classList.add('open');
+    });
+  });
+  lightbox.addEventListener('click', function(){ lightbox.classList.remove('open'); });
+  document.getElementById('tocBtn').addEventListener('click', function(){ overlay.classList.add('open'); });
+  document.getElementById('closeToc').addEventListener('click', function(){ overlay.classList.remove('open'); });
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.classList.remove('open'); });
+  document.addEventListener('keydown', function(e){
+    if (lightbox.classList.contains('open')){ if (e.key === 'Escape') lightbox.classList.remove('open'); return; }
+    if (overlay.classList.contains('open')){ if (e.key === 'Escape') overlay.classList.remove('open'); return; }
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(total - 1);
+  });
+  var startX = null, startY = null;
+  book.addEventListener('touchstart', function(e){ var t = e.changedTouches[0]; startX = t.clientX; startY = t.clientY; }, {passive:true});
+  book.addEventListener('touchend', function(e){
+    if (startX === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - startX, dy = t.clientY - startY;
+    startX = startY = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4){ go(dx < 0 ? cur + 1 : cur - 1); }
+  }, {passive:true});
+  render(1);
+})();
+</script>
+</body>
+</html>

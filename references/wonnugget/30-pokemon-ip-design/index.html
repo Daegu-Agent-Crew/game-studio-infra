@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>똥같이 만들어도 항상 잘 팔리는 게임디자인 — 학습만화 (원너겟의 게임 인문학 #30)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9e2d4; --ink:#17202e; --muted:#5b6575; --bar:#f6f1e6; --line:#17202e;
+    --navy:#0d1b2e; --teal:#0e7c86; --cyan:#37d5e8; --orange:#f2762e; --amber:#ffb347;
+    --shadow:0 18px 50px rgba(10,20,35,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#070d18; --ink:#eef3f8; --muted:#9fb0c3; --bar:#0d1b2e; --line:#2b4258; --shadow:0 18px 50px rgba(0,0,0,.55); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    background-image:radial-gradient(rgba(20,40,60,.14) 1px, transparent 1.4px);
+    background-size:14px 14px;
+  }
+  button,a.btn{font-family:inherit; cursor:pointer; min-height:2.25rem; text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
+  .display{font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400}
+  .topbar{width:min(780px,100%); display:flex; align-items:center; gap:.45rem; padding:.55rem .8rem .35rem}
+  .topbar .chap{font-size:.82rem; font-weight:700; color:var(--muted); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .btn{
+    border:2px solid var(--line); background:var(--bar); color:var(--ink);
+    border-radius:999px; padding:.28rem .85rem; font-size:.84rem; font-weight:700;
+    box-shadow:2px 2px 0 var(--line); transition:transform .08s, box-shadow .08s; white-space:nowrap;
+  }
+  .btn:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--line)}
+  .btn.primary{background:var(--orange); color:#fff; border-color:#7a3410; box-shadow:2px 2px 0 #7a3410}
+  .btn:disabled{opacity:.35; cursor:default}
+  .progress{width:min(780px,100%); height:6px; padding:0 .8rem}
+  .progress .track{height:6px; border-radius:99px; background:rgba(90,110,135,.35); overflow:hidden}
+  .progress .fill{height:100%; width:14%; background:linear-gradient(90deg,var(--teal),var(--cyan),var(--orange)); border-radius:99px; transition:width .35s ease}
+  .stage{width:min(780px,100%); flex:1; display:flex; padding:.55rem .8rem .4rem; min-height:0}
+  .book{position:relative; flex:1; border-radius:14px; overflow:hidden; box-shadow:var(--shadow); border:3px solid #0a1626; background:var(--navy); min-height:min(74dvh, 920px)}
+  .page{
+    position:absolute; inset:0; display:none; flex-direction:column; gap:.75rem;
+    padding:1rem; overflow-y:auto; scrollbar-width:none;
+    background:linear-gradient(180deg, #10243a 0%, #0a1626 100%); color:#eef4f9;
+    animation:pageIn .24s ease;
+  }
+  .page::-webkit-scrollbar{display:none}
+  .page.active{display:flex}
+  @keyframes pageIn{from{opacity:0; transform:translateX(var(--slide,24px))} to{opacity:1; transform:none}}
+  .cover-box{margin:auto; width:100%; max-width:560px; text-align:center; display:flex; flex-direction:column; gap:.8rem; align-items:center; padding:.5rem .3rem}
+  .kicker{font-size:.74rem; letter-spacing:.2em; color:var(--cyan); font-weight:800; text-transform:uppercase}
+  .cover-title{margin:0; font-size:clamp(26px,5.6vw,40px); line-height:1.18; color:#fff}
+  .cover-sub{margin:0; font-size:.92rem; color:#bfd3e6; line-height:1.58}
+  .meta-row{display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center}
+  .meta-pill{font-size:.76rem; font-weight:800; padding:.22rem .65rem; border-radius:999px; background:rgba(55,213,232,.14); color:#d8f5ff; border:1px solid rgba(55,213,232,.35)}
+  .meta-pill.hot{background:rgba(242,118,46,.22); color:#ffd2b3; border-color:rgba(242,118,46,.55)}
+  .cover-thumb{width:min(280px,70%); border-radius:14px; border:3px solid var(--amber); box-shadow:0 16px 36px rgba(0,0,0,.45); cursor:pointer}
+  .doc-links{display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center}
+  .doc-link{color:#d8f5ff; text-decoration:none; font-size:.82rem; font-weight:700; padding:.42rem .9rem; border-radius:999px; border:1px solid rgba(55,213,232,.4); background:rgba(55,213,232,.12)}
+  .art-head{display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap}
+  .art-badge{font-size:.76rem; font-weight:800; color:var(--amber); padding:.2rem .65rem; border-radius:999px; background:rgba(255,179,71,.14); border:1px solid rgba(255,179,71,.4)}
+  .art-title{margin:0; font-size:1.03rem; font-weight:800; color:#fff}
+  .art-frame{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#07111e; border-radius:12px; border:2px solid rgba(55,213,232,.25); padding:.35rem; cursor:zoom-in}
+  .art-frame img{max-width:100%; max-height:min(66dvh, 740px); width:auto; height:auto; border-radius:8px; display:block}
+  .art-note{margin:0; font-size:.88rem; line-height:1.58; color:#d4e4f2; padding:.65rem .85rem; border-radius:10px; background:rgba(255,255,255,.06); border-left:3px solid var(--cyan)}
+  .end-card{margin:auto; width:100%; max-width:580px; background:rgba(255,255,255,.05); border:1px solid rgba(55,213,232,.3); border-radius:16px; padding:1.25rem; display:flex; flex-direction:column; gap:.85rem}
+  .end-card h2{margin:0; font-size:1.4rem; color:var(--amber)}
+  .end-card ul{margin:0; padding-left:1.2rem; display:flex; flex-direction:column; gap:.45rem; font-size:.9rem; line-height:1.55; color:#d9e8f5}
+  .navbar{width:min(780px,100%); display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.35rem .8rem .65rem}
+  .pager{font-size:.86rem; font-weight:800; color:var(--muted)}
+  .overlay{position:fixed; inset:0; background:rgba(4,10,18,.78); display:none; align-items:center; justify-content:center; padding:1rem; z-index:40}
+  .overlay.open{display:flex}
+  .toc-box{width:min(520px,100%); background:#0e1e33; color:#eef4f9; border:2px solid var(--cyan); border-radius:16px; padding:1rem; display:flex; flex-direction:column; gap:.75rem}
+  .toc-head{display:flex; justify-content:space-between; align-items:center}
+  .toc-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.5rem}
+  .toc-item{text-align:left; border:1px solid rgba(55,213,232,.3); background:rgba(255,255,255,.05); color:#eef4f9; border-radius:10px; padding:.55rem .7rem; font-size:.82rem; font-weight:700; cursor:pointer}
+  .toc-item.now{background:rgba(242,118,46,.22); border-color:var(--orange); color:#fff}
+  .lightbox{position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; padding:.8rem; z-index:50; cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="btn" href="../../">← 참고자료</a>
+    <div class="chap" id="chapLabel">표지 · 원너겟의 게임 인문학 #30</div>
+    <button class="btn" id="tocBtn" type="button">목차</button>
+  </header>
+  <div class="progress"><div class="track"><div class="fill" id="progFill"></div></div></div>
+
+  <main class="stage">
+    <section class="book" id="book">
+      <article class="page active" data-chap="표지 · 원너겟의 게임 인문학 #30">
+        <div class="cover-box">
+          <div class="kicker">WONNUGGET GAME HUMANITIES · EP.30</div>
+          <h1 class="display cover-title">똥같이 만들어도 항상 잘 팔리는 게임디자인</h1>
+          <p class="cover-sub">feat. 포켓몬의 IP 파워 — 완벽한 기본 설계와 멈춰버린 진화</p>
+          <div class="meta-row">
+            <span class="meta-pill">📂 게임 디자인</span>
+            <span class="meta-pill">👁 조회수 4.8천</span>
+            <span class="meta-pill">👍 138</span>
+            <span class="meta-pill">📅 2021-12-21 · 11:29</span>
+            
+          </div>
+          <img class="cover-thumb" src="./images/page-01.webp" alt="똥같이 만들어도 항상 잘 팔리는 게임디자인 표지" data-go="2" />
+          <div class="doc-links">
+            <button class="btn primary" type="button" data-go="2">📖 만화책 읽기 (5p)</button>
+            <a class="doc-link" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/30-pokemon-ip-design/video-notes.md" target="_blank" rel="noopener">📝 영상 노트</a>
+            <a class="doc-link" href="https://www.youtube.com/watch?v=v2g094hi__o" target="_blank" rel="noopener">▶ 원본 영상</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="page" data-chap="1/5 · 도입 · 혹평에도 3일 만에 140만 장, 포켓몬의 역설">
+        <div class="art-head">
+          <span class="art-badge">PAGE 01</span>
+          <h2 class="art-title">도입 · 혹평에도 3일 만에 140만 장, 포켓몬의 역설</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-01.webp">
+          <img src="./images/page-01.webp" alt="도입 · 혹평에도 3일 만에 140만 장, 포켓몬의 역설" />
+        </div>
+        <p class="art-note">브다샤펄은 퇴보한 그래픽과 버그로 혹평을 받았지만 3일 만에 140만 장이 팔렸다. 과거 흥행과 평가를 모두 잡았던 초창기 포켓몬의 힘은 어디서 왔을까?</p>
+      </article>
+      <article class="page" data-chap="2/5 · 흥미로운 선택의 연속 · 2버전과 타입 상성">
+        <div class="art-head">
+          <span class="art-badge">PAGE 02</span>
+          <h2 class="art-title">흥미로운 선택의 연속 · 2버전과 타입 상성</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-02.webp">
+          <img src="./images/page-02.webp" alt="흥미로운 선택의 연속 · 2버전과 타입 상성" loading="lazy" />
+        </div>
+        <p class="art-note">시드 마이어의 명언처럼 2버전 선택과 물·불·풀 스타팅, 직관적인 가위바위보 타입 상성이 플레이어로 하여금 다양한 포켓몬을 포획·육성하게 만든다.</p>
+      </article>
+      <article class="page" data-chap="3/5 · 진입장벽은 낮게, 전략은 깊게 · 1:1 배틀과 첫 체육관">
+        <div class="art-head">
+          <span class="art-badge">PAGE 03</span>
+          <h2 class="art-title">진입장벽은 낮게, 전략은 깊게 · 1:1 배틀과 첫 체육관</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-03.webp">
+          <img src="./images/page-03.webp" alt="진입장벽은 낮게, 전략은 깊게 · 1:1 배틀과 첫 체육관" loading="lazy" />
+        </div>
+        <p class="art-note">복잡한 다대다 RPG와 달리 6마리 파티·1대1 배틀로 진입장벽을 대폭 낮추고, 교체·특성·상태이상 전략과 첫 관장 웅이의 절묘한 난이도 조절로 완성도를 높였다.</p>
+      </article>
+      <article class="page" data-chap="4/5 · 세계 1위 IP의 함정 · 멈춰버린 진화와 상술">
+        <div class="art-head">
+          <span class="art-badge">PAGE 04</span>
+          <h2 class="art-title">세계 1위 IP의 함정 · 멈춰버린 진화와 상술</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-04.webp">
+          <img src="./images/page-04.webp" alt="세계 1위 IP의 함정 · 멈춰버린 진화와 상술" loading="lazy" />
+        </div>
+        <p class="art-note">진화하는 젤다·마리오와 달리 포켓몬은 25년간 제자리걸음에 머물렀다. 새 시스템은 차기작에서 삭제되고, 분할 판매는 더블팩 상술로 변질되며 팬들의 걱정을 키웠다.</p>
+      </article>
+      <article class="page" data-chap="5/5 · 인문학 포인트 · 탄탄한 뿌리와 새로운 도전을 향한 기대">
+        <div class="art-head">
+          <span class="art-badge">PAGE 05</span>
+          <h2 class="art-title">인문학 포인트 · 탄탄한 뿌리와 새로운 도전을 향한 기대</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-05.webp">
+          <img src="./images/page-05.webp" alt="인문학 포인트 · 탄탄한 뿌리와 새로운 도전을 향한 기대" loading="lazy" />
+        </div>
+        <p class="art-note">욕하면서도 막상 해보면 재밌는 이유는 초창기에 완성된 기본 틀이 워낙 탄탄하기 때문이다. 그 뿌리 위에 &#x27;레전드 아르세우스&#x27; 같은 진정한 혁신이 더해지길 기다린다.</p>
+      </article>
+
+      <article class="page" data-chap="마무리 · 핵심 정리">
+        <div class="end-card">
+          <h2 class="display">핵심 인사이트 정리</h2>
+          <ul>
+            <li>혹평과 흥행의 역설: 2021년 &#x27;브다샤펄&#x27;은 퇴보한 그래픽과 버그로 5~6점대 혹평을 받았지만 3일 만에 140만 장(스위치 첫 주 역대 2위)이 팔리며 압도적 IP 파워를 증명했다.</li>
+            <li>흥미로운 선택과 타입 상성: 시드 마이어의 명언처럼 2버전 선택부터 물·불·풀 스타팅, 가위바위보식 타입 상성까지 직관적인 선택 구조가 자연스러운 포획과 육성 순환을 만든다.</li>
+            <li>낮은 진입장벽과 깊은 전략: 기존 다대다 JRPG·SRPG와 달리 파티 6마리·1대1 배틀로 단순화해 진입장벽을 낮추면서도, 교체·기술·특성·상태이상과 첫 관장 웅이의 절묘한 난이도 설계로 깊이를 살렸다.</li>
+            <li>인문학 포인트: 젤다와 마리오가 핵심 가치를 지키며 진화한 것과 달리 25년간 제자리걸음과 분할 판매 상술에 머문 아쉬움이 크다. 탄탄한 기본기 위에 진정한 혁신이 더해지길 기대한다.</li>
+          </ul>
+          <div class="doc-links" style="justify-content:flex-start">
+            <a class="btn primary" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/30-pokemon-ip-design/video-notes.md" target="_blank" rel="noopener">📝 전체 영상 노트 보기</a>
+            <a class="doc-link" href="https://www.youtube.com/watch?v=v2g094hi__o" target="_blank" rel="noopener">▶ 유튜브 원본 영상</a>
+            <button class="btn" type="button" data-go="1">↺ 처음으로</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <nav class="navbar">
+    <button class="btn" id="prevBtn" type="button">← 이전</button>
+    <div class="pager"><span id="curPage">1</span> / <span id="totPage">7</span></div>
+    <button class="btn primary" id="nextBtn" type="button">다음 →</button>
+  </nav>
+
+  <div class="overlay" id="overlay">
+    <div class="toc-box">
+      <div class="toc-head">
+        <strong>📖 목차 (클릭하여 이동)</strong>
+        <button class="btn" id="closeToc" type="button">닫기</button>
+      </div>
+      <div class="toc-grid" id="tocGrid">
+        <button class="toc-item" type="button" data-go="1">표지 · 시작하기</button>
+        <button class="toc-item" type="button" data-go="2">P1 · 혹평에도 140만 장, 포켓몬의 역설</button>
+        <button class="toc-item" type="button" data-go="3">P2 · 흥미로운 선택과 타입 상성</button>
+        <button class="toc-item" type="button" data-go="4">P3 · 1:1 배틀과 첫 체육관 난이도 설계</button>
+        <button class="toc-item" type="button" data-go="5">P4 · 세계 1위 IP의 함정과 멈춘 진화</button>
+        <button class="toc-item" type="button" data-go="6">P5 · 탄탄한 뿌리와 새로운 도전의 기대</button>
+        <button class="toc-item" type="button" data-go="7">마무리 · 핵심 정리</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="확대 보기" /></div>
+
+<script>
+(function(){
+  var book = document.getElementById('book');
+  var pages = Array.prototype.slice.call(book.querySelectorAll('.page'));
+  var total = pages.length;
+  var cur = 0;
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var curPage = document.getElementById('curPage');
+  var totPage = document.getElementById('totPage');
+  var chapLabel = document.getElementById('chapLabel');
+  var progFill = document.getElementById('progFill');
+  var overlay = document.getElementById('overlay');
+  var gridBtns = Array.prototype.slice.call(document.querySelectorAll('#tocGrid .toc-item'));
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  totPage.textContent = total;
+
+  function render(dir){
+    pages.forEach(function(p, i){
+      var on = i === cur;
+      if (on) p.style.setProperty('--slide', (dir < 0 ? '-26px' : '26px'));
+      p.classList.toggle('active', on);
+      if (on) p.scrollTop = 0;
+    });
+    curPage.textContent = cur + 1;
+    chapLabel.textContent = pages[cur].getAttribute('data-chap') || '';
+    progFill.style.width = ((cur + 1) / total * 100) + '%';
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === total - 1;
+    nextBtn.textContent = cur === total - 2 ? '마지막 →' : '다음 →';
+    gridBtns.forEach(function(b, i){ b.classList.toggle('now', i === cur); });
+  }
+  function go(i){
+    var next = Math.max(0, Math.min(total - 1, i));
+    if (next === cur) { render(1); return; }
+    var dir = next > cur ? 1 : -1;
+    cur = next;
+    render(dir);
+  }
+  prevBtn.addEventListener('click', function(){ go(cur - 1); });
+  nextBtn.addEventListener('click', function(){ go(cur + 1); });
+  document.querySelectorAll('[data-go]').forEach(function(el){
+    el.addEventListener('click', function(){
+      go(parseInt(el.getAttribute('data-go'), 10) - 1);
+      overlay.classList.remove('open');
+    });
+  });
+  document.querySelectorAll('[data-zoom]').forEach(function(el){
+    el.addEventListener('click', function(){
+      lightboxImg.src = el.getAttribute('data-zoom');
+      lightbox.classList.add('open');
+    });
+  });
+  lightbox.addEventListener('click', function(){ lightbox.classList.remove('open'); });
+  document.getElementById('tocBtn').addEventListener('click', function(){ overlay.classList.add('open'); });
+  document.getElementById('closeToc').addEventListener('click', function(){ overlay.classList.remove('open'); });
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.classList.remove('open'); });
+  document.addEventListener('keydown', function(e){
+    if (lightbox.classList.contains('open')){ if (e.key === 'Escape') lightbox.classList.remove('open'); return; }
+    if (overlay.classList.contains('open')){ if (e.key === 'Escape') overlay.classList.remove('open'); return; }
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(total - 1);
+  });
+  var startX = null, startY = null;
+  book.addEventListener('touchstart', function(e){ var t = e.changedTouches[0]; startX = t.clientX; startY = t.clientY; }, {passive:true});
+  book.addEventListener('touchend', function(e){
+    if (startX === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - startX, dy = t.clientY - startY;
+    startX = startY = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4){ go(dx < 0 ? cur + 1 : cur - 1); }
+  }, {passive:true});
+  render(1);
+})();
+</script>
+</body>
+</html>

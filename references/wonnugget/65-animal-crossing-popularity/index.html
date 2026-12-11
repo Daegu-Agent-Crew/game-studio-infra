@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>동물의 숲이 인기있는 이유는 무엇일까? — 학습만화 (원너겟의 게임 인문학 #65)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9e2d4; --ink:#17202e; --muted:#5b6575; --bar:#f6f1e6; --line:#17202e;
+    --navy:#0d1b2e; --teal:#0e7c86; --cyan:#37d5e8; --orange:#f2762e; --amber:#ffb347;
+    --shadow:0 18px 50px rgba(10,20,35,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#070d18; --ink:#eef3f8; --muted:#9fb0c3; --bar:#0d1b2e; --line:#2b4258; --shadow:0 18px 50px rgba(0,0,0,.55); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    background-image:radial-gradient(rgba(20,40,60,.14) 1px, transparent 1.4px);
+    background-size:14px 14px;
+  }
+  button,a.btn{font-family:inherit; cursor:pointer; min-height:2.25rem; text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
+  .display{font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400}
+  .topbar{width:min(780px,100%); display:flex; align-items:center; gap:.45rem; padding:.55rem .8rem .35rem}
+  .topbar .chap{font-size:.82rem; font-weight:700; color:var(--muted); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .btn{
+    border:2px solid var(--line); background:var(--bar); color:var(--ink);
+    border-radius:999px; padding:.28rem .85rem; font-size:.84rem; font-weight:700;
+    box-shadow:2px 2px 0 var(--line); transition:transform .08s, box-shadow .08s; white-space:nowrap;
+  }
+  .btn:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--line)}
+  .btn.primary{background:var(--orange); color:#fff; border-color:#7a3410; box-shadow:2px 2px 0 #7a3410}
+  .btn:disabled{opacity:.35; cursor:default}
+  .progress{width:min(780px,100%); height:6px; padding:0 .8rem}
+  .progress .track{height:6px; border-radius:99px; background:rgba(90,110,135,.35); overflow:hidden}
+  .progress .fill{height:100%; width:14%; background:linear-gradient(90deg,var(--teal),var(--cyan),var(--orange)); border-radius:99px; transition:width .35s ease}
+  .stage{width:min(780px,100%); flex:1; display:flex; padding:.55rem .8rem .4rem; min-height:0}
+  .book{position:relative; flex:1; border-radius:14px; overflow:hidden; box-shadow:var(--shadow); border:3px solid #0a1626; background:var(--navy); min-height:min(74dvh, 920px)}
+  .page{
+    position:absolute; inset:0; display:none; flex-direction:column; gap:.75rem;
+    padding:1rem; overflow-y:auto; scrollbar-width:none;
+    background:linear-gradient(180deg, #10243a 0%, #0a1626 100%); color:#eef4f9;
+    animation:pageIn .24s ease;
+  }
+  .page::-webkit-scrollbar{display:none}
+  .page.active{display:flex}
+  @keyframes pageIn{from{opacity:0; transform:translateX(var(--slide,24px))} to{opacity:1; transform:none}}
+  .cover-box{margin:auto; width:100%; max-width:560px; text-align:center; display:flex; flex-direction:column; gap:.8rem; align-items:center; padding:.5rem .3rem}
+  .kicker{font-size:.74rem; letter-spacing:.2em; color:var(--cyan); font-weight:800; text-transform:uppercase}
+  .cover-title{margin:0; font-size:clamp(26px,5.6vw,40px); line-height:1.18; color:#fff}
+  .cover-sub{margin:0; font-size:.92rem; color:#bfd3e6; line-height:1.58}
+  .meta-row{display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center}
+  .meta-pill{font-size:.76rem; font-weight:800; padding:.22rem .65rem; border-radius:999px; background:rgba(55,213,232,.14); color:#d8f5ff; border:1px solid rgba(55,213,232,.35)}
+  .meta-pill.hot{background:rgba(242,118,46,.22); color:#ffd2b3; border-color:rgba(242,118,46,.55)}
+  .cover-thumb{width:min(280px,70%); border-radius:14px; border:3px solid var(--amber); box-shadow:0 16px 36px rgba(0,0,0,.45); cursor:pointer}
+  .doc-links{display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center}
+  .doc-link{color:#d8f5ff; text-decoration:none; font-size:.82rem; font-weight:700; padding:.42rem .9rem; border-radius:999px; border:1px solid rgba(55,213,232,.4); background:rgba(55,213,232,.12)}
+  .art-head{display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap}
+  .art-badge{font-size:.76rem; font-weight:800; color:var(--amber); padding:.2rem .65rem; border-radius:999px; background:rgba(255,179,71,.14); border:1px solid rgba(255,179,71,.4)}
+  .art-title{margin:0; font-size:1.03rem; font-weight:800; color:#fff}
+  .art-frame{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#07111e; border-radius:12px; border:2px solid rgba(55,213,232,.25); padding:.35rem; cursor:zoom-in}
+  .art-frame img{max-width:100%; max-height:min(66dvh, 740px); width:auto; height:auto; border-radius:8px; display:block}
+  .art-note{margin:0; font-size:.88rem; line-height:1.58; color:#d4e4f2; padding:.65rem .85rem; border-radius:10px; background:rgba(255,255,255,.06); border-left:3px solid var(--cyan)}
+  .end-card{margin:auto; width:100%; max-width:580px; background:rgba(255,255,255,.05); border:1px solid rgba(55,213,232,.3); border-radius:16px; padding:1.25rem; display:flex; flex-direction:column; gap:.85rem}
+  .end-card h2{margin:0; font-size:1.4rem; color:var(--amber)}
+  .end-card ul{margin:0; padding-left:1.2rem; display:flex; flex-direction:column; gap:.45rem; font-size:.9rem; line-height:1.55; color:#d9e8f5}
+  .navbar{width:min(780px,100%); display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.35rem .8rem .65rem}
+  .pager{font-size:.86rem; font-weight:800; color:var(--muted)}
+  .overlay{position:fixed; inset:0; background:rgba(4,10,18,.78); display:none; align-items:center; justify-content:center; padding:1rem; z-index:40}
+  .overlay.open{display:flex}
+  .toc-box{width:min(520px,100%); background:#0e1e33; color:#eef4f9; border:2px solid var(--cyan); border-radius:16px; padding:1rem; display:flex; flex-direction:column; gap:.75rem}
+  .toc-head{display:flex; justify-content:space-between; align-items:center}
+  .toc-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.5rem}
+  .toc-item{text-align:left; border:1px solid rgba(55,213,232,.3); background:rgba(255,255,255,.05); color:#eef4f9; border-radius:10px; padding:.55rem .7rem; font-size:.82rem; font-weight:700; cursor:pointer}
+  .toc-item.now{background:rgba(242,118,46,.22); border-color:var(--orange); color:#fff}
+  .lightbox{position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; padding:.8rem; z-index:50; cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="btn" href="../../">← 참고자료</a>
+    <div class="chap" id="chapLabel">표지 · 원너겟의 게임 인문학 #65</div>
+    <button class="btn" id="tocBtn" type="button">목차</button>
+  </header>
+  <div class="progress"><div class="track"><div class="fill" id="progFill"></div></div></div>
+
+  <main class="stage">
+    <section class="book" id="book">
+      <article class="page active" data-chap="표지 · 원너겟의 게임 인문학 #65">
+        <div class="cover-box">
+          <div class="kicker">WONNUGGET GAME HUMANITIES · EP.65</div>
+          <h1 class="display cover-title">동물의 숲이 인기있는 이유는 무엇일까?</h1>
+          <p class="cover-sub">목표를 버린 슬로우 라이프 — 엔딩 뒤 허탈감을 넘어 워라밸·소확행과 진정한 휴식으로</p>
+          <div class="meta-row">
+            <span class="meta-pill">📂 게임 디자인</span>
+            <span class="meta-pill">👁 조회수 8.7만</span>
+            <span class="meta-pill">👍 1005</span>
+            <span class="meta-pill">📅 2020-03-11 · 10:17</span>
+            <span class="meta-pill hot">🔥 8만+</span>
+          </div>
+          <img class="cover-thumb" src="./images/page-01.webp" alt="동물의 숲이 인기있는 이유는 무엇일까? 표지" data-go="2" />
+          <div class="doc-links">
+            <button class="btn primary" type="button" data-go="2">📖 만화책 읽기 (5p)</button>
+            <a class="doc-link" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/65-animal-crossing-popularity/video-notes.md" target="_blank" rel="noopener">📝 영상 노트</a>
+            <a class="doc-link" href="https://www.youtube.com/watch?v=ymE1hHsky2c" target="_blank" rel="noopener">▶ 원본 영상</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="page" data-chap="1/5 · 도입 · 적도, 위험도, 목표도 없는데 왜 재밌을까?">
+        <div class="art-head">
+          <span class="art-badge">PAGE 01</span>
+          <h2 class="art-title">도입 · 적도, 위험도, 목표도 없는데 왜 재밌을까?</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-01.webp">
+          <img src="./images/page-01.webp" alt="도입 · 적도, 위험도, 목표도 없는데 왜 재밌을까?" />
+        </div>
+        <p class="art-note">대부분의 게임은 제시 셸의 정의처럼 뚜렷한 목표와 도전·보상으로 즐거움을 주지만, 동물의 숲은 게임의 기본 중 기본인 &#x27;정해진 목표&#x27; 자체를 과감히 버리며 독보적인 매력을 만들어 냈다.</p>
+      </article>
+      <article class="page" data-chap="2/5 · 뚜렷한 목표가 있는 게임의 함정 · 엔딩 뒤의 허탈감">
+        <div class="art-head">
+          <span class="art-badge">PAGE 02</span>
+          <h2 class="art-title">뚜렷한 목표가 있는 게임의 함정 · 엔딩 뒤의 허탈감</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-02.webp">
+          <img src="./images/page-02.webp" alt="뚜렷한 목표가 있는 게임의 함정 · 엔딩 뒤의 허탈감" loading="lazy" />
+        </div>
+        <p class="art-note">명확한 목표와 기승전결 스토리는 반복 전투에도 강한 몰입을 주지만, 엔딩을 보고 목표를 이루는 순간 당위성이 사라지며 남은 플레이가 단순 노가다처럼 느껴지는 치명적 약점을 안고 있다.</p>
+      </article>
+      <article class="page" data-chap="3/5 · 목표를 버린 슬로우 라이프 · &#x27;도전&#x27;이 아닌 &#x27;휴식&#x27;을 설계하다">
+        <div class="art-head">
+          <span class="art-badge">PAGE 03</span>
+          <h2 class="art-title">목표를 버린 슬로우 라이프 · &#x27;도전&#x27;이 아닌 &#x27;휴식&#x27;을 설계하다</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-03.webp">
+          <img src="./images/page-03.webp" alt="목표를 버린 슬로우 라이프 · &#x27;도전&#x27;이 아닌 &#x27;휴식&#x27;을 설계하다" loading="lazy" />
+        </div>
+        <p class="art-note">어려운 게임을 만들던 데즈카 타카시는 하루 일과에 지친 현대인이 게임에서까지 목표를 위해 노가다하기 힘들다는 것을 깨닫고, 누구도 강요하지 않는 느린 페이스의 휴식 공간을 탄생시켰다.</p>
+      </article>
+      <article class="page" data-chap="4/5 · 시대의 변화와 공명 · 워라밸과 &#x27;소확행&#x27;을 찾는 게이머들">
+        <div class="art-head">
+          <span class="art-badge">PAGE 04</span>
+          <h2 class="art-title">시대의 변화와 공명 · 워라밸과 &#x27;소확행&#x27;을 찾는 게이머들</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-04.webp">
+          <img src="./images/page-04.webp" alt="시대의 변화와 공명 · 워라밸과 &#x27;소확행&#x27;을 찾는 게이머들" loading="lazy" />
+        </div>
+        <p class="art-note">반복 파밍과 레벨업 경쟁에 지친 게이머들은 오늘의 워라밸과 소확행을 추구하는 시대 흐름 속에서, 오르는 숫자 대신 집을 꾸미고 작물을 수확하며 친구와 나누는 확실한 만족감에 열광했다.</p>
+      </article>
+      <article class="page" data-chap="5/5 · 인문학 포인트 · 빠름과 효율을 내려놓고 즐기는 게임의 본질">
+        <div class="art-head">
+          <span class="art-badge">PAGE 05</span>
+          <h2 class="art-title">인문학 포인트 · 빠름과 효율을 내려놓고 즐기는 게임의 본질</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-05.webp">
+          <img src="./images/page-05.webp" alt="인문학 포인트 · 빠름과 효율을 내려놓고 즐기는 게임의 본질" loading="lazy" />
+        </div>
+        <p class="art-note">빠른 레벨업과 최단 공략만 쫓다 보면 즐긴다는 본질을 잊기 쉽다. 동물의 숲은 반복되는 긴장감에 지친 현대인들이 느긋하게 숨을 고르며 편안한 휴식을 누릴 수 있기에 오래도록 사랑받는다.</p>
+      </article>
+
+      <article class="page" data-chap="마무리 · 핵심 정리">
+        <div class="end-card">
+          <h2 class="display">핵심 인사이트 정리</h2>
+          <ul>
+            <li>목표를 버린 역발상: 제시 셸이 말했듯 대부분의 게임은 &#x27;목표 → 도전 → 보상&#x27;으로 재미를 만들지만, 동물의 숲은 게임의 기본 틀인 &#x27;정해진 목표&#x27;를 과감히 버리며 독보적인 강점을 얻었다.</li>
+            <li>뚜렷한 목표 게임의 약점: 포켓몬스터처럼 명확한 목표와 스토리는 강력한 몰입을 주지만, 엔딩으로 목표를 이루는 순간 몰입이 깨지고 남은 콘텐츠가 단순 노가다와 숫자 놀음처럼 느껴지는 허탈감이 찾아온다.</li>
+            <li>데즈카 타카시의 기획 의도: 원래 고난도 게임을 만들던 데즈카 타카시는 바쁜 일과에 지친 사람들이 게임에서까지 목표를 위해 노가다하기 어렵다는 것을 깨닫고, &#x27;도전&#x27;이 아니라 &#x27;휴식&#x27;에 초점을 맞춘 느린 페이스의 게임을 설계했다.</li>
+            <li>워라밸·소확행과의 공명: 먼 미래의 대성공보다 오늘의 소소하지만 확실한 행복(소확행)을 중시하는 현대인들에게, 효율 파밍과 긴박함에서 벗어나 집을 꾸미고 나누며 숨 고르는 동물의 숲은 다정한 쉼터가 되었다.</li>
+          </ul>
+          <div class="doc-links" style="justify-content:flex-start">
+            <a class="btn primary" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/65-animal-crossing-popularity/video-notes.md" target="_blank" rel="noopener">📝 전체 영상 노트 보기</a>
+            <a class="doc-link" href="https://www.youtube.com/watch?v=ymE1hHsky2c" target="_blank" rel="noopener">▶ 유튜브 원본 영상</a>
+            <button class="btn" type="button" data-go="1">↺ 처음으로</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <nav class="navbar">
+    <button class="btn" id="prevBtn" type="button">← 이전</button>
+    <div class="pager"><span id="curPage">1</span> / <span id="totPage">7</span></div>
+    <button class="btn primary" id="nextBtn" type="button">다음 →</button>
+  </nav>
+
+  <div class="overlay" id="overlay">
+    <div class="toc-box">
+      <div class="toc-head">
+        <strong>📖 목차 (클릭하여 이동)</strong>
+        <button class="btn" id="closeToc" type="button">닫기</button>
+      </div>
+      <div class="toc-grid" id="tocGrid">
+        <button class="toc-item" type="button" data-go="1">표지 · 시작하기</button>
+        <button class="toc-item" type="button" data-go="2">P1 · 목표와 도전 공식을 버린 동물의 숲</button>
+        <button class="toc-item" type="button" data-go="3">P2 · 엔딩 달성 순간 찾아오는 허탈감의 역설</button>
+        <button class="toc-item" type="button" data-go="4">P3 · 데즈카 타카시의 결심과 슬로우 라이프</button>
+        <button class="toc-item" type="button" data-go="5">P4 · 워라밸·소확행과 눈에 보이는 만족감</button>
+        <button class="toc-item" type="button" data-go="6">P5 · 긴박함을 내려놓고 쉬어가는 우리의 쉼터</button>
+        <button class="toc-item" type="button" data-go="7">마무리 · 핵심 정리</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="확대 보기" /></div>
+
+<script>
+(function(){
+  var book = document.getElementById('book');
+  var pages = Array.prototype.slice.call(book.querySelectorAll('.page'));
+  var total = pages.length;
+  var cur = 0;
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var curPage = document.getElementById('curPage');
+  var totPage = document.getElementById('totPage');
+  var chapLabel = document.getElementById('chapLabel');
+  var progFill = document.getElementById('progFill');
+  var overlay = document.getElementById('overlay');
+  var gridBtns = Array.prototype.slice.call(document.querySelectorAll('#tocGrid .toc-item'));
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  totPage.textContent = total;
+
+  function render(dir){
+    pages.forEach(function(p, i){
+      var on = i === cur;
+      if (on) p.style.setProperty('--slide', (dir < 0 ? '-26px' : '26px'));
+      p.classList.toggle('active', on);
+      if (on) p.scrollTop = 0;
+    });
+    curPage.textContent = cur + 1;
+    chapLabel.textContent = pages[cur].getAttribute('data-chap') || '';
+    progFill.style.width = ((cur + 1) / total * 100) + '%';
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === total - 1;
+    nextBtn.textContent = cur === total - 2 ? '마지막 →' : '다음 →';
+    gridBtns.forEach(function(b, i){ b.classList.toggle('now', i === cur); });
+  }
+  function go(i){
+    var next = Math.max(0, Math.min(total - 1, i));
+    if (next === cur) { render(1); return; }
+    var dir = next > cur ? 1 : -1;
+    cur = next;
+    render(dir);
+  }
+  prevBtn.addEventListener('click', function(){ go(cur - 1); });
+  nextBtn.addEventListener('click', function(){ go(cur + 1); });
+  document.querySelectorAll('[data-go]').forEach(function(el){
+    el.addEventListener('click', function(){
+      go(parseInt(el.getAttribute('data-go'), 10) - 1);
+      overlay.classList.remove('open');
+    });
+  });
+  document.querySelectorAll('[data-zoom]').forEach(function(el){
+    el.addEventListener('click', function(){
+      lightboxImg.src = el.getAttribute('data-zoom');
+      lightbox.classList.add('open');
+    });
+  });
+  lightbox.addEventListener('click', function(){ lightbox.classList.remove('open'); });
+  document.getElementById('tocBtn').addEventListener('click', function(){ overlay.classList.add('open'); });
+  document.getElementById('closeToc').addEventListener('click', function(){ overlay.classList.remove('open'); });
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.classList.remove('open'); });
+  document.addEventListener('keydown', function(e){
+    if (lightbox.classList.contains('open')){ if (e.key === 'Escape') lightbox.classList.remove('open'); return; }
+    if (overlay.classList.contains('open')){ if (e.key === 'Escape') overlay.classList.remove('open'); return; }
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(total - 1);
+  });
+  var startX = null, startY = null;
+  book.addEventListener('touchstart', function(e){ var t = e.changedTouches[0]; startX = t.clientX; startY = t.clientY; }, {passive:true});
+  book.addEventListener('touchend', function(e){
+    if (startX === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - startX, dy = t.clientY - startY;
+    startX = startY = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4){ go(dx < 0 ? cur + 1 : cur - 1); }
+  }, {passive:true});
+  render(1);
+})();
+</script>
+</body>
+</html>

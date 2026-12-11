@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>플스5와 엑스박스 시리즈X의 디자인 고찰 — 학습만화 (원너겟의 게임 인문학 #55)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9e2d4; --ink:#17202e; --muted:#5b6575; --bar:#f6f1e6; --line:#17202e;
+    --navy:#0d1b2e; --teal:#0e7c86; --cyan:#37d5e8; --orange:#f2762e; --amber:#ffb347;
+    --shadow:0 18px 50px rgba(10,20,35,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#070d18; --ink:#eef3f8; --muted:#9fb0c3; --bar:#0d1b2e; --line:#2b4258; --shadow:0 18px 50px rgba(0,0,0,.55); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    background-image:radial-gradient(rgba(20,40,60,.14) 1px, transparent 1.4px);
+    background-size:14px 14px;
+  }
+  button,a.btn{font-family:inherit; cursor:pointer; min-height:2.25rem; text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
+  .display{font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400}
+  .topbar{width:min(780px,100%); display:flex; align-items:center; gap:.45rem; padding:.55rem .8rem .35rem}
+  .topbar .chap{font-size:.82rem; font-weight:700; color:var(--muted); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .btn{
+    border:2px solid var(--line); background:var(--bar); color:var(--ink);
+    border-radius:999px; padding:.28rem .85rem; font-size:.84rem; font-weight:700;
+    box-shadow:2px 2px 0 var(--line); transition:transform .08s, box-shadow .08s; white-space:nowrap;
+  }
+  .btn:active{transform:translate(2px,2px); box-shadow:0 0 0 var(--line)}
+  .btn.primary{background:var(--orange); color:#fff; border-color:#7a3410; box-shadow:2px 2px 0 #7a3410}
+  .btn:disabled{opacity:.35; cursor:default}
+  .progress{width:min(780px,100%); height:6px; padding:0 .8rem}
+  .progress .track{height:6px; border-radius:99px; background:rgba(90,110,135,.35); overflow:hidden}
+  .progress .fill{height:100%; width:14%; background:linear-gradient(90deg,var(--teal),var(--cyan),var(--orange)); border-radius:99px; transition:width .35s ease}
+  .stage{width:min(780px,100%); flex:1; display:flex; padding:.55rem .8rem .4rem; min-height:0}
+  .book{position:relative; flex:1; border-radius:14px; overflow:hidden; box-shadow:var(--shadow); border:3px solid #0a1626; background:var(--navy); min-height:min(74dvh, 920px)}
+  .page{
+    position:absolute; inset:0; display:none; flex-direction:column; gap:.75rem;
+    padding:1rem; overflow-y:auto; scrollbar-width:none;
+    background:linear-gradient(180deg, #10243a 0%, #0a1626 100%); color:#eef4f9;
+    animation:pageIn .24s ease;
+  }
+  .page::-webkit-scrollbar{display:none}
+  .page.active{display:flex}
+  @keyframes pageIn{from{opacity:0; transform:translateX(var(--slide,24px))} to{opacity:1; transform:none}}
+  .cover-box{margin:auto; width:100%; max-width:560px; text-align:center; display:flex; flex-direction:column; gap:.8rem; align-items:center; padding:.5rem .3rem}
+  .kicker{font-size:.74rem; letter-spacing:.2em; color:var(--cyan); font-weight:800; text-transform:uppercase}
+  .cover-title{margin:0; font-size:clamp(26px,5.6vw,40px); line-height:1.18; color:#fff}
+  .cover-sub{margin:0; font-size:.92rem; color:#bfd3e6; line-height:1.58}
+  .meta-row{display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center}
+  .meta-pill{font-size:.76rem; font-weight:800; padding:.22rem .65rem; border-radius:999px; background:rgba(55,213,232,.14); color:#d8f5ff; border:1px solid rgba(55,213,232,.35)}
+  .meta-pill.hot{background:rgba(242,118,46,.22); color:#ffd2b3; border-color:rgba(242,118,46,.55)}
+  .cover-thumb{width:min(280px,70%); border-radius:14px; border:3px solid var(--amber); box-shadow:0 16px 36px rgba(0,0,0,.45); cursor:pointer}
+  .doc-links{display:flex; flex-wrap:wrap; gap:.5rem; justify-content:center}
+  .doc-link{color:#d8f5ff; text-decoration:none; font-size:.82rem; font-weight:700; padding:.42rem .9rem; border-radius:999px; border:1px solid rgba(55,213,232,.4); background:rgba(55,213,232,.12)}
+  .art-head{display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap}
+  .art-badge{font-size:.76rem; font-weight:800; color:var(--amber); padding:.2rem .65rem; border-radius:999px; background:rgba(255,179,71,.14); border:1px solid rgba(255,179,71,.4)}
+  .art-title{margin:0; font-size:1.03rem; font-weight:800; color:#fff}
+  .art-frame{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#07111e; border-radius:12px; border:2px solid rgba(55,213,232,.25); padding:.35rem; cursor:zoom-in}
+  .art-frame img{max-width:100%; max-height:min(66dvh, 740px); width:auto; height:auto; border-radius:8px; display:block}
+  .art-note{margin:0; font-size:.88rem; line-height:1.58; color:#d4e4f2; padding:.65rem .85rem; border-radius:10px; background:rgba(255,255,255,.06); border-left:3px solid var(--cyan)}
+  .end-card{margin:auto; width:100%; max-width:580px; background:rgba(255,255,255,.05); border:1px solid rgba(55,213,232,.3); border-radius:16px; padding:1.25rem; display:flex; flex-direction:column; gap:.85rem}
+  .end-card h2{margin:0; font-size:1.4rem; color:var(--amber)}
+  .end-card ul{margin:0; padding-left:1.2rem; display:flex; flex-direction:column; gap:.45rem; font-size:.9rem; line-height:1.55; color:#d9e8f5}
+  .navbar{width:min(780px,100%); display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.35rem .8rem .65rem}
+  .pager{font-size:.86rem; font-weight:800; color:var(--muted)}
+  .overlay{position:fixed; inset:0; background:rgba(4,10,18,.78); display:none; align-items:center; justify-content:center; padding:1rem; z-index:40}
+  .overlay.open{display:flex}
+  .toc-box{width:min(520px,100%); background:#0e1e33; color:#eef4f9; border:2px solid var(--cyan); border-radius:16px; padding:1rem; display:flex; flex-direction:column; gap:.75rem}
+  .toc-head{display:flex; justify-content:space-between; align-items:center}
+  .toc-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.5rem}
+  .toc-item{text-align:left; border:1px solid rgba(55,213,232,.3); background:rgba(255,255,255,.05); color:#eef4f9; border-radius:10px; padding:.55rem .7rem; font-size:.82rem; font-weight:700; cursor:pointer}
+  .toc-item.now{background:rgba(242,118,46,.22); border-color:var(--orange); color:#fff}
+  .lightbox{position:fixed; inset:0; background:rgba(0,0,0,.92); display:none; align-items:center; justify-content:center; padding:.8rem; z-index:50; cursor:zoom-out}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:100%; max-height:100%; object-fit:contain; border-radius:8px}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="btn" href="../../">← 참고자료</a>
+    <div class="chap" id="chapLabel">표지 · 원너겟의 게임 인문학 #55</div>
+    <button class="btn" id="tocBtn" type="button">목차</button>
+  </header>
+  <div class="progress"><div class="track"><div class="fill" id="progFill"></div></div></div>
+
+  <main class="stage">
+    <section class="book" id="book">
+      <article class="page active" data-chap="표지 · 원너겟의 게임 인문학 #55">
+        <div class="cover-box">
+          <div class="kicker">WONNUGGET GAME HUMANITIES · EP.55</div>
+          <h1 class="display cover-title">플스5와 엑스박스 시리즈X의 디자인 고찰</h1>
+          <p class="cover-sub">미니멀리즘, 직선 vs 곡선의 미학, 그리고 &#x27;거실의 조화&#x27;라는 같은 목표</p>
+          <div class="meta-row">
+            <span class="meta-pill">📂 게임 산업·역사</span>
+            <span class="meta-pill">👁 조회수 1.4만</span>
+            <span class="meta-pill">👍 301</span>
+            <span class="meta-pill">📅 2020-06-20 · 11:04</span>
+            <span class="meta-pill hot">🔥 1만+</span>
+          </div>
+          <img class="cover-thumb" src="./images/page-01.webp" alt="플스5와 엑스박스 시리즈X의 디자인 고찰 표지" data-go="2" />
+          <div class="doc-links">
+            <button class="btn primary" type="button" data-go="2">📖 만화책 읽기 (5p)</button>
+            <a class="doc-link" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/55-ps5-vs-xsx-design/video-notes.md" target="_blank" rel="noopener">📝 영상 노트</a>
+            <a class="doc-link" href="https://www.youtube.com/watch?v=_VPNTFUL4A4" target="_blank" rel="noopener">▶ 원본 영상</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="page" data-chap="1/5 · 도입 · 세련된 미래 vs 공기청정기, 엇갈린 호불호">
+        <div class="art-head">
+          <span class="art-badge">PAGE 01</span>
+          <h2 class="art-title">도입 · 세련된 미래 vs 공기청정기, 엇갈린 호불호</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-01.webp">
+          <img src="./images/page-01.webp" alt="도입 · 세련된 미래 vs 공기청정기, 엇갈린 호불호" />
+        </div>
+        <p class="art-note">차세대 콘솔 플레이스테이션 5의 파격적인 외형이 공개되자 &#x27;세련되고 미래지향적&#x27;이라는 찬사와 &#x27;공기청정기·라우터 같다&#x27;는 혹평이 엇갈렸다. 똑같은 디자인이 왜 사람마다 다르게 보일까?</p>
+      </article>
+      <article class="page" data-chap="2/5 · 시대가 바꾸는 디자인 · 자개 장롱에서 미니멀리즘으로">
+        <div class="art-head">
+          <span class="art-badge">PAGE 02</span>
+          <h2 class="art-title">시대가 바꾸는 디자인 · 자개 장롱에서 미니멀리즘으로</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-02.webp">
+          <img src="./images/page-02.webp" alt="시대가 바꾸는 디자인 · 자개 장롱에서 미니멀리즘으로" loading="lazy" />
+        </div>
+        <p class="art-note">좋은 디자인의 기준은 시대에 따라 달라진다. 과거 부의 상징이었던 화려한 자개 장롱 대신, 오늘날에는 직관적이고 깔끔한 미니멀리즘이 각광받는다. 콘솔 역시 세대마다 시대의 미감을 반영해 진화해 왔다.</p>
+      </article>
+      <article class="page" data-chap="3/5 · 뇌가 아름다움을 느끼는 3가지 기준 · 골턴의 법칙">
+        <div class="art-head">
+          <span class="art-badge">PAGE 03</span>
+          <h2 class="art-title">뇌가 아름다움을 느끼는 3가지 기준 · 골턴의 법칙</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-03.webp">
+          <img src="./images/page-03.webp" alt="뇌가 아름다움을 느끼는 3가지 기준 · 골턴의 법칙" loading="lazy" />
+        </div>
+        <p class="art-note">1878년 인류학자 프랜시스 골턴은 인간의 뇌가 뚜렷한 규칙성과 대칭성을 본능적으로 선호한다고 밝혔다. ① 눈에 쉽게 들어오는 크기 ② 간단한 도형과 대칭 ③ 조화로운 비율이 아름다움의 핵심이다.</p>
+      </article>
+      <article class="page" data-chap="4/5 · 직선의 엑스박스 시리즈 X vs 곡선의 플레이스테이션 5">
+        <div class="art-head">
+          <span class="art-badge">PAGE 04</span>
+          <h2 class="art-title">직선의 엑스박스 시리즈 X vs 곡선의 플레이스테이션 5</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-04.webp">
+          <img src="./images/page-04.webp" alt="직선의 엑스박스 시리즈 X vs 곡선의 플레이스테이션 5" loading="lazy" />
+        </div>
+        <p class="art-note">엑스박스 시리즈 X는 1:2 정사각형 비율의 깔끔한 직선과 올블랙으로 안정감과 조화를 택했다. 반면 플스5는 가우디가 &#x27;신의 선&#x27;이라 부른 자연의 곡선과 흑백 대비로 미래지향적이고 유연한 파격을 시도했다.</p>
+      </article>
+      <article class="page" data-chap="5/5 · 인문학 포인트 · 정반대의 형태, 그러나 같은 목표 &#x27;거실의 조화&#x27;">
+        <div class="art-head">
+          <span class="art-badge">PAGE 05</span>
+          <h2 class="art-title">인문학 포인트 · 정반대의 형태, 그러나 같은 목표 &#x27;거실의 조화&#x27;</h2>
+        </div>
+        <div class="art-frame" data-zoom="./images/page-05.webp">
+          <img src="./images/page-05.webp" alt="인문학 포인트 · 정반대의 형태, 그러나 같은 목표 &#x27;거실의 조화&#x27;" loading="lazy" />
+        </div>
+        <p class="art-note">흥미롭게도 MS와 소니 모두 &#x27;거실 인테리어와 아름답게 어우러지는 기기&#x27;를 목표로 삼았다. 동가홍상(같은 값이면 보기 좋은 것)—기능 너머 디자이너의 치열한 고민을 읽어내는 깊이 있는 소비자가 되어보자.</p>
+      </article>
+
+      <article class="page" data-chap="마무리 · 핵심 정리">
+        <div class="end-card">
+          <h2 class="display">핵심 인사이트 정리</h2>
+          <ul>
+            <li>시대가 바꾸는 디자인 기준: 과거 부의 상징이었던 화려한 자개 장롱 대신 현대에는 직관적이고 깔끔한 미니멀리즘이 각광받듯, 콘솔 디자인 역시 세대별 시대 미감을 반영해 진화해 왔다.</li>
+            <li>뇌가 아름다움을 느끼는 3가지 기준(프랜시스 골턴): ① 눈에 쉽게 들어오는 적당한 크기 ② 동그라미·네모 같은 간단한 도형과 뚜렷한 대칭성 ③ 알맞은 비율이 만드는 조화로움.</li>
+            <li>직선의 엑시엑 vs 곡선의 플스5: 엑스박스 시리즈 X는 1:2 정사각형 비율의 직선과 올블랙으로 안정감과 조화를 택했고, 플스5는 가우디가 &#x27;신의 선&#x27;이라 부른 자연의 곡선과 흑백 대비로 미래지향적 파격을 시도했다.</li>
+            <li>정반대의 형태, 같은 목표 &#x27;거실의 조화&#x27;: MS의 라미로 토레스와 소니의 짐 라이언 모두 거실 인테리어와 어우러지는 기기를 목표로 삼았다. 동가홍상—기능 너머 디자이너의 고민을 읽어내는 깊이 있는 소비자가 되어보자.</li>
+          </ul>
+          <div class="doc-links" style="justify-content:flex-start">
+            <a class="btn primary" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/wonnugget/55-ps5-vs-xsx-design/video-notes.md" target="_blank" rel="noopener">📝 전체 영상 노트 보기</a>
+            <a class="doc-link" href="https://www.youtube.com/watch?v=_VPNTFUL4A4" target="_blank" rel="noopener">▶ 유튜브 원본 영상</a>
+            <button class="btn" type="button" data-go="1">↺ 처음으로</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <nav class="navbar">
+    <button class="btn" id="prevBtn" type="button">← 이전</button>
+    <div class="pager"><span id="curPage">1</span> / <span id="totPage">7</span></div>
+    <button class="btn primary" id="nextBtn" type="button">다음 →</button>
+  </nav>
+
+  <div class="overlay" id="overlay">
+    <div class="toc-box">
+      <div class="toc-head">
+        <strong>📖 목차 (클릭하여 이동)</strong>
+        <button class="btn" id="closeToc" type="button">닫기</button>
+      </div>
+      <div class="toc-grid" id="tocGrid">
+        <button class="toc-item" type="button" data-go="1">표지 · 시작하기</button>
+        <button class="toc-item" type="button" data-go="2">P1 · 플스5 공개와 엇갈린 호불호</button>
+        <button class="toc-item" type="button" data-go="3">P2 · 자개 장롱에서 미니멀리즘으로</button>
+        <button class="toc-item" type="button" data-go="4">P3 · 아름다움의 3가지 기준</button>
+        <button class="toc-item" type="button" data-go="5">P4 · 직선의 엑시엑 vs 곡선의 플스5</button>
+        <button class="toc-item" type="button" data-go="6">P5 · 정반대의 형태, 같은 목표</button>
+        <button class="toc-item" type="button" data-go="7">마무리 · 핵심 정리</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="확대 보기" /></div>
+
+<script>
+(function(){
+  var book = document.getElementById('book');
+  var pages = Array.prototype.slice.call(book.querySelectorAll('.page'));
+  var total = pages.length;
+  var cur = 0;
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var curPage = document.getElementById('curPage');
+  var totPage = document.getElementById('totPage');
+  var chapLabel = document.getElementById('chapLabel');
+  var progFill = document.getElementById('progFill');
+  var overlay = document.getElementById('overlay');
+  var gridBtns = Array.prototype.slice.call(document.querySelectorAll('#tocGrid .toc-item'));
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  totPage.textContent = total;
+
+  function render(dir){
+    pages.forEach(function(p, i){
+      var on = i === cur;
+      if (on) p.style.setProperty('--slide', (dir < 0 ? '-26px' : '26px'));
+      p.classList.toggle('active', on);
+      if (on) p.scrollTop = 0;
+    });
+    curPage.textContent = cur + 1;
+    chapLabel.textContent = pages[cur].getAttribute('data-chap') || '';
+    progFill.style.width = ((cur + 1) / total * 100) + '%';
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === total - 1;
+    nextBtn.textContent = cur === total - 2 ? '마지막 →' : '다음 →';
+    gridBtns.forEach(function(b, i){ b.classList.toggle('now', i === cur); });
+  }
+  function go(i){
+    var next = Math.max(0, Math.min(total - 1, i));
+    if (next === cur) { render(1); return; }
+    var dir = next > cur ? 1 : -1;
+    cur = next;
+    render(dir);
+  }
+  prevBtn.addEventListener('click', function(){ go(cur - 1); });
+  nextBtn.addEventListener('click', function(){ go(cur + 1); });
+  document.querySelectorAll('[data-go]').forEach(function(el){
+    el.addEventListener('click', function(){
+      go(parseInt(el.getAttribute('data-go'), 10) - 1);
+      overlay.classList.remove('open');
+    });
+  });
+  document.querySelectorAll('[data-zoom]').forEach(function(el){
+    el.addEventListener('click', function(){
+      lightboxImg.src = el.getAttribute('data-zoom');
+      lightbox.classList.add('open');
+    });
+  });
+  lightbox.addEventListener('click', function(){ lightbox.classList.remove('open'); });
+  document.getElementById('tocBtn').addEventListener('click', function(){ overlay.classList.add('open'); });
+  document.getElementById('closeToc').addEventListener('click', function(){ overlay.classList.remove('open'); });
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) overlay.classList.remove('open'); });
+  document.addEventListener('keydown', function(e){
+    if (lightbox.classList.contains('open')){ if (e.key === 'Escape') lightbox.classList.remove('open'); return; }
+    if (overlay.classList.contains('open')){ if (e.key === 'Escape') overlay.classList.remove('open'); return; }
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(total - 1);
+  });
+  var startX = null, startY = null;
+  book.addEventListener('touchstart', function(e){ var t = e.changedTouches[0]; startX = t.clientX; startY = t.clientY; }, {passive:true});
+  book.addEventListener('touchend', function(e){
+    if (startX === null) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - startX, dy = t.clientY - startY;
+    startX = startY = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4){ go(dx < 0 ? cur + 1 : cur - 1); }
+  }, {passive:true});
+  render(1);
+})();
+</script>
+</body>
+</html>
