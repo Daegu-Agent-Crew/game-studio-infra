@@ -1,7 +1,36 @@
 {
-  "title": "게임 스튜디오 참고자료 · 학습만화 아카이브",
-  "description": "게임 디자인·개발 인사이트 유튜브 영상을 정리하고 인터랙티브 만화책으로 아카이빙하는 참고자료 라이브러리",
+  "title": "게임 스튜디오 참고자료 · 학습만화 & 리서치 아카이브",
+  "description": "게임 디자인 유튜브 학습만화와 스튜디오 IP·법률 리서치(원본 보고서·요약본·핵심 설명 그림책)를 보관하는 참고자료 라이브러리",
   "channels": [
+    {
+      "id": "ip-legal-guides",
+      "kind": "guide",
+      "name": "게임 IP · 법률 리서치 가이드",
+      "handle": "GitHub 폴더 보기",
+      "url": "https://github.com/Daegu-Agent-Crew/game-studio-infra/tree/main/references/ip-legal-guides",
+      "description": "생성형 AI 활용, 캐릭터 저작권·상표권·디자인권 등 게임 스튜디오 실무에 필수적인 IP 리서치를 원본·요약본·그림책으로 정리",
+      "episodes": [
+        {
+          "number": 1,
+          "slug": "01-ai-character-copyright",
+          "title": "AI 캐릭터, 내 저작권일까?",
+          "subtitle": "AI 단독 생성 vs. 인간-AI 협업 캐릭터 저작권 심층 가이드 (2025~2026 최신)",
+          "duration": "6p 그림책",
+          "pages": 6,
+          "cover": "./ip-legal-guides/01-ai-character-copyright/images/page-01.webp",
+          "viewerUrl": "./ip-legal-guides/01-ai-character-copyright/",
+          "summaryUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/ip-legal-guides/01-ai-character-copyright/summary.md",
+          "fullReportUrl": "https://github.com/Daegu-Agent-Crew/game-studio-infra/blob/main/references/ip-legal-guides/01-ai-character-copyright/full-report.md",
+          "tags": [
+            "AI 저작권",
+            "캐릭터 IP",
+            "인간-AI 협업",
+            "상표권·4중방어"
+          ],
+          "summary": "AI 단독 생성물은 한국·미국에서 보호받지 못하지만, 원화 스케치·인페인팅·리터칭으로 창작을 주도한 인간 기여분은 보호받을 수 있다. 원본 보고서·요약본·6페이지 그림책 수록."
+        }
+      ]
+    },
     {
       "id": "comme-game-lab",
       "name": "콤므의 게임연구소",

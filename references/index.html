@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark light" />
 <link rel="icon" href="data:," />
-<title>참고자료 · 게임 디자인 학습만화 아카이브</title>
+<title>참고자료 · 게임 디자인 학습만화 &amp; 리서치 아카이브</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -82,7 +82,7 @@
     <header>
       <div class="kicker">DAEGU AGENT CREW · STUDIO REFERENCES</div>
       <h1 id="siteTitle">참고자료 · 게임 디자인 만화책</h1>
-      <p class="sub" id="siteDesc">게임 디자인 유튜브 영상의 핵심 인사이트를 정리하고, 모바일·PC 어디서나 바로 넘겨 볼 수 있는 인터랙티브 만화책으로 아카이빙합니다.</p>
+      <p class="sub" id="siteDesc">게임 디자인 유튜브 영상과 IP·법률 리서치 자료를 정리하고, 모바일·PC 어디서나 바로 넘겨 볼 수 있는 인터랙티브 그림책·만화책으로 아카이빙합니다.</p>
     </header>
 
     <main id="channelsRoot">불러오는 중...</main>
@@ -98,27 +98,45 @@
     if (data.description) document.getElementById('siteDesc').textContent = data.description;
 
     root.innerHTML = data.channels.map(ch => {
+      const isGuide = ch.kind === 'guide';
+      const icon = isGuide ? '⚖️' : '🎬';
+      const linkLabel = isGuide ? `${ch.handle || '디렉토리 보기'} ↗` : `유튜브 채널 ${ch.handle} ↗`;
+
       const cards = ch.episodes.map(ep => {
         const num = String(ep.number).padStart(2, '0');
+        const badgePrefix = isGuide ? `GUIDE.${num}` : `EP.${num}`;
+        const badgeMeta = ep.duration || (ep.pages ? `${ep.pages}p` : '');
         const tags = (ep.tags || []).map(t => `<span class="tag">#${t}</span>`).join('');
-        const ed16 = ep.edition16Url ? `<a class="btn" href="${ep.edition16Url}">📚 16p 에디션</a>` : '';
+
+        let actionsHtml = '';
+        if (isGuide) {
+          const sumBtn = ep.summaryUrl ? `<a class="btn" href="${ep.summaryUrl}" target="_blank" rel="noopener">📄 요약본</a>` : '';
+          const fullBtn = ep.fullReportUrl ? `<a class="btn" href="${ep.fullReportUrl}" target="_blank" rel="noopener">📚 원본 보고서</a>` : '';
+          actionsHtml = `
+            <a class="btn primary" href="${ep.viewerUrl}">📖 그림책 읽기</a>
+            ${sumBtn}
+            ${fullBtn}`;
+        } else {
+          const ed16 = ep.edition16Url ? `<a class="btn" href="${ep.edition16Url}">📚 16p 에디션</a>` : '';
+          actionsHtml = `
+            <a class="btn primary" href="${ep.viewerUrl}">📖 만화책 읽기</a>
+            ${ed16}
+            <a class="btn" href="${ep.notesUrl}" target="_blank" rel="noopener">📝 영상 노트</a>
+            <a class="btn" href="${ep.videoUrl}" target="_blank" rel="noopener">▶ 원본 영상</a>`;
+        }
+
         return `
           <article class="card">
             <a class="cover" href="${ep.viewerUrl}">
               <img src="${ep.cover}" alt="${ep.title}" loading="lazy" />
-              <span class="ep-badge">EP.${num} · ${ep.duration || ''}</span>
+              <span class="ep-badge">${badgePrefix}${badgeMeta ? ' · ' + badgeMeta : ''}</span>
             </a>
             <div class="body">
               <h3>${ep.title}</h3>
               <p class="subtitle">${ep.subtitle || ''}</p>
               <p class="desc">${ep.summary || ''}</p>
               <div class="tags">${tags}</div>
-              <div class="actions">
-                <a class="btn primary" href="${ep.viewerUrl}">📖 만화책 읽기</a>
-                ${ed16}
-                <a class="btn" href="${ep.notesUrl}" target="_blank" rel="noopener">📝 영상 노트</a>
-                <a class="btn" href="${ep.videoUrl}" target="_blank" rel="noopener">▶ 원본 영상</a>
-              </div>
+              <div class="actions">${actionsHtml}</div>
             </div>
           </article>`;
       }).join('');
@@ -127,10 +145,10 @@
         <section class="channel">
           <div class="channel-head">
             <div>
-              <h2>🎬 ${ch.name} <span style="font-size:13px;color:var(--cyan);font-weight:700">(${ch.episodes.length}편 수록)</span></h2>
+              <h2>${icon} ${ch.name} <span style="font-size:13px;color:var(--cyan);font-weight:700">(${ch.episodes.length}편 수록)</span></h2>
               <p>${ch.description}</p>
             </div>
-            <a class="ch-link" href="${ch.url}" target="_blank" rel="noopener">유튜브 채널 ${ch.handle} ↗</a>
+            <a class="ch-link" href="${ch.url}" target="_blank" rel="noopener">${linkLabel}</a>
           </div>
           <div class="grid">${cards}</div>
         </section>`;
