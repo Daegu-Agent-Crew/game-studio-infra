@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>모눈종이 한 장에서 시작된 전설들 — 명작 게임 초기 기획서 심층 분석</title>
+<meta name="description" content="트윙클☆포포(별의 커비)·캡슐 몬스터즈·슈퍼 마리오 브라더스·젤다의 전설·스타듀 밸리까지, 명작 5종의 실제 초기 기획서·모눈종이·스케치 원자료를 모은 아카이브." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ece7db; --paper:#fffdf7; --paper2:#f7f2e6; --ink:#17202e; --muted:#5d6779;
+    --line:#d9d2c2; --red:#d0382c; --red-soft:#fbecea; --navy:#0d1b2e; --navy2:#12283f;
+    --teal:#0e7c86; --cyan:#37d5e8; --orange:#e97127; --amber:#ffb347; --blue:#eaf2fd; --blue-line:#2f6fb5;
+    --shadow:0 14px 40px rgba(20,25,40,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#070d18; --paper:#0e1a29; --paper2:#122235; --ink:#eef3f8; --muted:#9fb0c3;
+      --line:#263a52; --red:#ee6a5c; --red-soft:#2a1620; --navy:#0a1422; --navy2:#12283f;
+      --teal:#37d5e8; --cyan:#37d5e8; --orange:#f2762e; --amber:#ffb347;
+      --blue:#10243b; --blue-line:#57a6f0; --shadow:0 14px 40px rgba(0,0,0,.55);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:16.5px;
+    letter-spacing:-0.005em; word-break:keep-all; overflow-wrap:anywhere;
+  }
+  .display, h1, h2, .cover-title{font-family:"Black Han Sans","Noto Sans KR",sans-serif; font-weight:400}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:30; backdrop-filter:blur(10px);
+    background:var(--bg);
+    background:color-mix(in srgb, var(--bg) 86%, transparent);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{
+    max-width:920px; margin:0 auto; padding:.55rem .9rem;
+    display:flex; align-items:center; gap:.6rem; justify-content:space-between;
+  }
+  .back{
+    display:inline-flex; align-items:center; gap:.35rem; text-decoration:none;
+    font-size:.82rem; font-weight:800; color:var(--ink);
+    border:1.5px solid var(--line); background:var(--paper);
+    padding:.36rem .8rem; border-radius:999px; white-space:nowrap;
+  }
+  .back:hover{border-color:var(--red); color:var(--red)}
+  .bar-title{
+    font-size:.8rem; font-weight:700; color:var(--muted); white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1; text-align:right;
+  }
+
+  /* ---------- layout ---------- */
+  main{max-width:920px; margin:0 auto; padding:0 .9rem 4rem}
+  .hero{
+    margin:1rem 0 1.6rem; padding:1.5rem 1.3rem 1.6rem; border-radius:18px;
+    background:linear-gradient(160deg, var(--navy2), var(--navy)); color:#fff;
+    box-shadow:var(--shadow); border:1px solid #1d3a57; position:relative; overflow:hidden;
+  }
+  .hero > *{position:relative; z-index:1}
+  .hero::after{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.5; z-index:0;
+    background-image:linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px),
+                     linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+  .kicker{
+    position:relative; display:inline-block; font-size:.68rem; font-weight:900;
+    letter-spacing:.16em; color:#fff; background:var(--red);
+    padding:.22rem .62rem; border-radius:4px;
+  }
+  .hero h1{
+    position:relative; margin:.7rem 0 .5rem; font-size:clamp(1.55rem, 4.6vw, 2.5rem);
+    line-height:1.18; letter-spacing:-.01em;
+  }
+  .hero .sub{position:relative; margin:0; color:#c9d9e8; font-size:.95rem; line-height:1.6}
+  .meta-line{
+    position:relative; margin:.95rem 0 0; padding-top:.8rem; border-top:1px solid rgba(255,255,255,.15);
+    font-size:.78rem; color:#9fb6cc; display:flex; flex-wrap:wrap; gap:.35rem .9rem;
+  }
+  .meta-line b{color:#e9f2fb; font-weight:700}
+
+  .lead{
+    margin:0 0 2rem; padding:1rem 1.15rem; border-radius:12px;
+    background:var(--paper2); border:1px solid var(--line); font-size:.97rem; color:var(--ink);
+  }
+  .lead p{margin:0}
+
+  section{margin:0 0 2.4rem}
+  .sec-title{
+    display:flex; align-items:baseline; gap:.6rem; margin:0 0 1rem;
+    font-size:clamp(1.15rem, 3.2vw, 1.5rem); line-height:1.3; padding-left:.7rem;
+    border-left:6px solid var(--red);
+  }
+  .sec-title .num{
+    font-family:"Noto Sans KR",sans-serif; font-size:.9rem; font-weight:900; color:var(--red);
+  }
+  .sec-intro{margin:-.35rem 0 1.2rem; color:var(--muted); font-size:.92rem}
+
+  .card{
+    background:var(--paper); border:1px solid var(--line); border-radius:14px;
+    padding:1.1rem 1.15rem 1.2rem; margin:0 0 1.1rem; box-shadow:0 2px 0 rgba(20,25,40,.04);
+  }
+  .card-head{margin:0 0 .55rem}
+  .card-head h3{
+    margin:0; font-size:1.06rem; line-height:1.4; font-weight:900; letter-spacing:-.01em;
+  }
+  .card-head .who{
+    margin:.3rem 0 0; font-size:.8rem; color:var(--muted); font-weight:600;
+  }
+  .card-head .who .chip{
+    display:inline-block; padding:.06rem .45rem; margin-left:.25rem; border-radius:999px;
+    background:rgba(14,124,134,.12); color:var(--teal); font-size:.72rem; font-weight:800;
+    border:1px solid rgba(14,124,134,.28);
+  }
+  .card > p{margin:.5rem 0 .7rem}
+  ul.bullets{margin:.4rem 0 .2rem; padding-left:1.1rem}
+  ul.bullets li{margin:.45rem 0; padding-left:.1rem}
+  ul.bullets li::marker{color:var(--red)}
+  strong{font-weight:800}
+  .term{color:var(--red); font-weight:800}
+
+  /* ---------- figures ---------- */
+  figure{
+    margin:.9rem 0 1.1rem; background:var(--paper2); border:1px solid var(--line);
+    border-radius:12px; padding:.55rem .55rem .1rem; overflow:hidden;
+  }
+  figure img{
+    display:block; width:100%; height:auto; border-radius:8px; cursor:zoom-in;
+    background:#0a1420;
+  }
+  figure figcaption{
+    padding:.55rem .3rem .6rem; font-size:.78rem; line-height:1.6; color:var(--muted);
+  }
+  figure figcaption b{color:var(--ink); font-weight:800}
+  figure figcaption a{color:var(--teal); text-decoration:none; border-bottom:1px dotted currentColor}
+  .fig-row{display:grid; gap:.9rem}
+  @media (min-width:700px){ .fig-row.two{grid-template-columns:1fr 1fr} }
+  .fig-row.two figure{margin:0}
+  .narrow-fig{max-width:520px; margin-left:auto; margin-right:auto}
+
+  /* ---------- callouts ---------- */
+  .callout{
+    border-left:5px solid var(--red); background:var(--red-soft);
+    border-radius:8px; padding:.75rem .95rem; margin:.7rem 0;
+  }
+  .callout h4{margin:0 0 .3rem; font-size:.98rem; font-weight:900; color:var(--red)}
+  .callout p{margin:0; font-size:.93rem}
+  .tips{
+    border:1px solid var(--blue-line); background:var(--blue);
+    border-radius:14px; padding:1rem 1.1rem 1.1rem; margin:.4rem 0 0;
+  }
+  .tips h3{margin:0 0 .55rem; font-size:1.02rem; font-weight:900; color:var(--blue-line)}
+  .tips ol{margin:0; padding-left:1.15rem}
+  .tips ol li{margin:.5rem 0}
+  .tips ol li::marker{color:var(--blue-line); font-weight:900}
+
+  /* ---------- table ---------- */
+  .table-wrap{overflow-x:auto; margin:.4rem 0 .2rem; border-radius:12px; border:1px solid var(--line)}
+  table{border-collapse:collapse; width:100%; min-width:560px; font-size:.87rem; background:var(--paper)}
+  th,td{padding:.6rem .7rem; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+  thead th{background:var(--paper2); font-weight:900; font-size:.83rem; white-space:nowrap}
+  tbody th{font-weight:800; color:var(--muted); white-space:nowrap; width:26%}
+  tr:last-child td, tr:last-child th{border-bottom:0}
+
+  /* ---------- sources ---------- */
+  .sources{font-size:.82rem; color:var(--muted)}
+  .sources ol{padding-left:1.2rem; margin:.5rem 0 0}
+  .sources li{margin:.45rem 0; line-height:1.6}
+  .sources a{color:var(--teal); text-decoration:none; border-bottom:1px dotted currentColor}
+  .notice{
+    margin-top:.9rem; padding:.7rem .85rem; border-radius:10px; font-size:.78rem; line-height:1.65;
+    background:var(--paper2); border:1px dashed var(--line); color:var(--muted);
+  }
+
+  footer{
+    margin-top:2.4rem; padding-top:1.1rem; border-top:1px solid var(--line);
+    font-size:.82rem; color:var(--muted); text-align:center; line-height:1.75;
+  }
+  footer .backlinks{margin-top:.8rem; display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap}
+
+  /* ---------- lightbox ---------- */
+  .lb{
+    position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center;
+    background:rgba(6,10,18,.94); padding:1rem; flex-direction:column; gap:.7rem;
+  }
+  .lb.open{display:flex}
+  .lb img{max-width:100%; max-height:80dvh; border-radius:8px; box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .lb .cap{color:#dbe7f3; font-size:.82rem; max-width:820px; text-align:center; line-height:1.6}
+  .lb .close{
+    position:absolute; top:.7rem; right:.8rem; width:2.6rem; height:2.6rem; border-radius:999px;
+    border:1.5px solid rgba(255,255,255,.4); background:rgba(255,255,255,.08); color:#fff;
+    font-size:1.3rem; line-height:1; cursor:pointer;
+  }
+  @media (max-width:520px){
+    body{font-size:16px}
+    .hero{padding:1.15rem 1rem 1.25rem}
+    .card{padding:.95rem .9rem 1rem}
+    .bar-title{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="back" href="../">← 참고자료 라이브러리</a>
+    <span class="bar-title">명작 게임 초기 기획서 심층 분석</span>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <span class="kicker">GAME DESIGN ARCHIVE &amp; INSIGHTS</span>
+    <h1>모눈종이 한 장에서 시작된 전설들:<br />명작 게임 초기 기획서 심층 분석</h1>
+    <p class="sub">《트윙클 포포》부터 《슈퍼 마리오》, 《포켓몬스터》, 《스타듀 밸리》까지 초기 원안의 공통 핵심</p>
+    <p class="meta-line">
+      <span><b>수록</b> 명작 5종 초기 기획 문서</span>
+      <span><b>원자료</b> 실제 스캔·촬영 이미지 16장</span>
+      <span><b>형식</b> 웹 아카이브 (원문 PDF 4p)</span>
+    </p>
+  </header>
+
+  <div class="lead">
+    <p>전 세계를 사로잡은 명작 게임들도 시작은 화려한 그래픽이나 수백 페이지의 문서가 아니었습니다. 개발자의 낡은 연습장, 19세 신입 사원의 손그림 스케치, 색연필로 덧칠한 모눈종이 한 장에 담긴 ‘직관적인 시각 언어’가 전설의 출발점이었습니다. 본 문서에서는 대표 명작 5종의 초기 기획 문서 특징과 그 속에 숨겨진 공통 핵심 원리를 정리합니다.</p>
+  </div>
+
+  <!-- ================= 1 ================= -->
+  <section>
+    <h2 class="sec-title"><span class="num">1</span>《트윙클 포포》 기획서: 19세 신입 사원의 친절한 역발상</h2>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>트윙클☆포포 (ティンクル☆ポポ) → 《별의 커비》 (1990~1992)</h3>
+        <p class="who">기획자: 사쿠라이 마사히로 (HAL 연구소) <span class="chip">게임보이 · Game Boy</span></p>
+      </div>
+
+      <p>1990년, 당시 19세 신입이었던 사쿠라이 마사히로는 고난도 액션 게임에 지친 초보자도 누구나 엔딩을 볼 수 있는 <strong>‘입문자용 액션 게임’</strong>을 목표로 기획서를 작성했습니다.</p>
+
+      <figure>
+        <img src="./images/kirby-twinkle-popo-famitsu-ad.webp" alt="1991년 주간 패미통에 게재될 예정이었던 《트윙클☆포포》 전면 광고 스캔. 노란 바탕에 분홍색 포포포가 크게 그려져 있고 '覚えやすい名前でしょ。ぼく、ポポポ。'라는 카피가 있다." data-cap="《트윙클☆포포》 잡지 광고 전단지 (주간 패미통 1991년, 미발매) — 게임보이 1월 하순 발매 예정·3,500엔 표기">
+        <figcaption><b>원자료 ①</b> 실제 제작됐던 《트윙클☆포포》 잡지 광고 전단지(스캔). 오른쪽 면에 「普通のポポポ」「飛ぶポポポ」「攻撃するポポポ」「空気を吸うポポポ」 등 8가지 포포포의 상태와 화면이, 왼쪽 면에 「覚えやすい名前でしょ。ぼく、ポポポ。」 카피와 캐릭터 설정(눈·입·손·발이 없는 이유, 취침 습관, 좋아하는 말 「明日は明日の風が吹く」)이 실려 있다. 이 광고가 나간 뒤에도 이름과 발매처가 바뀌며 《별의 커비》가 되었다. <a href="https://wikirby.com/wiki/File:Twinkle_Popo_Weekly_Famitsu_0155_ad_scan.jpg" target="_blank" rel="noopener">출처: WiKirby 스캔</a></figcaption>
+      </figure>
+
+      <div class="fig-row two">
+        <figure>
+          <img src="./images/kirby-harukaze-popopo-proposal.webp" alt="사쿠라이 마사히로가 1990년에 작성한 'はるかぜポポポ' 게임보이용 소프트企画書 표지와, 이동·부유·흡입 동작을 설명한 본문 페이지" data-cap="『はるかぜポポポ』 企画書 (사쿠라이 마사히로, 1990.5) — 표지와 동작 사양 페이지">
+          <figcaption><b>원자료 ②</b> 19세 사쿠라이가 쓴 <b>『はるかぜポポポ』 企画書</b> 표지와 사양 페이지. 「スクロールは基本的に…」「移動等の動作について＜ビデオ君1＞」처럼 이동·부유·흡입 동작을 그림과 함께 정의하고, 아래에는 캐릭터 4종 포즈를 손으로 그려 넣었다. <a href="https://wikirby.com/wiki/Kirby%27s_Dream_Land/development" target="_blank" rel="noopener">출처: WiKirby</a></figcaption>
+        </figure>
+        <figure>
+          <img src="./images/kirby-green-greens-concept.webp" alt="《별의 커비》 개발 당시 GREEN GREENS 스테이지의 손그림·채색 콘셉트 아트. 큰 나무 위스피우즈와 사과, 주황색 포포포가 그려져 있다." data-cap="GREEN GREENS 스테이지 콘셉트 아트 (트윙클☆포포 시절, 손그림·채색)">
+          <figcaption><b>원자료 ③</b> 《트윙클☆포포》 시절 그려진 <b>GREEN GREENS</b> 콘셉트 아트. 나무에 사슬 공을 매단 위스피우즈, 사과, 아직 분홍이 아니라 주황색 마커로 칠해진 포포포가 보인다. <a href="https://wikirby.com/wiki/File:Green_Greens_-_Twinkle_Popopo.jpg" target="_blank" rel="noopener">출처: WiKirby</a></figcaption>
+        </figure>
+      </div>
+
+      <ul class="bullets">
+        <li><strong>더미 캐릭터 ‘포포포(Popopo)’의 정식 채택</strong>: 정식 그래픽 제작 전 위치와 판정을 테스트하기 위해 급조한 동그란 임시 캐릭터가 직관적이고 귀여워 그대로 주인공이 되었습니다.</li>
+        <li><strong>《별의 커비》로의 극적 전환</strong>: 1991년 HAL 연구소 자체 발매를 앞두고 《트윙클☆포포》 잡지 광고 전단지까지 제작했으나, 닌텐도 미야모토 시게루가 게임의 완성도를 높게 평가해 닌텐도 유통 및 글로벌 개명(《별의 커비》)이 결정되었습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 2 ================= -->
+  <section>
+    <h2 class="sec-title"><span class="num">2</span>시대를 바꾼 명작 4종의 초기 기획 문서 아카이브</h2>
+
+    <!-- ① -->
+    <div class="card">
+      <div class="card-head">
+        <h3>① 포켓몬스터 《캡슐 몬스터즈》 초기 제안서 (1990)</h3>
+        <p class="who">기획자: 타지리 사토시, 스기모리 켄 (게임프리크)</p>
+      </div>
+
+      <div class="fig-row two">
+        <figure>
+          <img src="./images/capsule-monsters-1990-cover.webp" alt="1990년 게임프리크의 《Capsule Monsters》 제안서 표지. 겐가와 괴수를 손으로 그린 흑백 일러스트 아래 CAPSULE MONSTERS 로고와 'GAME FREAK INC. 1990 企画者 田尻智'가 적혀 있다." data-cap="《Capsule Monsters》 제안서 표지 (GAME FREAK INC. 1990, 企画者 田尻智)">
+          <figcaption><b>표지</b> 《Capsule Monsters》 제안서 커버(1990). 훗날 《포켓몬스터 적·녹》 오프닝의 겐가 VS 니드리노 대결로 이어진 장면이 손그림으로 그려져 있다. <a href="https://helixchamber.com/media/capsule-monsters/capsulemonsters_01/" target="_blank" rel="noopener">출처: Helix Chamber 스캔</a></figcaption>
+        </figure>
+        <figure>
+          <img src="./images/capsule-monsters-1990-pitch.webp" alt="《캡슐 몬스터즈》 제안서의 본문 페이지. '近未来ストーリー(仮説)'라는 제목으로 게임보이 통신 케이블로 몬스터를 교환하는 이야기가 일본어로 인쇄되어 있다." data-cap="제안서 본문 「近未来ストーリー(仮説)」 — 발매 후 게임이 어떻게 받아들여질지를 이야기 형식으로 예측한 페이지">
+          <figcaption><b>본문</b> 「近未来ストーリー(仮説)」. 200종 가상 몬스터, ‘카리스마도’ 파라미터, 게임보이 통신 케이블 교환을 발매 후 교실 풍경으로 상상해 쓴 기획서. <a href="https://helixchamber.com/media/capsule-monsters/capsulemonsters_01/" target="_blank" rel="noopener">출처: Helix Chamber 스캔</a></figcaption>
+        </figure>
+      </div>
+
+      <ul class="bullets">
+        <li><strong>화면 UI 중심의 손그림 설계</strong>: 몬스터 도감 화면, 야생 포획 전투, 게임보이 통신 케이블을 통한 ‘몬스터 교환’ 개념을 실제 화면 비율 박스와 화살표로 시각화해 닌텐도에 제출했습니다.</li>
+        <li><strong>직관적 도감 시스템</strong>: 텍스트 설명 대신 ‘포획 완료(몬스터볼 아이콘)’와 ‘목격만 함’의 차이를 도감 UI 스케치 한 장으로 명확히 전달했습니다.</li>
+      </ul>
+    </div>
+
+    <!-- ② -->
+    <div class="card">
+      <div class="card-head">
+        <h3>② 슈퍼 마리오 브라더스 모눈종이 레벨 기획서 (1985)</h3>
+        <p class="who">기획자: 미야모토 시게루, 테즈카 타카시 (닌텐도)</p>
+      </div>
+
+      <figure>
+        <img src="./images/smb-1985-planning-sheets.webp" alt="1985년 슈퍼 마리오 브라더스의 모눈종이 레벨 기획서 여러 장을 이어 붙인 사진. 붉은 벽돌과 초록 파이프, 지형이 색연필로 칠해져 있고 격자 한 칸이 타일 하나에 대응한다." data-cap="슈퍼 마리오 브라더스 레벨 기획서 (1985, 모눈종이·색연필) — 격자 1칸 = 16×16 픽셀 타일">
+        <figcaption><b>원자료 ①</b> 실제 레벨 기획서. 모눈종이 한 칸을 16×16 픽셀 타일로 삼아 지형·블록·적을 색연필로 칠해 배치했다. 화면 아래쪽 손글씨 메모에는 적의 등장 위치와 점프 높이 계산이 적혀 있다. <a href="https://www.archdaily.com/783657/the-sheets-of-graph-paper-they-used-to-design-super-mario-bros" target="_blank" rel="noopener">출처: Nintendo E3 2015 공개 자료 (ArchDaily)</a></figcaption>
+      </figure>
+
+      <div class="fig-row two">
+        <figure>
+          <img src="./images/smb-1985-tracing-paper-edits.webp" alt="레벨 기획서 위에 반투명 트레이싱 페이퍼를 덮고 붉은 펜으로 화살표·메모·수정 표시를 한 사진" data-cap="트레이싱 페이퍼를 덮고 붉은 펜으로 고친 수정본 — '지우지 않고 덧그리는' 작업 방식">
+          <figcaption><b>원자료 ②</b> 원본을 지우면 엉망이 되니, <b>트레이싱 페이퍼</b>를 덮고 그 위에 붉은 펜으로 동선·적 배치를 고쳐 다시 그렸다. <a href="https://www.archdaily.com/783657/the-sheets-of-graph-paper-they-used-to-design-super-mario-bros" target="_blank" rel="noopener">출처: Nintendo E3 2015</a></figcaption>
+        </figure>
+        <figure>
+          <img src="./images/smb-1985-bg-planning-sheet.webp" alt="'BG PLANNING SHEET'라고 인쇄된 닌텐도 제작용 방안지에 SUPER MARIO BROS. 로고와 언덕·땅을 색연필로 그린 사진. 빨간 집게로 걸어 두었다." data-cap="닌텐도 제작용 'BG PLANNING SHEET' — 컬러 팔레트 표와 좌표 격자가 인쇄된 공식 방안지">
+          <figcaption><b>원자료 ③</b> 닌텐도의 공식 <b>BG PLANNING SHEET</b>. 오른쪽에 컬러 제너레이터 데이터 표, 격자 옆에 좌표가 인쇄되어 있어 “1칸 = 1타일” 계산을 그대로 종이 위에서 했다. <a href="https://www.archdaily.com/783657/the-sheets-of-graph-paper-they-used-to-design-super-mario-bros" target="_blank" rel="noopener">출처: Nintendo E3 2015</a></figcaption>
+        </figure>
+      </div>
+
+      <figure>
+        <img src="./images/smb-1985-enemy-notes.webp" alt="세로로 눕힌 모눈 공책에 일본어로 적 캐릭터의 움직임을 설명한 손글씨 메모와 작은 캐릭터 스케치 세 개가 있는 사진" data-cap="적 캐릭터 사양 손글씨 메모 — 'パタクリーパーはどかで歩き回っています' 등">
+        <figcaption><b>원자료 ④</b> 적 캐릭터의 행동을 정의한 손글씨 사양서. 「パタクリーパー はどかで歩き回っています」「ボスクリーパー デス はボールを吹き下から…」처럼 그림과 문장을 나란히 놓아 규칙을 한눈에 읽게 했다. <a href="https://www.archdaily.com/783657/the-sheets-of-graph-paper-they-used-to-design-super-mario-bros" target="_blank" rel="noopener">출처: Nintendo E3 2015</a></figcaption>
+      </figure>
+
+      <ul class="bullets">
+        <li><strong>전용 방안지(모눈종이) 활용</strong>: 1칸을 16×16 픽셀 타일로 정의해 마리오의 최고 점프 높이와 도움닫기 거리를 수학적으로 계산하며 블록과 적을 배치했습니다.</li>
+        <li><strong>살아있는 수정의 흔적</strong>: 테스트 플레이 후 동선이 어색하면 색연필로 덧칠하거나 종이를 오려 붙여 즉시 레벨 구조를 수정했습니다.</li>
+      </ul>
+    </div>
+
+    <!-- ③ -->
+    <div class="card">
+      <div class="card-head">
+        <h3>③ 젤다의 전설 오버월드 &amp; 던전 설계도 (1986)</h3>
+        <p class="who">기획자: 미야모토 시게루, 테즈카 타카시 (닌텐도)</p>
+      </div>
+
+      <figure>
+        <img src="./images/zelda-1986-overworld-map.webp" alt="젤다의 전설 하이랄 오버월드 전체를 격자로 나눠 화면 하나하나를 색연필로 그린 손그림 지도. 던전 입구와 비밀 통로가 기호로 표시되어 있다." data-cap="하이랄 오버월드 설계도 (1986, 손그림·색연필) — 화면 하나가 격자 한 칸">
+        <figcaption><b>원자료 ①</b> 하이랄 전체 오버월드 설계도. 격자 한 칸이 게임 화면 한 장에 대응하며, 각 화면의 지형·던전 입구·비밀 통로·상점이 기호로 표시되어 있다. <a href="https://www.nintendo.com/en-gb/News/2016/December/Take-a-look-behind-the-scenes-with-design-documents-from-The-Legend-of-Zelda--1169414.html" target="_blank" rel="noopener">출처: Nintendo UK 30주년 공개 자료</a></figcaption>
+      </figure>
+
+      <div class="fig-row two">
+        <figure>
+          <img src="./images/zelda-1986-dungeon-room.webp" alt="파란 벽돌 벽과 네 개의 문, 가운데 바닥 블록이 그려진 젤다의 전설 던전 방 설계도. 위쪽에 컬러 팔레트 도표가 있다." data-cap="던전 방 설계도 — 위쪽의 팔레트표(TOP/YOU/T)로 색 조합을 함께 지정했다">
+          <figcaption><b>원자료 ②</b> 던전 방 하나를 마커로 그린 설계도. 위쪽에 화면 좌표 격자와 색 팔레트표(TOP/YOU/T)를 함께 그려, 그림과 하드웨어 사양을 한 장에서 맞췄다. <a href="https://www.nintendo.com/en-gb/News/2016/December/Take-a-look-behind-the-scenes-with-design-documents-from-The-Legend-of-Zelda--1169414.html" target="_blank" rel="noopener">출처: Nintendo UK</a></figcaption>
+        </figure>
+        <figure>
+          <img src="./images/zelda-1986-dungeon-notes.webp" alt="네 개의 던전 방을 각각 색연필로 그린 설계도. 풀숲 방에는 연필로 'どこからどこまで出る' 같은 수정 메모와 화살표가 그려져 있다." data-cap="던전 방 네 면과 연필 수정 메모 — 그린 위에 다시 메모하며 고친 흔적">
+          <figcaption><b>원자료 ③</b> 방 4면을 한 장에 그린 설계도. 오른쪽 위 방에는 연필로 「どこからどこまで出る」 같은 수정 메모와 화살표가 덧그려져 있다. <a href="https://www.nintendo.com/en-gb/News/2016/December/Take-a-look-behind-the-scenes-with-design-documents-from-The-Legend-of-Zelda--1169414.html" target="_blank" rel="noopener">출처: Nintendo UK</a></figcaption>
+        </figure>
+      </div>
+
+      <figure>
+        <img src="./images/zelda-1986-bg-planning-sheet.webp" alt="'BG PLANNING SHEET' 방안지에 좌표 격자와 함께 적 캐릭터·블록·사다리를 도트 단위로 칠해 넣은 젤다의 전설 배경 설계도." data-cap="BG PLANNING SHEET — 좌표와 색 데이터 표가 인쇄된 닌텐도 공식 방안지에 도트 단위로 그린 배경·오브젝트">
+        <figcaption><b>원자료 ④</b> 도트 단위 배경 설계도. 왼쪽 좌표(+00~3E0)와 오른쪽 컬러 데이터 표를 보며 캐릭터·블록·사다리를 칠해 넣었다. <a href="https://www.nintendo.com/en-gb/News/2016/December/Take-a-look-behind-the-scenes-with-design-documents-from-The-Legend-of-Zelda--1169414.html" target="_blank" rel="noopener">출처: Nintendo UK</a></figcaption>
+      </figure>
+
+      <ul class="bullets">
+        <li><strong>한눈에 보는 월드 연결망</strong>: 하이랄 전체 필드를 격자형 방 구조로 나누고, 각 화면 간의 이동 경로, 숨겨진 비밀 통로, 열쇠와 자물쇠의 인과관계를 색연필과 기호로 한 장에 도식화했습니다.</li>
+      </ul>
+    </div>
+
+    <!-- ④ -->
+    <div class="card">
+      <div class="card-head">
+        <h3>④ 스타듀 밸리 초기 스케치 노트 (2012~2016)</h3>
+        <p class="who">기획자: 에릭 바론 (ConcernedApe, 1인 개발)</p>
+      </div>
+
+      <div class="fig-row two">
+        <figure>
+          <img src="./images/stardew-valley-junimo-notebook.webp" alt="대학 노트 한 페이지에 'Junimos?'라고 적고 주니모 캐릭터를 잉크로 여러 개 스케치한 원본. 오두막 그림과 'What do they do with the bundles?'라는 필기, 별을 든 주니모 떼가 그려져 있다." data-cap="에릭 바론의 연습장 원본 — 'Junimos?' 스케치와 번들 아이디어 메모 (2012~2016 추정)">
+          <figcaption><b>원자료 ①</b> 에릭 바론이 2023년에 공개한 <b>연습장 원본</b>. 「Junimos?」라는 제목 아래 여러 표정의 정령 스케치, 오두막, 별을 함께 든 모습, 그리고 「What do they do with the bundles? Maybe return them to their proper place for you…」라는 사고 과정이 잉크로 남아 있다. <a href="https://x.com/ConcernedApe/status/1649441577599918080" target="_blank" rel="noopener">출처: @ConcernedApe (2023.4.21)</a></figcaption>
+        </figure>
+        <figure>
+          <img src="./images/stardew-valley-community-center-layout.webp" alt="마을회관 내부 구조를 손으로 그린 평면 스케치. pantry, craft room, fish tank, community garden, Junimo house, mayor's office vault 등 방 이름과 화살표가 적혀 있다." data-cap="마을회관 내부 평면 스케치 — pantry·craft room·fish tank·Junimo house·mayor's office(vault) 등 방 배치와 동선">
+          <figcaption><b>원자료 ②</b> 마을회관 내부 평면 스케치. 방 이름과 「bulletin board(adds fish)」「community garden +1♥ everyone」 같은 보상 규칙, 「bus to Calico」 같은 동선이 한 장에 정리되어 있다. <a href="https://x.com/ConcernedApe/status/1649444541089599488" target="_blank" rel="noopener">출처: @ConcernedApe (2023.4.21)</a></figcaption>
+        </figure>
+      </div>
+
+      <ul class="bullets">
+        <li><strong>연습장 속 감성과 시스템의 결합</strong>: 마을회관 복구 번들(Bundle) 시스템과 정령 ‘주니모(Junimo)’의 아이디어를 대학 연습장 여백에 연필로 스케치하며 농사·채집·마을 발전의 핵심 루프를 정립했습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section>
+    <h2 class="sec-title"><span class="num">3</span>명작 초기 기획서들의 4가지 공통 핵심</h2>
+    <p class="sec-intro">시대와 플랫폼, 개발 인원 규모는 달랐지만 거장들의 초기 기획 이미지에는 다음 4가지 공통점이 관통하고 있습니다.</p>
+
+    <div class="callout">
+      <h4>핵심 1. 말(텍스트)보다 ‘화살표와 도식’이 먼저다</h4>
+      <p>긴 줄글 설명 대신 캐릭터의 행동 순서, 시선 흐름, 상태 변화를 화살표(→)와 4컷 만화 같은 연속 프레임으로 연결해 보는 사람이 3초 만에 규칙을 이해하도록 만들었습니다.</p>
+    </div>
+    <div class="callout">
+      <h4>핵심 2. ‘1페이지 1핵심(One-Sheet)’의 압축력</h4>
+      <p>방대한 세계관이나 예외 규칙은 과감히 덜어내고, A4 용지 1~2장 안에 <strong>“플레이어가 가장 많이 반복할 핵심 재미(Core Loop)”</strong> 하나만 선명하게 담았습니다.</p>
+    </div>
+    <div class="callout">
+      <h4>핵심 3. ‘완성된 아트’가 아닌 ‘기능 중심의 기호화’</h4>
+      <p>포포포의 동그라미나 모눈종이 위의 네모 블록처럼, 그림을 예쁘게 그리는 것이 아니라 <strong>크기·충돌 판정(Hitbox)·화면 내 정보 비율</strong>을 검증하는 기호로 활용했습니다.</p>
+    </div>
+    <div class="callout">
+      <h4>핵심 4. 고치기 쉬운 ‘살아있는 프로토타입 문서’</h4>
+      <p>완벽한 문서를 한 번에 작성하려 하지 않고, 연필·색연필·모눈종이처럼 <strong>언제든 지우고 덧그릴 수 있는 매체</strong>를 사용해 아이디어를 빠르게 실험했습니다.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only" style="position:absolute;left:-9999px">일반적인 초보 기획서와 명작들의 초기 원안 기획서 비교</caption>
+        <thead>
+          <tr><th scope="col">구분</th><th scope="col">일반적인 초보 기획서</th><th scope="col">명작들의 초기 원안 기획서</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">주요 표현 수단</th><td>장황한 텍스트(줄글) 위주 설명</td><td>손그림 스케치, 화살표, 화면 UI 박스, 도식</td></tr>
+          <tr><th scope="row">초기 집중 대상</th><td>방대한 세계관, 스토리, 모든 예외 규칙</td><td>단 하나의 핵심 조작감과 반복 재미(Core Loop)</td></tr>
+          <tr><th scope="row">공간·비율 설계</th><td>추상적인 묘사 (“넓은 맵에서 점프한다”)</td><td>모눈종이(그리드) 기반의 정확한 타일·궤적 계산</td></tr>
+          <tr><th scope="row">문서의 성격</th><td>완벽하게 꾸며진 최종 보고서 형태</td><td>오려 붙이고 덧칠하며 계속 고치는 실험 도구</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= 4 ================= -->
+  <section>
+    <h2 class="sec-title"><span class="num">4</span>실전 적용: 내 게임 기획에 바로 쓰는 3단계 액션 팁</h2>
+    <div class="tips">
+      <h3>기획서를 ‘종이 위 프로토타입’으로 바꾸는 3단계</h3>
+      <ol>
+        <li><strong>줄글 30% 이하로 줄이기</strong>: 기획서 한 장에서 텍스트를 줄이고, 그 자리를 화면 박스·오브젝트 아이콘·상호작용 화살표로 채워보세요.</li>
+        <li><strong>그리드(모눈종이) 위에서 시작하기</strong>: 백지 대신 픽셀이나 타일 격자를 먼저 깔아 캐릭터 크기 대비 화면 여백과 점프·이동 동선을 물리적으로 통제하세요.</li>
+        <li><strong>핵심 재미 4컷 만화 그리기</strong>: 게임에서 가장 재미있는 10초의 순간을 4컷 만화로 그렸을 때, 글 설명 없이도 재미가 전달된다면 성공적인 초기 기획입니다.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= sources ================= -->
+  <section>
+    <h2 class="sec-title"><span class="num">+</span>이미지 출처 · 원자료 안내</h2>
+    <div class="sources">
+      <p style="margin-top:0">본 문서의 모든 이미지는 생성 이미지가 아니라 공개된 실제 역사 자료(잡지 광고 스캔, 제안서 스캔, 기획서 촬영, 개발자 공개 스케치)입니다. 파일은 로컬에 저장되어 외부 링크가 끊겨도 그대로 열립니다.</p>
+      <ol>
+        <li><b>《트윙클☆포포》 잡지 광고</b> — 주간 패미통 1991년 게재 예정 광고 스캔. <a href="https://wikirby.com/wiki/File:Twinkle_Popo_Weekly_Famitsu_0155_ad_scan.jpg" target="_blank" rel="noopener">wikirby.com</a></li>
+        <li><b>『はるかぜポポポ』 企画書</b> (사쿠라이 마사히로, 1990) — 20주년 기념 팸플릿 수록 스캔. <a href="https://wikirby.com/wiki/Kirby%27s_Dream_Land/development" target="_blank" rel="noopener">wikirby.com</a></li>
+        <li><b>GREEN GREENS 콘셉트 아트</b> — 《Kirby Art &amp; Style Collection》 계열 수록 원화. <a href="https://wikirby.com/wiki/File:Green_Greens_-_Twinkle_Popopo.jpg" target="_blank" rel="noopener">wikirby.com</a></li>
+        <li><b>《Capsule Monsters》 표지·본문</b> (GAME FREAK, 1990) — Helix Chamber 재스캔·보정본. <a href="https://helixchamber.com/media/capsule-monsters/capsulemonsters_01/" target="_blank" rel="noopener">helixchamber.com</a></li>
+        <li><b>슈퍼 마리오 브라더스 기획서 4종</b> — 2015년 E3에서 미야모토·테즈카가 공개한 원본 문서 영상 캡처. <a href="https://www.archdaily.com/783657/the-sheets-of-graph-paper-they-used-to-design-super-mario-bros" target="_blank" rel="noopener">archdaily.com</a></li>
+        <li><b>젤다의 전설 설계도 5종</b> — 2016년 30주년 기념 닌텐도 UK 공개 이미지(던전·BG 시트)와 오버월드 지도. <a href="https://www.nintendo.com/en-gb/News/2016/December/Take-a-look-behind-the-scenes-with-design-documents-from-The-Legend-of-Zelda--1169414.html" target="_blank" rel="noopener">nintendo.com</a></li>
+        <li><b>스타듀 밸리 연습장 스케치 2종</b> — 에릭 바론(@ConcernedApe)이 2023년 4월 21일 공개한 노트 사진. <a href="https://x.com/ConcernedApe/status/1649441577599918080" target="_blank" rel="noopener">x.com/ConcernedApe</a></li>
+      </ol>
+      <div class="notice">
+        <b>권리 안내</b> — 각 이미지의 저작권·상표권은 원 권리자(닌텐도, HAL 연구소, 주식회사 게임프리크, 에릭 바론 등)에게 있습니다. 본 페이지는 게임 기획 학습·연구 목적의 참고자료 아카이브로, 원자료의 성격과 출처를 밝혀 수록했습니다. 상업적 재사용을 허락하는 라이선스가 아닙니다.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>본 문서는 《트윙클 포포(별의 커비)》, 《포켓몬스터》, 《슈퍼 마리오 브라더스》, 《젤다의 전설》, 《스타듀 밸리》의 초기 기획 아카이브 분석을 바탕으로 작성되었습니다.</p>
+    <div class="backlinks">
+      <a class="back" href="../">← 참고자료 라이브러리</a>
+      <a class="back" href="https://github.com/Daegu-Agent-Crew/game-studio-infra/tree/main/references/game-design-archives/01-classic-game-design-docs" target="_blank" rel="noopener">GitHub에서 보기 ↗</a>
+    </div>
+  </footer>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="이미지 크게 보기">
+  <button class="close" id="lbClose" aria-label="닫기">✕</button>
+  <img id="lbImg" src="" alt="" />
+  <p class="cap" id="lbCap"></p>
+</div>
+
+<script>
+(function(){
+  var lb = document.getElementById('lb');
+  var lbImg = document.getElementById('lbImg');
+  var lbCap = document.getElementById('lbCap');
+  var closeBtn = document.getElementById('lbClose');
+
+  function open(img){
+    lbImg.src = img.currentSrc || img.src;
+    lbImg.alt = img.alt || '';
+    lbCap.textContent = img.dataset.cap || (img.closest('figure') && img.closest('figure').querySelector('figcaption')?.textContent.trim()) || '';
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+  function close(){
+    lb.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('figure img').forEach(function(img){
+    img.addEventListener('click', function(){ open(img); });
+  });
+  closeBtn.addEventListener('click', close);
+  lb.addEventListener('click', function(e){ if (e.target === lb) close(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && lb.classList.contains('open')) close();
+  });
+})();
+</script>
+</body>
+</html>

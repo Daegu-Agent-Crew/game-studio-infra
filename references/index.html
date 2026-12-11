@@ -139,7 +139,7 @@
     if (isGuide) {
       const sumBtn = ep.summaryUrl ? `<a class="btn" href="${ep.summaryUrl}" target="_blank" rel="noopener">📄 요약본</a>` : '';
       const fullBtn = ep.fullReportUrl ? `<a class="btn" href="${ep.fullReportUrl}" target="_blank" rel="noopener">📚 원본 보고서</a>` : '';
-      actionsHtml = `<a class="btn primary" href="${ep.viewerUrl}">📖 그림책 읽기</a>${sumBtn}${fullBtn}`;
+      actionsHtml = `<a class="btn primary" href="${ep.viewerUrl}">${ep.viewerLabel || '📖 그림책 읽기'}</a>${sumBtn}${fullBtn}`;
     } else {
       const ed16 = ep.edition16Url ? `<a class="btn" href="${ep.edition16Url}">📚 16p 에디션</a>` : '';
       actionsHtml = `
@@ -176,7 +176,7 @@
     root.innerHTML = '';
     data.channels.forEach(ch => {
       const isGuide = ch.kind === 'guide';
-      const icon = isGuide ? '⚖️' : '🎬';
+      const icon = ch.icon || (isGuide ? '⚖️' : '🎬');
       const linkLabel = isGuide ? `${ch.handle || '디렉토리 보기'} ↗` : `유튜브 채널 ${ch.handle} ↗`;
       const categories = Array.from(new Set(ch.episodes.map(e => e.category).filter(Boolean)));
       const hasViews = ch.episodes.some(e => typeof e.views === 'number');
