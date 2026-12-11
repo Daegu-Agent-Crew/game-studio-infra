@@ -9,6 +9,10 @@ export type EnemyKind = 'melee' | 'ranged' | 'elite' | 'ranger' | 'boss';
 
 export const ARENA_RADIUS = 8.6;
 export const PLAYER_RADIUS = 0.45;
+/** 탭 베기 대기 = 공격 간격 × 이 비율. 공속 문장을 고르면 탭도 함께 빨라진다. */
+export const TAP_COOLDOWN_RATIO = 0.6;
+/** 보스가 불러낸 졸개가 이만큼 살아 있으면 더 부르지 않는다(화면·드로우 상한 보호) */
+export const BOSS_SUMMON_CAP = 6;
 
 export interface Player {
   x: number;
@@ -27,6 +31,8 @@ export interface Player {
   chargeRate: number;
   invuln: number;
   hitFlash: number;
+  /** 탭 베기 재사용 대기(초) — 연타로 공격이 무제한 나가지 않게 */
+  tapCd: number;
   leech: number;
   guard: number;
   bolt: boolean;
@@ -181,6 +187,7 @@ function makePlayer(): Player {
     chargeRate: 0.85,
     invuln: 0.8,
     hitFlash: 0,
+    tapCd: 0,
     leech: 0,
     guard: 0,
     bolt: false,
@@ -290,6 +297,7 @@ function damageEnemy(s: RunState, e: Enemy, dmg: number, crit: boolean): void {
   if (e.hp <= 0) {
     s.kills += 1;
     s.events.push({ type: 'kill', kind: e.kind });
+    if (e.kind === 'boss') addHit(s, 'critical', e.x, e.z, 2.0);
   }
 }
 
@@ -316,7 +324,9 @@ function playerSlash(s: RunState, mode: 'auto' | 'tap' | 'medium' | 'critical', 
   let tier: FeelTier = 'small';
   if (mode === 'critical') tier = 'critical';
   else if (mode === 'medium' || hitCount >= 3) tier = 'medium';
-  addHit(s, tier, p.x, p.z, 1.15);
+  // 자동 베기가 허공을 가르면 흔들림·플래시·효과음을 내지 않는다 — 0.5초마다 화면이 번쩍이지 않게
+  // (docs/game-feel-craft.md: Small 연타에도 카메라가 계속 떨리지 않아야 한다). 베기 궤적은 그대로 보인다.
+  if (mode !== 'auto' || hitCount > 0) addHit(s, tier, p.x, p.z, 1.15);
 
   p.swing = mode === 'critical' ? 0.45 : 0.24;
   p.swingTier = tier;
@@ -347,10 +357,16 @@ export function releaseCharge(s: RunState, rng: Rng): void {
   const p = s.player;
   const charge = p.charge;
   p.charge = 0;
-  p.atkTimer = Math.min(p.atkTimer, p.atkInterval * 0.35);
-  if (charge >= 0.62) playerSlash(s, 'critical', rng);
-  else if (charge >= 0.18) playerSlash(s, 'medium', rng);
-  else playerSlash(s, 'tap', rng);
+  if (charge >= 0.18) {
+    p.atkTimer = Math.min(p.atkTimer, p.atkInterval * 0.35);
+    playerSlash(s, charge >= 0.62 ? 'critical' : 'medium', rng);
+    return;
+  }
+  // 탭 베기 — 대기 중이면 무시한다. 탭은 다음 자동 베기를 당겨 쓰는 것이라 자동 타이머를 새로 건다.
+  if (p.tapCd > 0) return;
+  p.tapCd = p.atkInterval * TAP_COOLDOWN_RATIO;
+  p.atkTimer = p.atkInterval;
+  playerSlash(s, 'tap', rng);
 }
 
 function hurtPlayer(s: RunState, dmg: number): void {
@@ -449,7 +465,9 @@ function updateEnemies(s: RunState, dt: number, rng: Rng): void {
       e.summonTimer -= dt;
       if (e.summonTimer <= 0) {
         e.summonTimer = 9;
-        for (let i = 0; i < 2; i++) {
+        const alive = s.enemies.filter((o) => o.kind !== 'boss' && o.hp > 0).length;
+        const room = Math.max(0, Math.min(2, BOSS_SUMMON_CAP - alive));
+        for (let i = 0; i < room; i++) {
           const angle = rng.next() * Math.PI * 2;
           spawnEnemy(s, 'melee', rng, { x: e.x + Math.cos(angle) * 1.9, z: e.z + Math.sin(angle) * 1.9 });
         }
@@ -555,6 +573,7 @@ function stepPlayer(s: RunState, input: PlayerInput, dt: number): void {
   }
   if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
   if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt);
+  if (p.tapCd > 0) p.tapCd = Math.max(0, p.tapCd - dt);
   if (p.swing > 0) p.swing = Math.max(0, p.swing - dt);
 }
 
@@ -597,7 +616,10 @@ export function stepRun(s: RunState, input: PlayerInput, dt: number, rng: Rng): 
         s.events.push({ type: 'boss', active: true });
       }
     }
-  } else if (s.stage === 'boss' && s.bossActive && s.enemies.length === 0) {
+  } else if (s.stage === 'boss' && s.bossActive && !s.enemies.some((e) => e.kind === 'boss')) {
+    // 보스가 쓰러지면 남은 졸개·탄도 함께 사라진다 — 승리 직후 졸개 사냥을 강요하지 않는다
+    s.enemies = [];
+    s.projectiles = [];
     s.bossActive = false;
     s.stage = 'done';
     s.phase = 'won';

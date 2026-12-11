@@ -21,7 +21,7 @@
     html, body {
       margin: 0; height: 100%; overflow: hidden; background: var(--sky);
       touch-action: none; -webkit-user-select: none; user-select: none;
-      -webkit-tap-highlight-color: transparent;
+      -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
       font-family: var(--ui-font); color: #f3f8ef;
     }
     #app { position: fixed; inset: 0; }
@@ -40,7 +40,7 @@
     #hud.title-mode .btn-restart {
       display: none;
     }
-    .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-right: 52px; }
+    .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-right: 98px; }
     .hp-wrap { flex: 1; max-width: 62%; }
     .hp-label {
       display: flex; justify-content: space-between; align-items: baseline;
@@ -149,6 +149,11 @@
       pointer-events: auto; touch-action: none; cursor: pointer; backdrop-filter: blur(4px);
     }
     .btn-restart:active { transform: scale(.94); }
+    /* 소리 끄기 — 재시작 버튼 왼쪽. 타이틀·카드·결과 화면 위에서도 누를 수 있게 오버레이보다 위에 둔다 */
+    .btn-mute {
+      right: calc(max(10px, env(safe-area-inset-right)) + 46px); z-index: 12; font-size: 16px;
+    }
+    #hud.title-mode .btn-mute { display: block; }
 
     /* ---------- 오버레이 ---------- */
     .overlay {
@@ -190,6 +195,13 @@
     .btn-primary:active { transform: scale(.96); }
 
     .levelup-head h2 { margin: 4px 0 0; font-size: clamp(19px, 6vw, 24px); }
+    .levelup-owned { margin: 4px 0 0; font-size: clamp(10px, 2.8vw, 12px); color: var(--highlight); opacity: .8; }
+    /* 카드가 전투 중 손가락 밑에 갑자기 뜨므로 잠깐 페이드인 — main.ts의 입력 잠금(LEVELUP_INPUT_GUARD_MS)과 같은 길이 */
+    #levelup-overlay.open .card { animation: cardIn .4s ease-out both; }
+    @keyframes cardIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
     .cards { display: flex; flex-direction: column; gap: 10px; width: min(92vw, 380px); }
     .card {
       display: grid; grid-template-columns: 34px 1fr 24px; grid-template-rows: auto auto;
@@ -220,6 +232,7 @@
     }
     .result-stats div { display: flex; justify-content: space-between; gap: 12px; min-width: 120px; }
     .result-stats strong { color: #fff; font-variant-numeric: tabular-nums; }
+    .result-stats .result-best { grid-column: 1 / -1; justify-content: center; color: #ffd166; font-weight: 700; }
 
     #ctxlost {
       display: none; position: fixed; inset: 0; z-index: 20; color: #fff;
@@ -232,6 +245,7 @@
   <div id="app"></div>
   <div id="hud"></div>
   <div id="ctxlost">WebGL 컨텍스트가 끊겼습니다 — 페이지를 새로고침해 주세요.</div>
+  <noscript><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center">자바스크립트를 켜야 플레이할 수 있어요.</div></noscript>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
