@@ -21,6 +21,7 @@ Three.js + OpenClaw + Codex + Discord + GitHub를 잇는 **계층형(L0~L3) 게�
 
 ## 운영
 - **개발 프로세스: [3단계 표준](docs/3-stage-dev-workflow.md)** — 1. 플레이어블 1방(1 PR) → 2. 아트·이펙트 폴리싱(1 PR) → 3. 실플레이 피드백 반영+배포. 10개 이상 마이크로 PR 금지 (2026-12-09 확정)
+- **참고자료: [게임 제작 4단계 — 재미·데이터/UI·아트·QA](docs/references/game-development-process-four-steps-2026-12-22.md)** — Threads 경험담을 공식 자료와 대조한 적용 가이드(출시·마케팅 항목 제외)
 - Discord: #dev-command(지시) · #pr-review(리뷰) — 2026-12-08 신설
 - 게이트: l2-check 0건 + Pages 200 후 완료 보고 (크루 규칙 승계)
 
